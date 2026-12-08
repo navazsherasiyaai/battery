@@ -1,0 +1,1716 @@
+# Build a Premium, Modern & Fully Functional Battery E-commerce Website Using React.js
+
+Act as a senior UI/UX designer, frontend architect, e-commerce product specialist, and expert React.js developer.
+
+Build a complete, premium, modern, highly professional, visually impressive, conversion-focused, and fully responsive battery e-commerce platform.
+
+## 1. Reference Websites
+
+Use the following websites to understand the business model, product categories, customer purchasing journey, battery finder functionality, product specifications, and e-commerce features:
+
+- https://www.batteryboss.in/
+- https://www.batterybhai.com/
+- BatteryMall: https://share.google/nmdT0B4wUkIrGq9yZ
+
+Use these websites strictly as functional and business references.
+
+Do not copy their layouts, colors, branding, logos, source code, or visual identity.
+
+Create a completely original, premium, modern, and recognizable brand experience that looks significantly more polished than traditional battery e-commerce websites.
+
+If any reference website is inaccessible, continue using the requirements defined in this prompt.
+
+## 2. Project Scope
+
+Develop the complete frontend only.
+
+The project must include:
+
+- Public e-commerce website
+- Customer account dashboard
+- Shopping cart and checkout
+- Advanced battery finder
+- Product catalogue
+- Battery exchange functionality
+- Location and delivery management interface
+- Installation booking interface
+- Complete admin panel
+- Product catalogue management
+- Bulk product upload interface
+- Genmax IT Solution product management access
+- Responsive mobile, tablet, laptop, and desktop layouts
+
+Do not develop or connect a real backend, database, Firebase, Supabase, or external authentication service at this stage.
+
+Use realistic mock data, reusable services, and local storage for frontend demonstration.
+
+All frontend functionality must be interactive and functional wherever technically possible without a backend.
+
+## 3. Technology Stack
+
+Use the following technologies:
+
+- React.js
+- Vite
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- React Router DOM
+- Zustand for global state management
+- TanStack Query for future API integration
+- React Hook Form
+- Zod validation
+- Lucide React icons
+- Framer Motion for subtle animations
+- Recharts for admin analytics
+- Sonner for toast notifications
+- Papa Parse for CSV processing
+- SheetJS for Excel file processing
+
+Use compatible and stable package versions.
+
+Do not use Next.js, WordPress, PHP, or server-side frameworks.
+
+Ensure the project runs successfully using:
+
+`npm install`
+
+`npm run dev`
+
+`npm run build`
+
+## 4. Brand Identity & Premium Design Direction
+
+Create a unique visual identity for a premium battery and power solutions company.
+
+Use a configurable temporary brand name such as "Voltora Power" until the actual client brand name and logo are provided.
+
+Keep all brand information in a centralized configuration file so that the company name, logo, colors, contact details, and business information can be updated easily.
+
+### Recommended color palette
+
+- Primary: Deep Midnight Navy — #0B1220
+- Secondary: Electric Blue — #2563EB
+- Accent: Energy Lime — #B9F227
+- Background: Premium Off White — #F7F9FC
+- Card Background: #FFFFFF
+- Primary Text: #111827
+- Secondary Text: #64748B
+- Border: #E2E8F0
+- Success: #16A34A
+- Error: #DC2626
+
+Use electric lime selectively for important highlights and energy-related branding.
+
+Maintain proper contrast and accessibility.
+
+### Typography
+
+- Headings: Manrope or Plus Jakarta Sans
+- Body: Inter
+- Clear typography hierarchy
+- Professional font weights
+- Comfortable spacing and readability
+
+### Design requirements
+
+- Premium automotive and energy industry aesthetic
+- Clean and sophisticated visual hierarchy
+- Modern editorial-style layouts
+- High-quality battery product imagery
+- Professional automotive visuals
+- Consistent spacing system
+- Carefully designed product cards
+- Subtle shadows
+- Refined hover interactions
+- Smooth micro-animations
+- Premium dropdown menus
+- Elegant filters and search experience
+- Attractive call-to-action sections
+- Consistent iconography
+- Fully responsive layout
+- Excellent mobile usability
+
+Avoid generic AI-generated website designs, excessive gradients, excessive glassmorphism, unnecessary animations, oversized headings, random decorative shapes, and repetitive card layouts.
+
+The website should feel like a professionally designed commercial e-commerce brand, not a basic template.
+
+## 5. Global Website Header
+
+Create a premium multi-level responsive header.
+
+### Top utility bar
+
+Include:
+
+- Customer support phone number
+- Delivery location selector
+- Installation service information
+- Order tracking
+- Help and support
+
+### Main header
+
+Include:
+
+- Company logo
+- Advanced global product search
+- Search autocomplete
+- Product search suggestions
+- Recent searches
+- Popular searches
+- Customer account
+- Wishlist with count
+- Shopping cart with count
+- Location and pincode selector
+
+### Navigation menu
+
+Include:
+
+- Home
+- Shop Batteries
+- Car Batteries
+- Bike Batteries
+- Inverter Batteries
+- UPS Batteries
+- Commercial Batteries
+- Solar Batteries
+- EV Batteries
+- Brands
+- Battery Finder
+- Offers
+- About Us
+- Contact Us
+
+Use an advanced mega menu for product categories.
+
+The mega menu should include category images, subcategories, popular brands, featured products, and promotional content.
+
+Make the header sticky without occupying excessive screen space.
+
+Create a premium mobile navigation drawer and a mobile bottom navigation bar containing Home, Categories, Search, Wishlist, and Account.
+
+## 6. Homepage
+
+Design an outstanding homepage with a unique, premium, high-conversion layout.
+
+### Section 1: Premium hero section
+
+Create a visually striking split-layout hero section.
+
+Include:
+
+- Strong headline: "Power Every Journey."
+- Supporting description
+- Shop Batteries CTA
+- Find My Battery CTA
+- Premium battery and automotive imagery
+- Subtle energy-inspired visual elements
+- Genuine product, warranty, and installation highlights
+
+Use an original composition rather than a generic full-width slider.
+
+### Section 2: Advanced battery finder
+
+Make this one of the most important homepage sections.
+
+Create a premium interactive battery finder with tabs:
+
+- Car
+- Bike
+- Commercial Vehicle
+- Inverter
+- UPS
+- Solar
+- EV
+
+For vehicle batteries, provide dependent selection fields:
+
+- Vehicle type
+- Vehicle manufacturer
+- Vehicle model
+- Manufacturing year
+- Fuel type
+- Variant
+
+For inverter batteries, provide:
+
+- Battery type
+- Required capacity
+- Backup requirement
+- Preferred brand
+- Budget range
+
+Provide a prominent "Find Compatible Batteries" button.
+
+Show matching products based on the selected mock compatibility data.
+
+Display a helpful empty state when no matching battery is found.
+
+### Section 3: Trust and service highlights
+
+Include:
+
+- Genuine branded batteries
+- Manufacturer warranty
+- Doorstep delivery
+- Professional installation
+- Secure payments
+- Old battery exchange
+
+### Section 4: Shop by category
+
+Create a visually rich category grid with unique category-specific imagery.
+
+Include:
+
+- Car Batteries
+- Bike Batteries
+- Truck Batteries
+- Inverter Batteries
+- UPS Batteries
+- Solar Batteries
+- EV Batteries
+- Industrial Batteries
+
+Each category must navigate to its corresponding product listing page.
+
+### Section 5: Shop by brand
+
+Create a premium brand showcase.
+
+Include sample brands:
+
+- Exide
+- Amaron
+- Luminous
+- Livguard
+- SF Sonic
+- Tata Green
+- Okaya
+- Microtek
+- Eastman
+- PowerZone
+
+Use legitimate brand assets only when available and permitted. Otherwise use clean text-based brand placeholders.
+
+### Section 6: Best-selling batteries
+
+Display realistic sample products with:
+
+- Product image
+- Brand
+- Product name
+- Capacity
+- Voltage
+- Warranty
+- MRP
+- Selling price
+- Exchange price
+- Discount percentage
+- Rating
+- Stock status
+- Add to Cart
+- Buy Now
+- Wishlist
+- Compare
+- Quick View
+
+### Section 7: Old battery exchange
+
+Create an attractive dedicated promotional section explaining:
+
+- Select a new battery
+- Choose old battery exchange
+- Receive an eligible exchange discount
+- Get delivery and installation
+
+Include a "Calculate Exchange Value" CTA.
+
+### Section 8: Featured offers
+
+Include promotional banners for:
+
+- Car battery offers
+- Inverter battery offers
+- Seasonal discounts
+- Exchange benefits
+- Installation offers
+
+### Section 9: How it works
+
+Create a professional four-step customer journey:
+
+1. Find your compatible battery
+2. Choose your battery and exchange option
+3. Place your order
+4. Receive delivery and installation
+
+### Section 10: Why choose us
+
+Include genuine product sourcing, transparent pricing, expert assistance, convenient installation, and customer support.
+
+Do not present unverified business claims as actual facts.
+
+### Section 11: Customer reviews
+
+Create an elegant testimonial layout using clearly labeled demonstration reviews.
+
+### Section 12: Serviceable locations
+
+Create a searchable serviceable city and pincode interface.
+
+Include demonstration cities such as Ahmedabad, Rajkot, Surat, Vadodara, Mumbai, Pune, Delhi, Bengaluru, and Hyderabad.
+
+Do not claim actual delivery availability without verified business data.
+
+### Section 13: Battery knowledge center
+
+Create blog cards covering:
+
+- How to choose the right car battery
+- When to replace your car battery
+- Inverter battery buying guide
+- Battery maintenance tips
+- Battery warranty explained
+- Benefits of old battery exchange
+
+### Section 14: Frequently asked questions
+
+Create an accessible accordion covering delivery, warranty, installation, payments, exchange, returns, and compatibility.
+
+### Section 15: Newsletter
+
+Create a premium newsletter subscription section with frontend validation and demonstration confirmation.
+
+## 7. Product Listing Page
+
+Create a professional product catalogue with desktop sidebar filters and a mobile filter drawer.
+
+### Filters
+
+Include:
+
+- Category
+- Subcategory
+- Brand
+- Price range
+- Battery capacity
+- Voltage
+- Battery technology
+- Vehicle manufacturer
+- Vehicle model
+- Warranty period
+- Stock availability
+- Exchange availability
+- Installation availability
+- Customer rating
+
+### Sorting
+
+Include:
+
+- Relevance
+- Popularity
+- Price: Low to High
+- Price: High to Low
+- Highest Rated
+- New Arrivals
+- Best Selling
+- Highest Discount
+
+### Additional functionality
+
+- Grid and list view
+- Active filter chips
+- Clear all filters
+- Product count
+- Pagination
+- Search within results
+- Wishlist
+- Compare products
+- Quick View
+- Add to Cart
+- Loading skeleton
+- Empty state
+- Error state
+- URL-based filters where practical
+
+All filtering and sorting must work with the frontend mock data.
+
+## 8. Product Details Page
+
+Create a highly professional product detail page inspired by premium automotive e-commerce experiences.
+
+### Product gallery
+
+Include:
+
+- Main product image
+- Thumbnail gallery
+- Image zoom
+- Full-screen preview
+- Multiple product images
+
+### Product information
+
+Include:
+
+- Product name
+- Brand
+- SKU
+- Model number
+- Product rating
+- Stock availability
+- MRP
+- Selling price
+- Discount
+- Price with old battery exchange
+- Price without old battery exchange
+- GST information
+- Warranty
+- Battery capacity
+- Voltage
+- Battery technology
+- Product dimensions
+- Product weight
+- Terminal position
+
+### Exchange selection
+
+Provide two clear pricing options:
+
+- With Old Battery Exchange
+- Without Old Battery Exchange
+
+When the customer selects an option, update the displayed price, cart price, and checkout total automatically.
+
+Include old battery eligibility information and a frontend exchange value calculator.
+
+Clearly state that final exchange eligibility is subject to inspection.
+
+### Compatibility checker
+
+Allow customers to select their vehicle and verify whether the battery is compatible using the mock compatibility mapping.
+
+### Delivery and installation
+
+Include:
+
+- Pincode availability checker
+- Estimated delivery information
+- Installation availability
+- Installation charges
+- Delivery method selection
+- Preferred installation date and time slot
+
+All availability information must be identified as demonstration data.
+
+### Purchase actions
+
+Include:
+
+- Quantity selector
+- Add to Cart
+- Buy Now
+- Add to Wishlist
+- Compare Product
+- Request Expert Assistance
+- WhatsApp Inquiry using configurable contact details
+
+### Product tabs
+
+Include:
+
+- Description
+- Technical Specifications
+- Vehicle Compatibility
+- Warranty
+- Delivery & Installation
+- Returns & Replacement
+- Customer Reviews
+- FAQs
+
+Also include related products, frequently bought together, and recently viewed products.
+
+## 9. Product Comparison
+
+Create a dedicated comparison page.
+
+Allow users to compare up to four batteries.
+
+Compare:
+
+- Product image
+- Brand
+- Price
+- Exchange price
+- Capacity
+- Voltage
+- Battery technology
+- Warranty
+- Dimensions
+- Vehicle compatibility
+- Installation availability
+- Stock status
+
+Highlight differences and provide remove, replace, and Add to Cart actions.
+
+## 10. Shopping Cart
+
+Create a premium shopping cart page and slide-out cart drawer.
+
+Include:
+
+- Product image and information
+- Selected exchange option
+- Quantity management
+- Remove product
+- Move to wishlist
+- Installation option
+- Delivery location
+- Coupon code
+- Product subtotal
+- Exchange discount
+- Delivery charges
+- Installation charges
+- Tax breakdown
+- Final payable amount
+
+Use consistent pricing calculations throughout the website.
+
+Do not double-count exchange discounts or GST.
+
+Store cart data in local storage.
+
+## 11. Checkout
+
+Create a professional multi-step checkout process.
+
+### Step 1: Customer details
+
+- Full name
+- Email
+- Mobile number
+- Guest checkout option
+
+### Step 2: Delivery address
+
+- Address type
+- Address line 1
+- Address line 2
+- Landmark
+- City
+- State
+- Pincode
+- Billing address
+- GST number for business customers
+
+### Step 3: Delivery and installation
+
+- Standard delivery
+- Express delivery
+- Store pickup
+- Doorstep installation
+- Preferred date
+- Preferred time slot
+- Special instructions
+
+### Step 4: Payment
+
+Create demonstration payment interfaces for:
+
+- UPI
+- Credit card
+- Debit card
+- Net banking
+- Cash on delivery
+
+Do not collect actual card credentials, CVV, UPI PIN, or process real payments.
+
+Use a clearly labeled mock payment confirmation flow.
+
+### Step 5: Order confirmation
+
+Display:
+
+- Demo order ID
+- Order summary
+- Payment status
+- Delivery information
+- Installation information
+- Downloadable demonstration invoice
+- Track Order
+- Continue Shopping
+
+## 12. Customer Authentication UI
+
+Create:
+
+- Login
+- Registration
+- Mobile OTP login interface
+- Forgot password
+- Reset password
+- Email verification interface
+
+Use mock authentication only.
+
+Do not send real OTPs or emails.
+
+Clearly identify authentication as a frontend demonstration.
+
+## 13. Customer Dashboard
+
+Create a premium customer account area.
+
+Include:
+
+- Dashboard overview
+- My Profile
+- My Orders
+- Order Details
+- Order Tracking
+- Wishlist
+- Saved Addresses
+- My Vehicles
+- Installation Bookings
+- Warranty Information
+- Return and Replacement Requests
+- Support Tickets
+- Notifications
+- Account Settings
+- Logout
+
+Allow demonstration customers to update profile information, manage addresses, add vehicles, and view mock orders.
+
+## 14. Order Tracking
+
+Create a professional order tracking interface.
+
+Display order stages:
+
+- Order Placed
+- Order Confirmed
+- Processing
+- Packed
+- Out for Delivery
+- Delivered
+- Installation Scheduled
+- Installation Completed
+
+Include order ID, customer information, delivery address, order summary, and support options.
+
+## 15. Additional Website Pages
+
+Create complete, professionally designed pages for:
+
+- About Us
+- Contact Us
+- All Brands
+- Individual Brand Page
+- All Categories
+- Individual Category Page
+- Battery Finder
+- Battery Exchange
+- Installation Services
+- Store Locator
+- Serviceable Locations
+- Bulk Order Inquiry
+- Corporate and B2B Inquiry
+- Dealer Inquiry
+- Offers
+- Blog Listing
+- Blog Details
+- FAQs
+- Help Center
+- Track Order
+- Warranty Policy
+- Shipping Policy
+- Return and Refund Policy
+- Privacy Policy
+- Terms and Conditions
+- 404 Not Found
+
+Use realistic, relevant demonstration content instead of Lorem Ipsum.
+
+Legal and policy content must be marked as draft content requiring business approval.
+
+## 16. Complete Admin Panel
+
+Create a separate professional admin dashboard at `/admin`.
+
+The admin panel must have its own layout, sidebar, top navigation, breadcrumbs, notifications, profile menu, and responsive design.
+
+Use a clean enterprise-grade dashboard design.
+
+Do not simply reuse the customer-facing website layout.
+
+### Admin dashboard overview
+
+Include:
+
+- Total revenue
+- Total orders
+- Total products
+- Total customers
+- Pending orders
+- Low-stock products
+- Out-of-stock products
+- Installation requests
+- Exchange requests
+- Product catalogue status
+- Revenue charts
+- Order status charts
+- Top-selling products
+- Recent orders
+- Inventory alerts
+- Recent catalogue activity
+
+Provide date-range filters and realistic demonstration charts.
+
+## 17. Admin Modules
+
+Create complete frontend pages and interfaces for:
+
+### Dashboard
+
+- Business overview
+- Sales analytics
+- Recent activity
+
+### Catalogue management
+
+- All Products
+- Add Product
+- Edit Product
+- Product Variants
+- Categories
+- Subcategories
+- Brands
+- Product Attributes
+- Product Specifications
+- Product Images
+- Product Compatibility
+- Bulk Product Upload
+- Catalogue Activity
+
+### Vehicle management
+
+- Vehicle Types
+- Vehicle Manufacturers
+- Vehicle Models
+- Manufacturing Years
+- Fuel Types
+- Vehicle Variants
+- Battery Compatibility Mapping
+
+### Inventory management
+
+- Current Stock
+- Stock Adjustments
+- Low Stock
+- Out of Stock
+- Stock History
+- Warehouse Management
+- Location-wise Inventory
+
+### Order management
+
+- All Orders
+- Pending Orders
+- Confirmed Orders
+- Processing Orders
+- Shipped Orders
+- Delivered Orders
+- Cancelled Orders
+- Return Requests
+- Refund Requests
+- Invoice Management
+
+### Exchange management
+
+- Exchange Requests
+- Old Battery Types
+- Exchange Pricing
+- Exchange Eligibility
+- Inspection Status
+- Exchange History
+
+### Installation management
+
+- Installation Requests
+- Installation Staff
+- Installation Charges
+- Installation Time Slots
+- Installation Status
+
+### Delivery management
+
+- Cities
+- States
+- Pincodes
+- Serviceable Areas
+- Delivery Charges
+- Delivery Time Estimates
+- Store Pickup Locations
+
+### Customer management
+
+- All Customers
+- Customer Details
+- Customer Vehicles
+- Customer Orders
+- Support Tickets
+
+### Marketing
+
+- Coupons
+- Discount Rules
+- Promotional Banners
+- Featured Products
+- Best Sellers
+- Newsletter Subscribers
+- Product Reviews
+
+### Content management
+
+- Homepage Sections
+- Static Pages
+- Blogs
+- FAQs
+- SEO Settings
+- Website Policies
+
+### Reports
+
+- Sales Reports
+- Order Reports
+- Inventory Reports
+- Product Performance
+- Customer Reports
+- Exchange Reports
+- Installation Reports
+- Catalogue Management Reports
+
+### Administration
+
+- Admin Users
+- Roles and Permissions
+- Business Settings
+- Payment Settings
+- Tax Settings
+- Notification Settings
+- Website Settings
+- Activity Logs
+
+Every admin module must have a meaningful functional frontend interface.
+
+Do not create empty placeholder pages.
+
+## 18. Product Management — Genmax IT Solution
+
+This is a critical business requirement.
+
+Product uploading, product data entry, catalogue preparation, image management, product specification management, and vehicle compatibility mapping will be handled by Genmax IT Solution as a separately chargeable service.
+
+Design the system so that the business owner does not need to depend on developers for every product update.
+
+Create a dedicated Catalogue Manager role for Genmax IT Solution.
+
+The Catalogue Manager must have demonstration access to:
+
+- Add products
+- Edit products
+- Duplicate products
+- Archive products
+- Manage product images
+- Manage categories
+- Manage brands
+- Manage product attributes
+- Manage specifications
+- Manage product SEO
+- Manage vehicle compatibility
+- Import products through Excel or CSV
+- Export product catalogue
+- Manage product publishing status
+- View catalogue activity history
+
+Restrict access to customer-sensitive information, payment credentials, financial settings, and unrelated business operations.
+
+## 19. Add and Edit Product Form
+
+Create a comprehensive multi-section product management form.
+
+### Basic information
+
+- Product Name
+- Product Slug
+- SKU
+- Barcode
+- Brand
+- Category
+- Subcategory
+- Product Type
+- Model Number
+- Manufacturer
+- Country of Origin
+- Short Description
+- Full Description
+
+### Pricing
+
+- MRP
+- Selling Price
+- Cost Price
+- Exchange Discount
+- Price With Exchange
+- Price Without Exchange
+- GST Percentage
+- HSN Code
+- Installation Charge
+- Delivery Charge
+
+### Technical specifications
+
+- Battery Capacity (Ah)
+- Voltage (V)
+- Battery Technology
+- Battery Type
+- Cold Cranking Amps
+- Reserve Capacity
+- Terminal Position
+- Polarity
+- Length
+- Width
+- Height
+- Weight
+- Maintenance Type
+- Application Type
+
+Show relevant fields dynamically based on the selected battery category.
+
+### Warranty
+
+- Total Warranty
+- Free Replacement Warranty
+- Pro-rata Warranty
+- Warranty Provider
+- Warranty Terms
+
+### Inventory
+
+- Available Stock
+- Minimum Stock
+- Warehouse
+- Stock Status
+- Location-wise Stock
+
+### Vehicle compatibility
+
+- Vehicle Type
+- Manufacturer
+- Model
+- Manufacturing Year
+- Fuel Type
+- Variant
+
+Allow multiple vehicle compatibility mappings for a single battery.
+
+### Media
+
+- Featured Image
+- Product Gallery
+- Product Image Alt Text
+- Product Video URL
+- Specification PDF
+- Warranty Document
+
+Include drag-and-drop image selection, preview, reorder, and remove functionality.
+
+Use local file previews only. Do not claim that files have been uploaded to a server.
+
+### SEO
+
+- Meta Title
+- Meta Description
+- SEO Keywords
+- Canonical URL
+- Open Graph Title
+- Open Graph Description
+- Open Graph Image
+
+### Publishing
+
+- Draft
+- Pending Review
+- Published
+- Archived
+- Featured Product
+- Best Seller
+- New Arrival
+- Exchange Available
+- Installation Available
+
+Include Save Draft, Preview, Publish, Update, Duplicate, and Archive actions.
+
+Implement proper form validation and confirmation dialogs.
+
+## 20. Bulk Product Upload
+
+Create a professional Excel and CSV product import system.
+
+Include:
+
+- Download sample Excel template
+- Download sample CSV template
+- Drag-and-drop file selection
+- File parsing
+- Column mapping
+- Product data preview
+- Field validation
+- Missing field detection
+- Duplicate SKU detection
+- Invalid category detection
+- Invalid price detection
+- Compatibility mapping validation
+- Create new products
+- Update existing products by SKU
+- Skip duplicate products
+- Import summary
+- Successful records
+- Failed records
+- Download error report
+- Import history
+- Export product catalogue
+
+The Excel template must include all relevant product fields.
+
+Support category-specific optional fields.
+
+Perform actual client-side Excel and CSV parsing.
+
+Allow validated records to be imported into the frontend product catalogue.
+
+Imported products must appear in the admin product listing and public storefront when published.
+
+Persist demonstration product records in local storage or IndexedDB as appropriate.
+
+## 21. Catalogue Service Management
+
+Create an internal catalogue service management module for Genmax IT Solution.
+
+This module is used to track separately chargeable product uploading work.
+
+Include:
+
+- Catalogue Work Orders
+- Client Product Data Received
+- Assigned Catalogue Manager
+- Number of Products Requested
+- Number of Products Completed
+- Number of Products Pending
+- Number of Products Rejected
+- Number of Images Processed
+- Vehicle Compatibility Mapping Count
+- Product Upload Type
+- Rate Per Product
+- Total Service Charges
+- Payment Status
+- Work Status
+- Start Date
+- Completion Date
+- Client Approval Status
+- Internal Notes
+
+### Product entry service types
+
+Provide configurable demonstration rates:
+
+- Basic Product Entry: ₹25 per product
+- Detailed Product Entry: ₹50 per product
+- SEO Optimized Product Entry: ₹80 per product
+- Bulk Excel Import: ₹10 per product
+- Image Editing: ₹30 per image
+- Vehicle Compatibility Mapping: ₹30 per product
+
+Allow the authorized service manager to modify these rates.
+
+Automatically calculate total catalogue service charges based on the selected services and quantities.
+
+Include:
+
+- Create Work Order
+- Edit Work Order
+- Assign Work
+- Update Progress
+- Generate Service Estimate
+- Generate Demonstration Invoice
+- Export Report
+- Filter by Work Status
+- Filter by Payment Status
+
+Service charges must remain completely separate from customer-facing battery product prices and e-commerce order revenue.
+
+Do not display Genmax IT Solution internal service charges on the public storefront.
+
+## 22. Admin Roles and Permissions
+
+Create frontend role-based demonstration access.
+
+### Super Admin
+
+Full access to all modules.
+
+### Business Owner
+
+Access to business operations, sales, orders, inventory, products, reports, and business settings.
+
+### Genmax IT Solution Catalogue Manager
+
+Access to product catalogue, categories, brands, images, specifications, SEO, compatibility mapping, bulk import, and assigned catalogue work.
+
+### Genmax IT Solution Service Manager
+
+Access to catalogue work orders, service pricing, catalogue progress, and internal service estimates.
+
+### Order Manager
+
+Access to order processing, delivery, returns, and installation management.
+
+### Inventory Manager
+
+Access to inventory, warehouse, stock adjustments, and stock reports.
+
+### Support Executive
+
+Access to customer support and relevant order information.
+
+Provide a demonstration role switcher for testing.
+
+Clearly document that frontend permissions are for demonstration only and must be enforced securely by the future backend.
+
+## 23. Data Tables and Admin UX
+
+All relevant admin listing pages must include:
+
+- Search
+- Filters
+- Sorting
+- Pagination
+- Column visibility
+- Row selection
+- Bulk actions
+- Add New button
+- View details
+- Edit
+- Duplicate where applicable
+- Delete or Archive
+- Confirmation dialogs
+- Export CSV
+- Status indicators
+- Empty states
+- Loading states
+- Error states
+- Responsive table behavior
+
+Use consistent reusable table components.
+
+All create, update, archive, filter, and search actions must work against the frontend mock data.
+
+## 24. Footer
+
+Create a premium multi-column footer.
+
+Include:
+
+- Company logo and description
+- Product categories
+- Popular brands
+- Quick links
+- Customer support
+- Business contact information
+- Delivery and installation links
+- Payment method icons
+- Social media links
+- Newsletter
+- Privacy Policy
+- Terms and Conditions
+- Copyright
+
+Add a subtle configurable credit:
+
+"Designed & Developed by Genmax IT Solution"
+
+Link to:
+
+https://genmaxitsolution.com/
+
+Do not make the development credit visually distracting.
+
+## 25. Mock Data Requirements
+
+Create a realistic and comprehensive demonstration dataset.
+
+Include at least:
+
+- 60 battery products
+- 10 battery brands
+- 8 product categories
+- Relevant subcategories
+- 15 vehicle manufacturers
+- 50 vehicle models
+- Multiple vehicle variants
+- Battery compatibility mappings
+- 15 demonstration customers
+- 30 demonstration orders
+- 15 installation requests
+- 10 exchange requests
+- 10 catalogue work orders
+- 10 serviceable cities
+- Multiple sample pincodes
+- 10 promotional coupons
+- 8 blog posts
+- 20 FAQs
+
+Use Indian currency formatting with INR.
+
+Ensure all relationships between products, categories, brands, vehicles, inventory, and orders are consistent.
+
+All sample prices, reviews, availability, specifications, and business information must be treated as demonstration data.
+
+Do not use broken images or random unrelated product imagery.
+
+## 26. Frontend Architecture
+
+Use a clean, scalable, production-oriented folder structure:
+
+```text
+src/
+  app/
+  assets/
+  components/
+    common/
+    layout/
+    ecommerce/
+    admin/
+    forms/
+    ui/
+  config/
+  features/
+    auth/
+    products/
+    categories/
+    brands/
+    battery-finder/
+    cart/
+    checkout/
+    wishlist/
+    comparison/
+    orders/
+    customers/
+    inventory/
+    installation/
+    exchange/
+    catalogue-management/
+    catalogue-services/
+    reports/
+  hooks/
+  layouts/
+  pages/
+    storefront/
+    customer/
+    admin/
+  routes/
+  services/
+    api/
+    mock/
+  stores/
+  types/
+  schemas/
+  utils/
+  data/
+  styles/
+```
+
+Use reusable components and feature-based architecture.
+
+Do not place the entire application inside App.tsx.
+
+Use strongly typed interfaces and reusable validation schemas.
+
+Create a centralized configuration for:
+
+- Company information
+- Branding
+- Theme colors
+- Currency
+- Contact information
+- Social media links
+- Navigation
+- Feature flags
+- Service pricing
+- Mock API settings
+
+## 27. Future Backend Integration
+
+Prepare the frontend for future integration with:
+
+- Node.js
+- NestJS
+- PostgreSQL
+- Prisma ORM
+- REST APIs
+- JWT Authentication
+- AWS S3 or Cloudinary
+- Razorpay or Cashfree
+- Email notifications
+- WhatsApp API
+- Shipping providers
+
+Do not implement these backend services now.
+
+Create reusable service interfaces for:
+
+- Authentication
+- Products
+- Categories
+- Brands
+- Vehicle compatibility
+- Inventory
+- Cart
+- Checkout
+- Orders
+- Customers
+- Exchange
+- Installation
+- Delivery
+- Payments
+- Catalogue work orders
+- Reports
+- CMS
+- Settings
+
+Create an environment example file:
+
+`VITE_API_BASE_URL=`
+
+`VITE_USE_MOCK_API=true`
+
+Use mock service implementations initially.
+
+Ensure mock services can later be replaced with actual API services without redesigning the frontend.
+
+## 28. State Management
+
+Use Zustand and appropriate React state management.
+
+Persist relevant demonstration data for:
+
+- Shopping cart
+- Wishlist
+- Product comparison
+- Recently viewed products
+- Selected location
+- Saved vehicles
+- Customer profile
+- Demo authentication
+- Product catalogue
+- Product imports
+- Admin settings
+- Catalogue work orders
+
+Include a reset demonstration data option.
+
+Do not store actual sensitive information or payment credentials in local storage.
+
+## 29. SEO Requirements
+
+Implement frontend SEO foundations.
+
+Include:
+
+- Dynamic page titles
+- Meta descriptions
+- Canonical URL configuration
+- Open Graph metadata
+- Twitter card metadata
+- Product structured data
+- Breadcrumb structured data
+- Organization structured data
+- Semantic HTML
+- Image alt attributes
+- SEO-friendly URLs
+- Sitemap preparation
+- Robots.txt configuration
+
+Do not index admin, checkout, customer account, or other private routes.
+
+Use clean URL structures such as:
+
+- `/shop`
+- `/batteries/car-batteries`
+- `/batteries/bike-batteries`
+- `/brands/amaron`
+- `/product/amaron-35ah-car-battery`
+- `/battery-finder`
+- `/battery-exchange`
+- `/installation-services`
+- `/compare`
+- `/cart`
+- `/checkout`
+- `/account/orders`
+- `/admin/products`
+- `/admin/products/add`
+- `/admin/products/import`
+- `/admin/catalogue-services`
+
+Document the limitations of client-side React SEO and recommend future prerendering or server-side rendering where required.
+
+## 30. Performance and Accessibility
+
+Implement:
+
+- Route-based lazy loading
+- Image lazy loading
+- Optimized image dimensions
+- Reusable components
+- Efficient state updates
+- Debounced search
+- Loading skeletons
+- Error boundaries
+- Keyboard navigation
+- Accessible form labels
+- Accessible dialogs
+- Proper focus management
+- Color contrast compliance
+- Reduced motion support
+- Responsive image handling
+- Mobile-first layouts
+
+Avoid unnecessary dependencies, heavy animations, and performance-intensive decorative elements.
+
+## 31. Responsive Design
+
+Ensure excellent design across:
+
+- 360px mobile
+- 390px mobile
+- 768px tablet
+- 1024px laptop
+- 1440px desktop
+- 1920px large desktop
+
+Test all major customer-facing and admin pages.
+
+Prevent:
+
+- Horizontal overflow
+- Overlapping elements
+- Broken navigation
+- Inconsistent spacing
+- Cut-off text
+- Unusable mobile tables
+- Broken modals
+- Inaccessible filters
+- Unreadable product information
+
+## 32. Functional Requirements
+
+Every important button and action must work.
+
+Do not create non-functional buttons or empty navigation links.
+
+Implement working frontend interactions for:
+
+- Product search
+- Search autocomplete
+- Category filtering
+- Brand filtering
+- Product sorting
+- Battery compatibility finder
+- Product comparison
+- Wishlist
+- Cart
+- Exchange price calculation
+- Coupon validation
+- Checkout
+- Mock order placement
+- Order tracking
+- Product creation
+- Product editing
+- Product archiving
+- Product publishing
+- Excel import
+- CSV import
+- Product export
+- Catalogue service calculation
+- Admin role switching
+- Dashboard filters
+- Form validation
+- Toast notifications
+- Confirmation dialogs
+
+Ensure all mock workflows are internally consistent.
+
+For example, a newly published product created in the admin panel must become available in the public storefront.
+
+A completed demonstration checkout must create a corresponding order in the admin order management module.
+
+## 33. Design Quality Requirements
+
+The final website must look like a premium, professionally designed, high-budget e-commerce platform.
+
+Prioritize:
+
+- Original visual identity
+- Beautiful homepage
+- Premium product presentation
+- Exceptional battery finder experience
+- Clear customer purchasing journey
+- Professional admin dashboard
+- Excellent mobile responsiveness
+- Clean typography
+- High-quality visual assets
+- Consistent design system
+- Practical and complete functionality
+
+Do not generate a generic landing page with only a few sections.
+
+Do not use the same visual layout for every section.
+
+Do not copy reference websites.
+
+Do not leave unfinished sections, TODO comments, placeholder pages, broken imports, or non-functional buttons.
+
+## 34. Implementation Phases
+
+Build the application systematically.
+
+### Phase 1: Foundation
+
+- Project setup
+- Dependencies
+- Design system
+- Global layouts
+- Routing
+- Configuration
+- Mock data architecture
+
+### Phase 2: Public storefront
+
+- Homepage
+- Header and footer
+- Product catalogue
+- Category pages
+- Brand pages
+- Product details
+- Battery finder
+- Search and filters
+
+### Phase 3: E-commerce functionality
+
+- Wishlist
+- Comparison
+- Cart
+- Exchange pricing
+- Checkout
+- Mock payment
+- Order confirmation
+
+### Phase 4: Customer account
+
+- Mock authentication
+- Customer dashboard
+- Orders
+- Vehicles
+- Addresses
+- Warranty
+- Installation requests
+
+### Phase 5: Admin panel
+
+- Dashboard
+- Catalogue management
+- Product forms
+- Categories
+- Brands
+- Compatibility mapping
+- Inventory
+- Orders
+- Customers
+- Installation
+- Exchange
+- Delivery
+
+### Phase 6: Genmax IT Solution catalogue management
+
+- Catalogue Manager role
+- Excel and CSV import
+- Product export
+- Catalogue work orders
+- Service pricing
+- Service charge calculation
+- Work progress tracking
+- Demonstration invoices
+- Catalogue reports
+
+### Phase 7: Final quality assurance
+
+- Responsive testing
+- Route testing
+- Form validation testing
+- Mock data consistency
+- Cart and checkout testing
+- Admin workflow testing
+- Accessibility review
+- Performance review
+- Production build verification
+
+Complete each phase without removing or breaking previously implemented functionality.
+
+## 35. Final Deliverables
+
+Provide:
+
+- Complete React.js frontend source code
+- Complete public e-commerce website
+- Complete customer dashboard
+- Complete admin panel
+- Functional battery finder
+- Product management system
+- Excel and CSV import/export
+- Genmax IT Solution catalogue service management
+- Realistic demonstration data
+- Reusable components
+- Centralized theme configuration
+- Future API integration architecture
+- Environment configuration example
+- README documentation
+- Demo login and role information
+- Setup instructions
+- Build instructions
+- Deployment instructions
+
+## Final Instructions
+
+Start implementing the actual application immediately.
+
+Do not respond with only a project plan, design explanation, wireframe, or code snippets.
+
+Create the complete runnable application inside the available Google AI Studio project workspace.
+
+Use a premium and unique design with a strong focus on battery e-commerce, automotive aesthetics, conversion optimization, and professional user experience.
+
+Make reasonable design decisions without asking unnecessary questions.
+
+Use configurable demonstration business information until the actual company details are provided.
+
+If the complete implementation cannot fit within a single generation, prioritize a stable foundation and implement the remaining modules in sequential phases while preserving all existing functionality.
+
+Before declaring the project complete, verify that the application builds successfully and that all implemented routes, buttons, forms, and major frontend workflows work correctly.
+
+The final result must be suitable for presenting to a real battery business client as a premium interactive frontend demonstration developed by Genmax IT Solution.
+
+Start building now.

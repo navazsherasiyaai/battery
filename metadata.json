@@ -1,0 +1,6 @@
+{
+  "name": "Voltora Power — Battery & Power Solutions Platform",
+  "description": "Premium battery e-commerce platform with vehicle compatibility finder, old battery exchange, doorstep installation, and enterprise catalogue management by Genmax IT Solution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
