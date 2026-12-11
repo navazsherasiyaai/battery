@@ -17,8 +17,8 @@ import {
 import { toast } from 'sonner';
 import { productFormSchema, ProductFormValues } from '@/src/schemas';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
-import { useAuthStore } from '@/src/stores/useAuthStore';
-import { ADMIN_ROLES, MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
+import { useAuth, usePermissions } from '@/src/rbac/hooks';
+import { MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
 import {
   CategorySlug,
   FuelType,
@@ -44,11 +44,28 @@ export const AdminProductFormPage: React.FC = () => {
   const duplicateProduct = useCatalogueStore((s) => s.duplicateProduct);
   const setProductStatus = useCatalogueStore((s) => s.setProductStatus);
 
-  const activeRole = useAuthStore((s) => s.activeAdminRole);
-  const roleLabel = ADMIN_ROLES.find((r) => r.key === activeRole)?.label || 'Catalogue Manager';
+  const { currentUser, currentRole } = useAuth();
+  const { hasAnyPermission } = usePermissions();
+  const actorName = currentUser?.fullName || currentRole?.name || 'Admin';
+  const actorRoleCode = currentRole?.code || 'admin';
 
   const existing = id ? products.find((p) => p.id === id) : undefined;
   const isEdit = Boolean(existing);
+
+  const canSave = isEdit
+    ? hasAnyPermission(['products.edit', 'products.editor.edit'])
+    : hasAnyPermission(['products.create', 'products.editor.create']);
+  const canPublish = hasAnyPermission(['products.publish', 'products.editor.publish']);
+  const canDuplicate = hasAnyPermission(['products.duplicate', 'products.list.duplicate']);
+  const canArchive = hasAnyPermission(['products.edit', 'products.editor.edit']);
+  const canEditCompat = hasAnyPermission([
+    'vehicles.create',
+    'vehicles.fitment_mapping.create',
+    'products.edit',
+    'products.editor.edit',
+    'products.create',
+    'products.editor.create',
+  ]);
 
   const [compatList, setCompatList] = useState<VehicleCompatibilityEntry[]>(
     existing?.compatibleVehicles || []
@@ -364,7 +381,7 @@ export const AdminProductFormPage: React.FC = () => {
         };
 
         if (isEdit && existing) {
-          updateProduct(existing.id, payload, roleLabel, activeRole);
+          updateProduct(existing.id, payload, actorName, actorRoleCode);
           toast.success(
             finalStatus === 'published'
               ? `Updated & published ${payload.sku} to storefront!`
@@ -372,7 +389,7 @@ export const AdminProductFormPage: React.FC = () => {
           );
           navigate('/admin/products');
         } else {
-          const created = addProduct(payload, roleLabel, activeRole);
+          const created = addProduct(payload, actorName, actorRoleCode);
           toast.success(
             finalStatus === 'published'
               ? `Published ${created.sku} — now live on storefront!`
@@ -421,26 +438,30 @@ export const AdminProductFormPage: React.FC = () => {
           </button>
           {isEdit && existing && (
             <>
-              <button
-                type="button"
-                onClick={() => {
-                  const copy = duplicateProduct(existing.id, roleLabel, activeRole);
-                  if (copy) {
-                    toast.success(`Duplicated as ${copy.sku}`);
-                    navigate(`/admin/products/edit/${copy.id}`);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Copy className="w-4 h-4" /> Duplicate
-              </button>
-              <button
-                type="button"
-                onClick={() => setArchiveConfirmOpen(true)}
-                className="px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100"
-              >
-                Archive
-              </button>
+              {canDuplicate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const copy = duplicateProduct(existing.id, actorName, actorRoleCode);
+                    if (copy) {
+                      toast.success(`Duplicated as ${copy.sku}`);
+                      navigate(`/admin/products/edit/${copy.id}`);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Copy className="w-4 h-4" /> Duplicate
+                </button>
+              )}
+              {canArchive && (
+                <button
+                  type="button"
+                  onClick={() => setArchiveConfirmOpen(true)}
+                  className="px-3.5 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                >
+                  Archive
+                </button>
+              )}
             </>
           )}
         </div>
@@ -1071,8 +1092,9 @@ export const AdminProductFormPage: React.FC = () => {
             </div>
             <button
               type="button"
+              disabled={!canEditCompat}
               onClick={handleAddCompat}
-              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 disabled:opacity-40"
             >
               <Plus className="w-3.5 h-3.5" /> Add Row
             </button>
@@ -1332,7 +1354,9 @@ export const AdminProductFormPage: React.FC = () => {
               >
                 <option value="draft">Draft (Hidden from storefront)</option>
                 <option value="pending_review">Pending Client Review</option>
-                <option value="published">Published (Live on storefront immediately)</option>
+                <option value="published" disabled={!canPublish}>
+                  Published (Live on storefront immediately)
+                </option>
                 <option value="archived">Archived</option>
               </select>
             </div>
@@ -1371,20 +1395,24 @@ export const AdminProductFormPage: React.FC = () => {
             Cancel
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onSubmitWithStatus('draft')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              <Save className="w-4 h-4" /> Save Draft
-            </button>
-            <button
-              type="button"
-              onClick={onSubmitWithStatus('published')}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
-            >
-              {isEdit ? 'Update & Publish' : 'Publish Product'}
-            </button>
+            {canSave && (
+              <button
+                type="button"
+                onClick={onSubmitWithStatus('draft')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <Save className="w-4 h-4" /> Save Draft
+              </button>
+            )}
+            {canSave && canPublish && (
+              <button
+                type="button"
+                onClick={onSubmitWithStatus('published')}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+              >
+                {isEdit ? 'Update & Publish' : 'Publish Product'}
+              </button>
+            )}
           </div>
         </div>
       </form>
@@ -1439,7 +1467,7 @@ export const AdminProductFormPage: React.FC = () => {
         confirmLabel="Archive Product"
         onConfirm={() => {
           if (existing) {
-            setProductStatus(existing.id, 'archived', roleLabel, activeRole);
+            setProductStatus(existing.id, 'archived', actorName, actorRoleCode);
             toast.success(`${existing.sku} archived.`);
             setArchiveConfirmOpen(false);
             navigate('/admin/products');

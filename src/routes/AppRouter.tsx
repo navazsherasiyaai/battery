@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { StorefrontLayout } from '@/src/layouts/StorefrontLayout';
 import { AdminLayout } from '@/src/layouts/AdminLayout';
+import { ProtectedRoute } from '@/src/rbac/guards';
 
 const HomePage = lazy(() =>
   import('@/src/pages/storefront/HomePage').then((m) => ({ default: m.HomePage }))
@@ -141,6 +142,24 @@ const AdminSettingsPage = lazy(() =>
   import('@/src/pages/admin/AdminOperationsPages').then((m) => ({ default: m.AdminSettingsPage }))
 );
 
+const AdminRolesPage = lazy(() =>
+  import('@/src/pages/admin/rbac/AdminRolesPage').then((m) => ({ default: m.AdminRolesPage }))
+);
+const AdminRoleFormPage = lazy(() =>
+  import('@/src/pages/admin/rbac/AdminRoleFormPage').then((m) => ({ default: m.AdminRoleFormPage }))
+);
+const AdminUsersPage = lazy(() =>
+  import('@/src/pages/admin/rbac/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+);
+const AdminAuditLogsPage = lazy(() =>
+  import('@/src/pages/admin/rbac/AdminAuditLogsPage').then((m) => ({
+    default: m.AdminAuditLogsPage,
+  }))
+);
+const AccessDeniedPage = lazy(() =>
+  import('@/src/pages/admin/rbac/AccessDeniedPage').then((m) => ({ default: m.AccessDeniedPage }))
+);
+
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -161,7 +180,7 @@ export const AppRouter: React.FC = () => {
       <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          {/* Public Storefront & Customer Routes */}
+          {/* Public Storefront & Customer Routes (No Admin RBAC applied) */}
           <Route element={<StorefrontLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ShopPage />} />
@@ -212,27 +231,216 @@ export const AppRouter: React.FC = () => {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
-          {/* Enterprise Admin Console */}
+          {/* Enterprise Admin Console (Centralized Route-Level RBAC Protection) */}
           <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboardPage />} />
-            <Route path="products" element={<AdminProductsPage />} />
-            <Route path="products/add" element={<AdminProductFormPage />} />
-            <Route path="products/edit/:id" element={<AdminProductFormPage />} />
-            <Route path="products/import" element={<AdminBulkImportPage />} />
-            <Route path="categories" element={<AdminCategoriesBrandsPage />} />
-            <Route path="brands" element={<AdminCategoriesBrandsPage />} />
-            <Route path="vehicles" element={<AdminVehiclesPage />} />
-            <Route path="inventory" element={<AdminInventoryPage />} />
-            <Route path="orders" element={<AdminOrdersPage />} />
-            <Route path="exchange" element={<AdminExchangePage />} />
-            <Route path="installations" element={<AdminInstallationsPage />} />
-            <Route path="delivery" element={<AdminDeliveryPage />} />
-            <Route path="customers" element={<AdminCustomersPage />} />
-            <Route path="marketing" element={<AdminMarketingPage />} />
-            <Route path="content" element={<AdminContentPage />} />
-            <Route path="catalogue-services" element={<AdminCatalogueServicesPage />} />
-            <Route path="reports" element={<AdminReportsPage />} />
-            <Route path="settings" element={<AdminSettingsPage />} />
+            <Route
+              index
+              element={
+                <ProtectedRoute permission="dashboard.view" redirectIfMissing>
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="products"
+              element={
+                <ProtectedRoute anyOf={['products.view', 'products.list.view']}>
+                  <AdminProductsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="products/add"
+              element={
+                <ProtectedRoute anyOf={['products.create', 'products.editor.create']}>
+                  <AdminProductFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="products/edit/:id"
+              element={
+                <ProtectedRoute anyOf={['products.edit', 'products.editor.edit']}>
+                  <AdminProductFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="products/import"
+              element={
+                <ProtectedRoute anyOf={['products.import', 'products.bulk_import.view']}>
+                  <AdminBulkImportPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="categories"
+              element={
+                <ProtectedRoute anyOf={['categories.view', 'brands.view']}>
+                  <AdminCategoriesBrandsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="brands"
+              element={
+                <ProtectedRoute anyOf={['brands.view', 'categories.view']}>
+                  <AdminCategoriesBrandsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="vehicles"
+              element={
+                <ProtectedRoute permission="vehicles.view">
+                  <AdminVehiclesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="inventory"
+              element={
+                <ProtectedRoute permission="inventory.view">
+                  <AdminInventoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="orders"
+              element={
+                <ProtectedRoute permission="orders.view">
+                  <AdminOrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="exchange"
+              element={
+                <ProtectedRoute permission="exchange.view">
+                  <AdminExchangePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="installations"
+              element={
+                <ProtectedRoute permission="installation.view">
+                  <AdminInstallationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="delivery"
+              element={
+                <ProtectedRoute permission="delivery.view">
+                  <AdminDeliveryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="customers"
+              element={
+                <ProtectedRoute permission="customers.view">
+                  <AdminCustomersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marketing"
+              element={
+                <ProtectedRoute permission="marketing.view">
+                  <AdminMarketingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="content"
+              element={
+                <ProtectedRoute permission="content.view">
+                  <AdminContentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="catalogue-services"
+              element={
+                <ProtectedRoute permission="catalogue_services.view">
+                  <AdminCatalogueServicesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="reports"
+              element={
+                <ProtectedRoute permission="reports.view">
+                  <AdminReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="users"
+              element={
+                <ProtectedRoute permission="users.view">
+                  <AdminUsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="roles"
+              element={
+                <ProtectedRoute permission="roles.view">
+                  <AdminRolesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="roles/add"
+              element={
+                <ProtectedRoute permission="roles.create">
+                  <AdminRoleFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="roles/edit/:id"
+              element={
+                <ProtectedRoute permission="roles.edit">
+                  <AdminRoleFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="roles/:id/permissions"
+              element={
+                <ProtectedRoute permission="roles.manage_permissions">
+                  <AdminRoleFormPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <ProtectedRoute permission="roles.audit_logs.view">
+                  <AdminAuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <ProtectedRoute permission="settings.view">
+                  <AdminSettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <ProtectedRoute>
+                  <AccessDeniedPage />
+                </ProtectedRoute>
+              }
+            />
           </Route>
         </Routes>
       </Suspense>

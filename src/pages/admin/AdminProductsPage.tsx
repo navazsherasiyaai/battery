@@ -13,8 +13,8 @@ import { toast } from 'sonner';
 import { AdminDataTable, ColumnDef } from '@/src/components/admin/AdminDataTable';
 import { BatteryArtwork } from '@/src/components/common/BatteryArtwork';
 import { ConfirmDialog } from '@/src/components/common/ConfirmDialog';
-import { ADMIN_ROLES } from '@/src/data/categoriesAndBrands';
-import { useAuthStore } from '@/src/stores/useAuthStore';
+import { useAuth, usePermissions } from '@/src/rbac/hooks';
+import { Can } from '@/src/rbac/guards';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
 import { Product, ProductStatus } from '@/src/types';
 import { formatINR } from '@/src/utils/formatters';
@@ -27,8 +27,18 @@ export const AdminProductsPage: React.FC = () => {
   const duplicateProduct = useCatalogueStore((s) => s.duplicateProduct);
   const deleteProduct = useCatalogueStore((s) => s.deleteProduct);
 
-  const activeRole = useAuthStore((s) => s.activeAdminRole);
-  const roleLabel = ADMIN_ROLES.find((r) => r.key === activeRole)?.label || 'Admin';
+  const { currentUser, currentRole } = useAuth();
+  const { hasAnyPermission } = usePermissions();
+  const actorName = currentUser?.fullName || currentRole?.name || 'Admin';
+  const actorRoleCode = currentRole?.code || 'admin';
+
+  const canCreate = hasAnyPermission(['products.create', 'products.editor.create']);
+  const canEdit = hasAnyPermission(['products.edit', 'products.editor.edit']);
+  const canPublish = hasAnyPermission(['products.publish', 'products.list.publish']);
+  const canDuplicate = hasAnyPermission(['products.duplicate', 'products.list.duplicate']);
+  const canDelete = hasAnyPermission(['products.delete', 'products.list.delete']);
+  const canExport = hasAnyPermission(['products.export', 'products.list.export']);
+  const canImport = hasAnyPermission(['products.import', 'products.bulk_import.view']);
 
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -89,12 +99,16 @@ export const AdminProductsPage: React.FC = () => {
             />
           </div>
           <div className="min-w-0">
-            <Link
-              to={`/admin/products/edit/${r.id}`}
-              className="font-semibold text-slate-900 hover:text-[#2563EB] line-clamp-1"
-            >
-              {r.name}
-            </Link>
+            {canEdit ? (
+              <Link
+                to={`/admin/products/edit/${r.id}`}
+                className="font-semibold text-slate-900 hover:text-[#2563EB] line-clamp-1"
+              >
+                {r.name}
+              </Link>
+            ) : (
+              <span className="font-semibold text-slate-900 line-clamp-1">{r.name}</span>
+            )}
             <div className="text-[11px] text-slate-500 font-mono truncate">
               {r.sku} · {r.brandName}
             </div>
@@ -174,54 +188,81 @@ export const AdminProductsPage: React.FC = () => {
       sortable: true,
       sortValue: (r) => r.status,
       csvValue: (r) => r.status,
-      render: (r) => (
-        <select
-          value={r.status}
-          onChange={(e) => {
-            const next = e.target.value as ProductStatus;
-            setProductStatus(r.id, next, roleLabel, activeRole);
-            toast.success(`${r.sku} marked as ${next.replace('_', ' ')}`);
-          }}
-          className={`text-xs font-semibold px-2 py-1 rounded-md border ${
-            r.status === 'published'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : r.status === 'draft'
-                ? 'border-slate-200 bg-slate-100 text-slate-700'
-                : r.status === 'pending_review'
-                  ? 'border-amber-200 bg-amber-50 text-amber-800'
-                  : 'border-red-200 bg-red-50 text-red-700'
-          }`}
-        >
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="pending_review">Pending Review</option>
-          <option value="archived">Archived</option>
-        </select>
-      ),
+      render: (r) =>
+        canPublish || canEdit ? (
+          <select
+            value={r.status}
+            onChange={(e) => {
+              const next = e.target.value as ProductStatus;
+              setProductStatus(r.id, next, actorName, actorRoleCode);
+              toast.success(`${r.sku} marked as ${next.replace('_', ' ')}`);
+            }}
+            className={`text-xs font-semibold px-2 py-1 rounded-md border ${
+              r.status === 'published'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : r.status === 'draft'
+                  ? 'border-slate-200 bg-slate-100 text-slate-700'
+                  : r.status === 'pending_review'
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-red-200 bg-red-50 text-red-700'
+            }`}
+          >
+            <option value="published" disabled={!canPublish}>
+              Published
+            </option>
+            <option value="draft" disabled={!canEdit}>
+              Draft
+            </option>
+            <option value="pending_review" disabled={!canEdit}>
+              Pending Review
+            </option>
+            <option value="archived" disabled={!canEdit}>
+              Archived
+            </option>
+          </select>
+        ) : (
+          <span
+            className={`inline-block text-xs font-semibold px-2 py-1 rounded-md border capitalize ${
+              r.status === 'published'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : r.status === 'draft'
+                  ? 'border-slate-200 bg-slate-100 text-slate-700'
+                  : r.status === 'pending_review'
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-red-200 bg-red-50 text-red-700'
+            }`}
+          >
+            {r.status.replace('_', ' ')}
+          </span>
+        ),
     },
     {
       key: 'actions',
       label: 'Actions',
       render: (r) => (
         <div className="flex items-center gap-1">
-          <Link
-            to={`/admin/products/edit/${r.id}`}
-            title="Edit Product"
-            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          >
-            <Edit3 className="w-4 h-4" />
-          </Link>
-          <button
-            type="button"
-            title="Duplicate Product"
-            onClick={() => {
-              const copy = duplicateProduct(r.id, roleLabel, activeRole);
-              if (copy) toast.success(`Duplicated into Draft: ${copy.sku}`);
-            }}
-            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-          >
-            <Copy className="w-4 h-4" />
-          </button>
+          {canEdit && (
+            <Link
+              to={`/admin/products/edit/${r.id}`}
+              title="Edit Product"
+              className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Edit3 className="w-4 h-4" />
+            </Link>
+          )}
+          {canDuplicate && (
+            <button
+              type="button"
+              title="Duplicate Product"
+              onClick={() => {
+                const copy = duplicateProduct(r.id, actorName, actorRoleCode);
+                if (copy) toast.success(`Duplicated into Draft: ${copy.sku}`);
+              }}
+              className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Copy className="w-4 h-4" />
+            </button>
+          )}
           <Link
             to={`/product/${r.slug}`}
             title="View on Storefront"
@@ -229,26 +270,28 @@ export const AdminProductsPage: React.FC = () => {
           >
             <ExternalLink className="w-4 h-4" />
           </Link>
-          <button
-            type="button"
-            title="Delete Product"
-            onClick={() =>
-              setConfirmState({
-                open: true,
-                title: `Delete ${r.sku}?`,
-                description: `This removes "${r.name}" from the local browser catalogue state. You can reset demo data later from Settings.`,
-                variant: 'danger',
-                onConfirm: () => {
-                  deleteProduct(r.id);
-                  toast.success(`Deleted ${r.sku}`);
-                  setConfirmState((s) => ({ ...s, open: false }));
-                },
-              })
-            }
-            className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          {canDelete && (
+            <button
+              type="button"
+              title="Delete Product"
+              onClick={() =>
+                setConfirmState({
+                  open: true,
+                  title: `Delete ${r.sku}?`,
+                  description: `This removes "${r.name}" from the local browser catalogue state. You can reset demo data later from Settings.`,
+                  variant: 'danger',
+                  onConfirm: () => {
+                    deleteProduct(r.id);
+                    toast.success(`Deleted ${r.sku}`);
+                    setConfirmState((s) => ({ ...s, open: false }));
+                  },
+                })
+              }
+              className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       ),
     },
@@ -265,20 +308,24 @@ export const AdminProductsPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/admin/products/import"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" />
-            Bulk Excel / CSV Import
-          </Link>
-          <Link
-            to="/admin/products/add"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
-          >
-            <Plus className="w-4 h-4 text-[#B9F227]" />
-            Add New Battery
-          </Link>
+          {canImport && (
+            <Link
+              to="/admin/products/import"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" />
+              Bulk Excel / CSV Import
+            </Link>
+          )}
+          {canCreate && (
+            <Link
+              to="/admin/products/add"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+            >
+              <Plus className="w-4 h-4 text-[#B9F227]" />
+              Add New Battery
+            </Link>
+          )}
         </div>
       </div>
 
@@ -294,6 +341,7 @@ export const AdminProductsPage: React.FC = () => {
           `${r.capacityAh}ah`.includes(q)
         }
         exportFileName="voltora-battery-catalogue.csv"
+        canExport={canExport}
         filterSlot={
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -343,76 +391,90 @@ export const AdminProductsPage: React.FC = () => {
             </select>
           </div>
         }
-        bulkActions={(selectedIds, clearSelection) => (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                selectedIds.forEach((id) => setProductStatus(id, 'published', roleLabel, activeRole));
-                toast.success(`Published ${selectedIds.length} product(s) to storefront.`);
-                clearSelection();
-              }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-600 text-white font-semibold"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Publish
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                selectedIds.forEach((id) => setProductStatus(id, 'draft', roleLabel, activeRole));
-                toast.success(`Moved ${selectedIds.length} product(s) to Draft.`);
-                clearSelection();
-              }}
-              className="px-3 py-1.5 rounded-md bg-slate-700 text-white font-semibold"
-            >
-              Move to Draft
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmState({
-                  open: true,
-                  title: `Archive ${selectedIds.length} selected product(s)?`,
-                  description:
-                    'Archived products will immediately hide from public storefront browsing and search results.',
-                  variant: 'primary',
-                  onConfirm: () => {
-                    selectedIds.forEach((id) =>
-                      setProductStatus(id, 'archived', roleLabel, activeRole)
-                    );
-                    toast.success(`Archived ${selectedIds.length} product(s).`);
-                    clearSelection();
-                    setConfirmState((s) => ({ ...s, open: false }));
-                  },
-                });
-              }}
-              className="px-3 py-1.5 rounded-md bg-amber-600 text-white font-semibold"
-            >
-              Archive
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmState({
-                  open: true,
-                  title: `Delete ${selectedIds.length} selected product(s)?`,
-                  description: 'Selected SKUs will be deleted from the local catalogue.',
-                  variant: 'danger',
-                  onConfirm: () => {
-                    selectedIds.forEach((id) => deleteProduct(id));
-                    toast.success(`Deleted ${selectedIds.length} product(s).`);
-                    clearSelection();
-                    setConfirmState((s) => ({ ...s, open: false }));
-                  },
-                });
-              }}
-              className="px-3 py-1.5 rounded-md bg-red-600 text-white font-semibold"
-            >
-              Delete
-            </button>
-          </>
-        )}
+        bulkActions={
+          canPublish || canEdit || canDelete
+            ? (selectedIds, clearSelection) => (
+                <>
+                  <Can anyOf={['products.publish', 'products.list.publish']}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectedIds.forEach((id) =>
+                          setProductStatus(id, 'published', actorName, actorRoleCode)
+                        );
+                        toast.success(`Published ${selectedIds.length} product(s) to storefront.`);
+                        clearSelection();
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-600 text-white font-semibold"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Publish
+                    </button>
+                  </Can>
+                  <Can anyOf={['products.edit', 'products.editor.edit']}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectedIds.forEach((id) =>
+                          setProductStatus(id, 'draft', actorName, actorRoleCode)
+                        );
+                        toast.success(`Moved ${selectedIds.length} product(s) to Draft.`);
+                        clearSelection();
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-slate-700 text-white font-semibold"
+                    >
+                      Move to Draft
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmState({
+                          open: true,
+                          title: `Archive ${selectedIds.length} selected product(s)?`,
+                          description:
+                            'Archived products will immediately hide from public storefront browsing and search results.',
+                          variant: 'primary',
+                          onConfirm: () => {
+                            selectedIds.forEach((id) =>
+                              setProductStatus(id, 'archived', actorName, actorRoleCode)
+                            );
+                            toast.success(`Archived ${selectedIds.length} product(s).`);
+                            clearSelection();
+                            setConfirmState((s) => ({ ...s, open: false }));
+                          },
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-amber-600 text-white font-semibold"
+                    >
+                      Archive
+                    </button>
+                  </Can>
+                  <Can anyOf={['products.delete', 'products.list.delete']}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmState({
+                          open: true,
+                          title: `Delete ${selectedIds.length} selected product(s)?`,
+                          description: 'Selected SKUs will be deleted from the local catalogue.',
+                          variant: 'danger',
+                          onConfirm: () => {
+                            selectedIds.forEach((id) => deleteProduct(id));
+                            toast.success(`Deleted ${selectedIds.length} product(s).`);
+                            clearSelection();
+                            setConfirmState((s) => ({ ...s, open: false }));
+                          },
+                        });
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-red-600 text-white font-semibold"
+                    >
+                      Delete
+                    </button>
+                  </Can>
+                </>
+              )
+            : undefined
+        }
       />
 
       <ConfirmDialog

@@ -420,7 +420,7 @@ export interface ProductReview {
 export interface CatalogueActivityLog {
   id: string;
   actorName: string;
-  actorRole: AdminRoleKey;
+  actorRole: string;
   action: 'create' | 'update' | 'publish' | 'archive' | 'duplicate' | 'bulk_import' | 'compatibility_update';
   targetName: string;
   details: string;

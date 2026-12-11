@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
-import { useAuthStore } from '@/src/stores/useAuthStore';
-import { ADMIN_ROLES, MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
+import { useAuth, usePermissions } from '@/src/rbac/hooks';
+import { MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
 import { CategorySlug, Product, ProductStatus } from '@/src/types';
 import { formatDate, formatINR, generateId, slugify } from '@/src/utils/formatters';
 
@@ -80,8 +80,18 @@ export const AdminBulkImportPage: React.FC = () => {
   const importHistory = useCatalogueStore((s) => s.importHistory);
   const bulkImportProducts = useCatalogueStore((s) => s.bulkImportProducts);
 
-  const activeRole = useAuthStore((s) => s.activeAdminRole);
-  const roleLabel = ADMIN_ROLES.find((r) => r.key === activeRole)?.label || 'Catalogue Manager';
+  const { currentUser, currentRole } = useAuth();
+  const { hasAnyPermission } = usePermissions();
+  const actorName = currentUser?.fullName || currentRole?.name || 'Admin';
+  const actorRoleCode = currentRole?.code || 'admin';
+
+  const canImport = hasAnyPermission(['products.import', 'products.bulk_import.import']);
+  const canExport = hasAnyPermission(['products.export', 'products.bulk_import.export']);
+  const canDownloadTemplates = hasAnyPermission([
+    'products.bulk_import.download',
+    'products.import',
+    'products.bulk_import.import',
+  ]);
 
   const [fileName, setFileName] = useState<string>('');
   const [fileType, setFileType] = useState<'CSV' | 'XLSX'>('XLSX');
@@ -381,8 +391,8 @@ export const AdminBulkImportPage: React.FC = () => {
       fileName: fileName || 'manual-upload',
       fileType,
       failedCount: invalidCount,
-      importedBy: roleLabel,
-      actorRole: activeRole,
+      importedBy: actorName,
+      actorRole: actorRoleCode,
     });
 
     setLastSummary({ ...res, failed: invalidCount });
@@ -402,52 +412,60 @@ export const AdminBulkImportPage: React.FC = () => {
             Client-side spreadsheet parsing, column mapping, SKU validation, and instant storefront sync.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => exportFullCatalogue('csv')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <Download className="w-4 h-4" /> Export Full CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => exportFullCatalogue('xlsx')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-[#B9F227]" /> Export Full XLSX
-          </button>
-        </div>
+        {canExport && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => exportFullCatalogue('csv')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Download className="w-4 h-4" /> Export Full CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => exportFullCatalogue('xlsx')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-[#B9F227]" /> Export Full XLSX
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Step 1: Templates & Upload */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-          <h2 className="text-sm font-bold text-slate-900">1. Download Sample Templates</h2>
+          <h2 className="text-sm font-bold text-slate-900">1. Sample Templates & Mode</h2>
           <p className="text-xs text-slate-600 leading-relaxed">
             Use pre-formatted templates with valid category slugs (
             <span className="font-mono">car-batteries</span>,{' '}
             <span className="font-mono">inverter-batteries</span>,{' '}
             <span className="font-mono">solar-batteries</span>, etc.) and pricing columns.
           </p>
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={downloadSampleXlsx}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              Download Sample Excel (.xlsx)
-            </button>
-            <button
-              type="button"
-              onClick={downloadSampleCsv}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              <Download className="w-4 h-4 text-[#2563EB]" />
-              Download Sample CSV (.csv)
-            </button>
-          </div>
+          {canDownloadTemplates ? (
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={downloadSampleXlsx}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                Download Sample Excel (.xlsx)
+              </button>
+              <button
+                type="button"
+                onClick={downloadSampleCsv}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <Download className="w-4 h-4 text-[#2563EB]" />
+                Download Sample CSV (.csv)
+              </button>
+            </div>
+          ) : (
+            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              Template downloads are restricted for your role.
+            </div>
+          )}
           <div className="pt-2 border-t border-slate-100">
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Duplicate / SKU Collision Mode
@@ -455,7 +473,8 @@ export const AdminBulkImportPage: React.FC = () => {
             <select
               value={importMode}
               onChange={(e) => setImportMode(e.target.value as typeof importMode)}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+              disabled={!canImport}
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
             >
               <option value="update_by_sku">Update Existing by SKU + Create New</option>
               <option value="create_only">Create New Only (Error on Existing SKU)</option>
@@ -466,33 +485,43 @@ export const AdminBulkImportPage: React.FC = () => {
 
         <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between space-y-4">
           <h2 className="text-sm font-bold text-slate-900">2. Upload Excel (.xlsx) or CSV File</h2>
-          <label className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-8 bg-slate-50 hover:bg-slate-100/80 cursor-pointer text-center">
-            <Upload className="w-8 h-8 text-[#2563EB] mb-2" />
-            <div className="text-sm font-bold text-slate-900">
-              {fileName ? `Loaded: ${fileName} (${rawRows.length} rows)` : 'Choose .xlsx or .csv file to parse'}
+          {canImport ? (
+            <>
+              <label className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-8 bg-slate-50 hover:bg-slate-100/80 cursor-pointer text-center">
+                <Upload className="w-8 h-8 text-[#2563EB] mb-2" />
+                <div className="text-sm font-bold text-slate-900">
+                  {fileName
+                    ? `Loaded: ${fileName} (${rawRows.length} rows)`
+                    : 'Choose .xlsx or .csv file to parse'}
+                </div>
+                <div className="text-xs text-slate-500 mt-1">
+                  Parsed completely inside your browser using SheetJS & PapaParse.
+                </div>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  onChange={(e) => handleFileUpload(e.target.files?.[0])}
+                  className="hidden"
+                />
+              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-slate-500">
+                  Tip: Try downloading the sample XLSX above and re-uploading it to test live validation.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => ingestParsedRows(SAMPLE_ROWS, 'Voltora-Demo-Batch.xlsx', 'XLSX')}
+                  className="text-[#2563EB] font-semibold hover:underline"
+                >
+                  Load Sample Batch into Preview
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center border border-slate-200 rounded-xl p-8 bg-slate-50 text-center text-xs text-slate-600">
+              Your assigned role has read-only access to Bulk Import history and exports. Batch upload and execution require the <span className="font-mono font-semibold text-slate-800">products.bulk_import.import</span> permission.
             </div>
-            <div className="text-xs text-slate-500 mt-1">
-              Parsed completely inside your browser using SheetJS & PapaParse.
-            </div>
-            <input
-              type="file"
-              accept=".xlsx,.xls,.csv"
-              onChange={(e) => handleFileUpload(e.target.files?.[0])}
-              className="hidden"
-            />
-          </label>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-slate-500">
-              Tip: Try downloading the sample XLSX above and re-uploading it to test live validation.
-            </span>
-            <button
-              type="button"
-              onClick={() => ingestParsedRows(SAMPLE_ROWS, 'Voltora-Demo-Batch.xlsx', 'XLSX')}
-              className="text-[#2563EB] font-semibold hover:underline"
-            >
-              Load Sample Batch into Preview
-            </button>
-          </div>
+          )}
         </div>
       </div>
 
@@ -519,15 +548,17 @@ export const AdminBulkImportPage: React.FC = () => {
                   <AlertTriangle className="w-4 h-4" /> Download Error Report CSV
                 </button>
               )}
-              <button
-                type="button"
-                onClick={handleRunImport}
-                disabled={validCount === 0}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[#B9F227]" />
-                Import {validCount} Valid Product(s)
-              </button>
+              {canImport && (
+                <button
+                  type="button"
+                  onClick={handleRunImport}
+                  disabled={validCount === 0}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#B9F227]" />
+                  Import {validCount} Valid Product(s)
+                </button>
+              )}
             </div>
           </div>
 

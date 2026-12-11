@@ -16,12 +16,16 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ADMIN_ROLES, MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
+import { Link } from 'react-router-dom';
+import { MOCK_WAREHOUSES } from '@/src/data/categoriesAndBrands';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
 import { useOperationsStore } from '@/src/stores/useOperationsStore';
 import { useAuthStore } from '@/src/stores/useAuthStore';
 import { useCatalogueServiceStore } from '@/src/stores/useCatalogueServiceStore';
 import { useCartStore } from '@/src/stores/useCartStore';
+import { useRbacStore } from '@/src/stores/useRbacStore';
+import { useAuth, usePermissions } from '@/src/rbac/hooks';
+import { Can } from '@/src/rbac/guards';
 import {
   CategorySlug,
   ExchangeRequest,
@@ -86,96 +90,108 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
     setNewCatDesc('');
   };
 
+  const { hasPermission } = usePermissions();
+  const canViewCategories = hasPermission('categories.view');
+  const canViewBrands = hasPermission('brands.view');
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-slate-900">Categories & Brands Directory</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Battery Categories ({categories.length})</h2>
-          <div className="divide-y divide-slate-100">
-            {categories.map((c) => {
-              const count = products.filter((p) => p.categorySlug === c.slug).length;
-              return (
-                <div key={c.id} className="py-3 flex items-center justify-between gap-4 text-xs">
-                  <div>
-                    <div className="font-bold text-slate-900">{c.name}</div>
-                    <div className="text-slate-500 font-mono">/{c.slug} · {c.subcategories.length} subcategories</div>
+        {canViewCategories && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900">Battery Categories ({categories.length})</h2>
+            <div className="divide-y divide-slate-100">
+              {categories.map((c) => {
+                const count = products.filter((p) => p.categorySlug === c.slug).length;
+                return (
+                  <div key={c.id} className="py-3 flex items-center justify-between gap-4 text-xs">
+                    <div>
+                      <div className="font-bold text-slate-900">{c.name}</div>
+                      <div className="text-slate-500 font-mono">/{c.slug} · {c.subcategories.length} subcategories</div>
+                    </div>
+                    <span className="font-bold tabular-nums text-slate-700">{count} SKUs</span>
                   </div>
-                  <span className="font-bold tabular-nums text-slate-700">{count} SKUs</span>
-                </div>
-              );
-            })}
-          </div>
-          <form onSubmit={handleAddCategory} className="pt-4 border-t border-slate-100 space-y-2.5">
-            <div className="text-xs font-bold text-slate-700">Add Custom Category</div>
-            <input
-              value={newCatName}
-              onChange={(e) => setNewCatName(e.target.value)}
-              placeholder="Category Name (e.g. Marine Batteries)"
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-            <input
-              value={newCatDesc}
-              onChange={(e) => setNewCatDesc(e.target.value)}
-              placeholder="Short description"
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
-            >
-              <Plus className="w-3.5 h-3.5" /> Add Category
-            </button>
-          </form>
-        </section>
-
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Partner Brands ({brands.length})</h2>
-          <div className="divide-y divide-slate-100">
-            {brands.map((b) => {
-              const count = products.filter((p) => p.brandId === b.id).length;
-              return (
-                <div key={b.id} className="py-3 flex items-center justify-between gap-4 text-xs">
-                  <div>
-                    <div className="font-bold text-slate-900">{b.name}</div>
-                    <div className="text-slate-500">{b.warrantyHighlight} · Est. {b.foundedYear}</div>
-                  </div>
-                  <span className="font-bold tabular-nums text-slate-700">{count} SKUs</span>
-                </div>
-              );
-            })}
-          </div>
-          <form onSubmit={handleAddBrand} className="pt-4 border-t border-slate-100 space-y-2.5">
-            <div className="text-xs font-bold text-slate-700">Add Partner Brand</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input
-                value={newBrandName}
-                onChange={(e) => setNewBrandName(e.target.value)}
-                placeholder="Brand Name"
-                className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
-              />
-              <input
-                value={newBrandTagline}
-                onChange={(e) => setNewBrandTagline(e.target.value)}
-                placeholder="Brand Tagline"
-                className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
-              />
+                );
+              })}
             </div>
-            <input
-              value={newBrandWarranty}
-              onChange={(e) => setNewBrandWarranty(e.target.value)}
-              placeholder="Warranty Highlight"
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
-            >
-              <Plus className="w-3.5 h-3.5" /> Add Brand
-            </button>
-          </form>
-        </section>
+            <Can permission="categories.create">
+              <form onSubmit={handleAddCategory} className="pt-4 border-t border-slate-100 space-y-2.5">
+                <div className="text-xs font-bold text-slate-700">Add Custom Category</div>
+                <input
+                  value={newCatName}
+                  onChange={(e) => setNewCatName(e.target.value)}
+                  placeholder="Category Name (e.g. Marine Batteries)"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+                <input
+                  value={newCatDesc}
+                  onChange={(e) => setNewCatDesc(e.target.value)}
+                  placeholder="Short description"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Category
+                </button>
+              </form>
+            </Can>
+          </section>
+        )}
+
+        {canViewBrands && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900">Partner Brands ({brands.length})</h2>
+            <div className="divide-y divide-slate-100">
+              {brands.map((b) => {
+                const count = products.filter((p) => p.brandId === b.id).length;
+                return (
+                  <div key={b.id} className="py-3 flex items-center justify-between gap-4 text-xs">
+                    <div>
+                      <div className="font-bold text-slate-900">{b.name}</div>
+                      <div className="text-slate-500">{b.warrantyHighlight} · Est. {b.foundedYear}</div>
+                    </div>
+                    <span className="font-bold tabular-nums text-slate-700">{count} SKUs</span>
+                  </div>
+                );
+              })}
+            </div>
+            <Can permission="brands.create">
+              <form onSubmit={handleAddBrand} className="pt-4 border-t border-slate-100 space-y-2.5">
+                <div className="text-xs font-bold text-slate-700">Add Partner Brand</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    value={newBrandName}
+                    onChange={(e) => setNewBrandName(e.target.value)}
+                    placeholder="Brand Name"
+                    className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                  <input
+                    value={newBrandTagline}
+                    onChange={(e) => setNewBrandTagline(e.target.value)}
+                    placeholder="Brand Tagline"
+                    className="px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <input
+                  value={newBrandWarranty}
+                  onChange={(e) => setNewBrandWarranty(e.target.value)}
+                  placeholder="Warranty Highlight"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Brand
+                </button>
+              </form>
+            </Can>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -199,6 +215,11 @@ export const AdminVehiclesPage: React.FC = () => {
   const [newModelMaker, setNewModelMaker] = useState(vehicleManufacturers[0]?.name || 'Maruti Suzuki');
   const [newModelName, setNewModelName] = useState('');
   const [newModelType, setNewModelType] = useState<VehicleType>('Car');
+
+  const { hasAnyPermission } = usePermissions();
+  const canCreateMapping = hasAnyPermission(['vehicles.fitment_mapping.create', 'vehicles.create']);
+  const canDeleteMapping = hasAnyPermission(['vehicles.fitment_mapping.delete', 'vehicles.delete']);
+  const canCreateModel = hasAnyPermission(['vehicles.vehicle_directory.create', 'vehicles.create']);
 
   const selectedProduct = products.find((p) => p.id === selectedProductId);
 
@@ -227,61 +248,65 @@ export const AdminVehiclesPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <select
-              value={vehicleType}
-              onChange={(e) => setVehicleType(e.target.value as VehicleType)}
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-            >
-              <option value="Car">Car</option>
-              <option value="Bike">Bike</option>
-              <option value="Commercial">Commercial</option>
-              <option value="EV">EV</option>
-            </select>
-            <select
-              value={makerName}
-              onChange={(e) => setMakerName(e.target.value)}
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-            >
-              {vehicleManufacturers.map((m) => (
-                <option key={m.id} value={m.name}>{m.name}</option>
-              ))}
-            </select>
-            <input
-              value={modelName}
-              onChange={(e) => setModelName(e.target.value)}
-              placeholder="Model Name"
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-            <select
-              value={fuelType}
-              onChange={(e) => setFuelType(e.target.value as FuelType)}
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-            >
-              {['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric'].map((f) => (
-                <option key={f} value={f}>{f}</option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (!selectedProduct) return;
-              addVehicleCompatibility(selectedProduct.id, {
-                vehicleType,
-                manufacturer: makerName,
-                model: modelName,
-                yearFrom: 2019,
-                yearTo: 2026,
-                fuelType,
-                variant: 'All Variants',
-              });
-              toast.success(`Mapped ${makerName} ${modelName} to ${selectedProduct.sku}`);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
-          >
-            <Plus className="w-3.5 h-3.5" /> Add Compatibility Mapping
-          </button>
+          {canCreateMapping && (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                <select
+                  value={vehicleType}
+                  onChange={(e) => setVehicleType(e.target.value as VehicleType)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  <option value="Car">Car</option>
+                  <option value="Bike">Bike</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="EV">EV</option>
+                </select>
+                <select
+                  value={makerName}
+                  onChange={(e) => setMakerName(e.target.value)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  {vehicleManufacturers.map((m) => (
+                    <option key={m.id} value={m.name}>{m.name}</option>
+                  ))}
+                </select>
+                <input
+                  value={modelName}
+                  onChange={(e) => setModelName(e.target.value)}
+                  placeholder="Model Name"
+                  className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg"
+                />
+                <select
+                  value={fuelType}
+                  onChange={(e) => setFuelType(e.target.value as FuelType)}
+                  className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                >
+                  {['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric'].map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!selectedProduct) return;
+                  addVehicleCompatibility(selectedProduct.id, {
+                    vehicleType,
+                    manufacturer: makerName,
+                    model: modelName,
+                    yearFrom: 2019,
+                    yearTo: 2026,
+                    fuelType,
+                    variant: 'All Variants',
+                  });
+                  toast.success(`Mapped ${makerName} ${modelName} to ${selectedProduct.sku}`);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Compatibility Mapping
+              </button>
+            </>
+          )}
 
           {selectedProduct && (
             <div className="pt-3 border-t border-slate-100 space-y-2 max-h-64 overflow-y-auto">
@@ -296,13 +321,15 @@ export const AdminVehiclesPage: React.FC = () => {
                   <span>
                     <strong>{v.manufacturer} {v.model}</strong> · {v.fuelType} ({v.yearFrom}–{v.yearTo})
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => removeVehicleCompatibility(selectedProduct.id, i)}
-                    className="text-red-600 hover:underline"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {canDeleteMapping && (
+                    <button
+                      type="button"
+                      onClick={() => removeVehicleCompatibility(selectedProduct.id, i)}
+                      className="text-red-600 hover:underline"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -314,55 +341,57 @@ export const AdminVehiclesPage: React.FC = () => {
           <h2 className="text-base font-bold text-slate-900">
             Vehicle Models Directory ({vehicleModels.length} models)
           </h2>
-          <div className="flex flex-wrap gap-2">
-            <select
-              value={newModelMaker}
-              onChange={(e) => setNewModelMaker(e.target.value)}
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-            >
-              {vehicleManufacturers.map((m) => (
-                <option key={m.id} value={m.name}>{m.name}</option>
-              ))}
-            </select>
-            <select
-              value={newModelType}
-              onChange={(e) => setNewModelType(e.target.value as VehicleType)}
-              className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
-            >
-              <option value="Car">Car</option>
-              <option value="Bike">Bike</option>
-              <option value="Commercial">Commercial</option>
-              <option value="EV">EV</option>
-            </select>
-            <input
-              value={newModelName}
-              onChange={(e) => setNewModelName(e.target.value)}
-              placeholder="New vehicle model"
-              className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg"
-            />
-            <button
-              type="button"
-              onClick={() => {
-                if (!newModelName.trim()) return;
-                const mk = vehicleManufacturers.find((m) => m.name === newModelMaker) || vehicleManufacturers[0];
-                addVehicleModel({
-                  manufacturerId: mk.id,
-                  manufacturerName: mk.name,
-                  name: newModelName.trim(),
-                  vehicleType: newModelType,
-                  fuelTypes: newModelType === 'EV' ? ['Electric'] : ['Petrol', 'Diesel'],
-                  variants: ['Base', 'Top'],
-                  yearStart: 2020,
-                  yearEnd: 2026,
-                });
-                toast.success(`Added ${mk.name} ${newModelName}`);
-                setNewModelName('');
-              }}
-              className="px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold"
-            >
-              Add Model
-            </button>
-          </div>
+          {canCreateModel && (
+            <div className="flex flex-wrap gap-2">
+              <select
+                value={newModelMaker}
+                onChange={(e) => setNewModelMaker(e.target.value)}
+                className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+              >
+                {vehicleManufacturers.map((m) => (
+                  <option key={m.id} value={m.name}>{m.name}</option>
+                ))}
+              </select>
+              <select
+                value={newModelType}
+                onChange={(e) => setNewModelType(e.target.value as VehicleType)}
+                className="px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+              >
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Commercial">Commercial</option>
+                <option value="EV">EV</option>
+              </select>
+              <input
+                value={newModelName}
+                onChange={(e) => setNewModelName(e.target.value)}
+                placeholder="New vehicle model"
+                className="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newModelName.trim()) return;
+                  const mk = vehicleManufacturers.find((m) => m.name === newModelMaker) || vehicleManufacturers[0];
+                  addVehicleModel({
+                    manufacturerId: mk.id,
+                    manufacturerName: mk.name,
+                    name: newModelName.trim(),
+                    vehicleType: newModelType,
+                    fuelTypes: newModelType === 'EV' ? ['Electric'] : ['Petrol', 'Diesel'],
+                    variants: ['Base', 'Top'],
+                    yearStart: 2020,
+                    yearEnd: 2026,
+                  });
+                  toast.success(`Added ${mk.name} ${newModelName}`);
+                  setNewModelName('');
+                }}
+                className="px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold"
+              >
+                Add Model
+              </button>
+            </div>
+          )}
           <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
             {vehicleModels.map((vm) => (
               <div key={vm.id} className="py-2 flex items-center justify-between">
@@ -385,7 +414,11 @@ export const AdminInventoryPage: React.FC = () => {
   const products = useCatalogueStore((s) => s.products);
   const stockAdjustments = useCatalogueStore((s) => s.stockAdjustments);
   const adjustStock = useCatalogueStore((s) => s.adjustStock);
-  const activeRole = useAuthStore((s) => s.activeAdminRole);
+  const { currentUser, currentRole } = useAuth();
+  const { hasAnyPermission } = usePermissions();
+  const actorLabel = currentUser?.fullName || currentRole?.name || 'Inventory Staff';
+  const canEditStock = hasAnyPermission(['inventory.edit', 'inventory.stock_control.edit']);
+  const canViewLedger = hasAnyPermission(['inventory.adjustment_history.view', 'inventory.view']);
 
   const [filter, setFilter] = useState<'all' | 'low_stock' | 'out_of_stock'>('all');
   const [deltaMap, setDeltaMap] = useState<Record<string, number>>({});
@@ -434,7 +467,7 @@ export const AdminInventoryPage: React.FC = () => {
                 <th className="px-4 py-3">Warehouse</th>
                 <th className="px-4 py-3">Current Stock</th>
                 <th className="px-4 py-3">Min Threshold</th>
-                <th className="px-4 py-3">Adjust (+/-)</th>
+                {canEditStock && <th className="px-4 py-3">Adjust (+/-)</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
@@ -459,29 +492,31 @@ export const AdminInventoryPage: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-slate-500">{p.minStock}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        value={deltaMap[p.id] ?? 10}
-                        onChange={(e) =>
-                          setDeltaMap((m) => ({ ...m, [p.id]: Number(e.target.value) }))
-                        }
-                        className="w-16 px-2 py-1 border border-slate-300 rounded text-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const d = deltaMap[p.id] ?? 10;
-                          adjustStock(p.id, d, 'Manual Warehouse Replenishment', activeRole);
-                          toast.success(`Adjusted ${p.sku} by ${d > 0 ? '+' : ''}${d}`);
-                        }}
-                        className="px-2.5 py-1 rounded bg-[#0B1220] text-white font-semibold"
-                      >
-                        Apply
-                      </button>
-                    </div>
-                  </td>
+                  {canEditStock && (
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          value={deltaMap[p.id] ?? 10}
+                          onChange={(e) =>
+                            setDeltaMap((m) => ({ ...m, [p.id]: Number(e.target.value) }))
+                          }
+                          className="w-16 px-2 py-1 border border-slate-300 rounded text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const d = deltaMap[p.id] ?? 10;
+                            adjustStock(p.id, d, 'Manual Warehouse Replenishment', actorLabel);
+                            toast.success(`Adjusted ${p.sku} by ${d > 0 ? '+' : ''}${d}`);
+                          }}
+                          className="px-2.5 py-1 rounded bg-[#0B1220] text-white font-semibold"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -489,21 +524,23 @@ export const AdminInventoryPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-        <h2 className="text-base font-bold text-slate-900">Recent Stock Adjustment History</h2>
-        <div className="space-y-2 text-xs">
-          {stockAdjustments.slice(0, 8).map((a) => (
-            <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 tabular-nums">
-              <div>
-                <span className="font-mono font-bold">{a.sku}</span> · {a.productName} ({a.reason})
+      {canViewLedger && (
+        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+          <h2 className="text-base font-bold text-slate-900">Recent Stock Adjustment History</h2>
+          <div className="space-y-2 text-xs">
+            {stockAdjustments.slice(0, 8).map((a) => (
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-slate-100 tabular-nums">
+                <div>
+                  <span className="font-mono font-bold">{a.sku}</span> · {a.productName} ({a.reason})
+                </div>
+                <div className="font-semibold">
+                  {a.previousStock} → <span className="text-[#2563EB]">{a.newStock}</span> ({a.delta >= 0 ? `+${a.delta}` : a.delta})
+                </div>
               </div>
-              <div className="font-semibold">
-                {a.previousStock} → <span className="text-[#2563EB]">{a.newStock}</span> ({a.delta >= 0 ? `+${a.delta}` : a.delta})
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
@@ -512,6 +549,10 @@ export const AdminInventoryPage: React.FC = () => {
 export const AdminOrdersPage: React.FC = () => {
   const orders = useOperationsStore((s) => s.orders);
   const updateOrderStatus = useOperationsStore((s) => s.updateOrderStatus);
+  const { hasPermission } = usePermissions();
+  const canUpdateStatus = hasPermission('orders.update_status');
+  const canCancelOrder = hasPermission('orders.cancel');
+  const canDownloadInvoice = hasPermission('orders.download');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const filtered = orders.filter((o) => (statusFilter === 'all' ? true : o.orderStatus === statusFilter));
@@ -542,7 +583,7 @@ export const AdminOrdersPage: React.FC = () => {
                 <th className="px-4 py-3">Items</th>
                 <th className="px-4 py-3">Total (Incl. GST)</th>
                 <th className="px-4 py-3">Order Status</th>
-                <th className="px-4 py-3 text-right">Invoice</th>
+                {canDownloadInvoice && <th className="px-4 py-3 text-right">Invoice</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
@@ -565,28 +606,38 @@ export const AdminOrdersPage: React.FC = () => {
                   </td>
                   <td className="px-4 py-3 font-extrabold text-slate-900">{formatINR(o.totalAmount)}</td>
                   <td className="px-4 py-3">
-                    <select
-                      value={o.orderStatus}
-                      onChange={(e) => {
-                        updateOrderStatus(o.id, e.target.value as OrderStatus);
-                        toast.success(`Order ${o.orderNumber} updated to ${e.target.value}`);
-                      }}
-                      className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
-                    >
-                      {['placed', 'confirmed', 'processing', 'packed', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
-                        <option key={st} value={st}>{st.replace(/_/g, ' ')}</option>
-                      ))}
-                    </select>
+                    {canUpdateStatus ? (
+                      <select
+                        value={o.orderStatus}
+                        onChange={(e) => {
+                          updateOrderStatus(o.id, e.target.value as OrderStatus);
+                          toast.success(`Order ${o.orderNumber} updated to ${e.target.value}`);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
+                      >
+                        {['placed', 'confirmed', 'processing', 'packed', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
+                          <option key={st} value={st} disabled={st === 'cancelled' && !canCancelOrder}>
+                            {st.replace(/_/g, ' ')}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold capitalize">
+                        {o.orderStatus.replace(/_/g, ' ')}
+                      </span>
+                    )}
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => downloadDemoOrderInvoice(o)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <Download className="w-3.5 h-3.5" /> Invoice
-                    </button>
-                  </td>
+                  {canDownloadInvoice && (
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => downloadDemoOrderInvoice(o)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Invoice
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -601,6 +652,15 @@ export const AdminOrdersPage: React.FC = () => {
 export const AdminExchangePage: React.FC = () => {
   const exchangeRequests = useOperationsStore((s) => s.exchangeRequests);
   const updateExchangeInspection = useOperationsStore((s) => s.updateExchangeInspection);
+  const { hasPermission, hasAnyPermission } = usePermissions();
+  const canEditRebate = hasPermission('exchange.edit');
+  const canApproveOrReject = hasAnyPermission([
+    'exchange.approve',
+    'exchange.reject',
+    'exchange.update_status',
+  ]);
+  const canApprove = hasPermission('exchange.approve');
+  const canReject = hasPermission('exchange.reject');
 
   return (
     <div className="space-y-6">
@@ -632,39 +692,55 @@ export const AdminExchangePage: React.FC = () => {
                   </td>
                   <td className="px-4 py-3">
                     <div className="text-[11px] text-slate-500">Est: {formatINR(ex.estimatedDiscount)}</div>
-                    <input
-                      type="number"
-                      value={ex.finalDiscount}
-                      onChange={(e) =>
-                        updateExchangeInspection(
-                          ex.id,
-                          ex.inspectionStatus,
-                          Number(e.target.value),
-                          ex.inspectorNotes
-                        )
-                      }
-                      className="w-24 px-2 py-1 mt-1 border border-slate-300 rounded text-xs font-bold"
-                    />
+                    {canEditRebate ? (
+                      <input
+                        type="number"
+                        value={ex.finalDiscount}
+                        onChange={(e) =>
+                          updateExchangeInspection(
+                            ex.id,
+                            ex.inspectionStatus,
+                            Number(e.target.value),
+                            ex.inspectorNotes
+                          )
+                        }
+                        className="w-24 px-2 py-1 mt-1 border border-slate-300 rounded text-xs font-bold"
+                      />
+                    ) : (
+                      <div className="text-xs font-bold text-slate-900 mt-0.5">
+                        Final: {formatINR(ex.finalDiscount)}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3">
-                    <select
-                      value={ex.inspectionStatus}
-                      onChange={(e) => {
-                        updateExchangeInspection(
-                          ex.id,
-                          e.target.value as ExchangeRequest['inspectionStatus'],
-                          ex.finalDiscount,
-                          ex.inspectorNotes
-                        );
-                        toast.success(`Updated inspection for ${ex.orderNumber}`);
-                      }}
-                      className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="inspected_pass">Inspected Pass</option>
-                      <option value="adjusted">Adjusted</option>
-                      <option value="rejected">Rejected</option>
-                    </select>
+                    {canApproveOrReject ? (
+                      <select
+                        value={ex.inspectionStatus}
+                        onChange={(e) => {
+                          updateExchangeInspection(
+                            ex.id,
+                            e.target.value as ExchangeRequest['inspectionStatus'],
+                            ex.finalDiscount,
+                            ex.inspectorNotes
+                          );
+                          toast.success(`Updated inspection for ${ex.orderNumber}`);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="inspected_pass" disabled={!canApprove}>
+                          Inspected Pass
+                        </option>
+                        <option value="adjusted">Adjusted</option>
+                        <option value="rejected" disabled={!canReject}>
+                          Rejected
+                        </option>
+                      </select>
+                    ) : (
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold capitalize">
+                        {ex.inspectionStatus.replace(/_/g, ' ')}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-slate-600 max-w-xs">{ex.inspectorNotes}</td>
                 </tr>
@@ -681,6 +757,10 @@ export const AdminExchangePage: React.FC = () => {
 export const AdminInstallationsPage: React.FC = () => {
   const installationRequests = useOperationsStore((s) => s.installationRequests);
   const updateInstallationStatus = useOperationsStore((s) => s.updateInstallationStatus);
+  const { hasPermission } = usePermissions();
+  const canAssignTech = hasPermission('installation.assign');
+  const canUpdateStatus = hasPermission('installation.update_status');
+  const canCancel = hasPermission('installation.cancel');
 
   return (
     <div className="space-y-6">
@@ -715,32 +795,44 @@ export const AdminInstallationsPage: React.FC = () => {
                     <div className="text-[11px] text-slate-500">{inst.city} ({inst.pincode})</div>
                   </td>
                   <td className="px-4 py-3">
-                    <input
-                      value={inst.technicianName}
-                      onChange={(e) =>
-                        updateInstallationStatus(inst.id, inst.status, e.target.value)
-                      }
-                      className="px-2.5 py-1 border border-slate-300 rounded text-xs w-36"
-                    />
+                    {canAssignTech ? (
+                      <input
+                        value={inst.technicianName}
+                        onChange={(e) =>
+                          updateInstallationStatus(inst.id, inst.status, e.target.value)
+                        }
+                        className="px-2.5 py-1 border border-slate-300 rounded text-xs w-36"
+                      />
+                    ) : (
+                      <span className="font-medium text-slate-700">{inst.technicianName}</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
-                    <select
-                      value={inst.status}
-                      onChange={(e) => {
-                        updateInstallationStatus(
-                          inst.id,
-                          e.target.value as InstallationRequest['status']
-                        );
-                        toast.success(`Updated installation status for ${inst.orderNumber}`);
-                      }}
-                      className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="scheduled">Scheduled</option>
-                      <option value="in_progress">In Progress</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
+                    {canUpdateStatus ? (
+                      <select
+                        value={inst.status}
+                        onChange={(e) => {
+                          updateInstallationStatus(
+                            inst.id,
+                            e.target.value as InstallationRequest['status']
+                          );
+                          toast.success(`Updated installation status for ${inst.orderNumber}`);
+                        }}
+                        className="px-2.5 py-1 text-xs font-semibold border border-slate-300 rounded-md bg-white"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled" disabled={!canCancel}>
+                          Cancelled
+                        </option>
+                      </select>
+                    ) : (
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-semibold capitalize">
+                        {inst.status.replace(/_/g, ' ')}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -788,23 +880,25 @@ export const AdminDeliveryPage: React.FC = () => {
         Serviceable Cities, Pincodes & Store Hubs ({serviceCities.length})
       </h1>
 
-      <form onSubmit={handleAddCity} className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">City Name</label>
-          <input value={cityName} onChange={(e) => setCityName(e.target.value)} placeholder="e.g. Surat" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">State</label>
-          <input value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="Gujarat" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Pincodes (comma separated)</label>
-          <input value={pincodesStr} onChange={(e) => setPincodesStr(e.target.value)} placeholder="395001, 395007" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono" />
-        </div>
-        <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold">
-          Add Service City
-        </button>
-      </form>
+      <Can permission="delivery.create">
+        <form onSubmit={handleAddCity} className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">City Name</label>
+            <input value={cityName} onChange={(e) => setCityName(e.target.value)} placeholder="e.g. Surat" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">State</label>
+            <input value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="Gujarat" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Pincodes (comma separated)</label>
+            <input value={pincodesStr} onChange={(e) => setPincodesStr(e.target.value)} placeholder="395001, 395007" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono" />
+          </div>
+          <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold">
+            Add Service City
+          </button>
+        </form>
+      </Can>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {serviceCities.map((c) => (
@@ -829,76 +923,94 @@ export const AdminCustomersPage: React.FC = () => {
   const customers = useOperationsStore((s) => s.customers);
   const tickets = useOperationsStore((s) => s.tickets);
   const updateTicketStatus = useOperationsStore((s) => s.updateTicketStatus);
+  const { hasAnyPermission } = usePermissions();
+
+  const canViewDirectory = hasAnyPermission(['customers.directory.view', 'customers.view']);
+  const canViewTickets = hasAnyPermission(['customers.tickets.view', 'customers.view']);
+  const canUpdateTicketStatus = hasAnyPermission([
+    'customers.tickets.update_status',
+    'customers.update_status',
+  ]);
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-slate-900">Customers & Support Desk</h1>
 
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="p-5 border-b border-slate-200">
-          <h2 className="text-base font-bold text-slate-900">Registered Demo Customers ({customers.length})</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-              <tr>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">City</th>
-                <th className="px-4 py-3">Orders</th>
-                <th className="px-4 py-3">Total Spent</th>
-                <th className="px-4 py-3">Vehicles</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
-              {customers.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-4 py-3">
-                    <div className="font-bold text-slate-900">{c.name}</div>
-                    <div className="text-[11px] text-slate-500">{c.email} · {c.phone}</div>
-                  </td>
-                  <td className="px-4 py-3">{c.city}, {c.state}</td>
-                  <td className="px-4 py-3">{c.totalOrders}</td>
-                  <td className="px-4 py-3 font-bold">{formatINR(c.totalSpent)}</td>
-                  <td className="px-4 py-3">{c.vehicles.length} vehicle(s)</td>
+      {canViewDirectory && (
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-slate-200">
+            <h2 className="text-base font-bold text-slate-900">Registered Demo Customers ({customers.length})</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">City</th>
+                  <th className="px-4 py-3">Orders</th>
+                  <th className="px-4 py-3">Total Spent</th>
+                  <th className="px-4 py-3">Vehicles</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-slate-100 tabular-nums">
+                {customers.map((c) => (
+                  <tr key={c.id}>
+                    <td className="px-4 py-3">
+                      <div className="font-bold text-slate-900">{c.name}</div>
+                      <div className="text-[11px] text-slate-500">{c.email} · {c.phone}</div>
+                    </td>
+                    <td className="px-4 py-3">{c.city}, {c.state}</td>
+                    <td className="px-4 py-3">{c.totalOrders}</td>
+                    <td className="px-4 py-3 font-bold">{formatINR(c.totalSpent)}</td>
+                    <td className="px-4 py-3">{c.vehicles.length} vehicle(s)</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="p-5 border-b border-slate-200">
-          <h2 className="text-base font-bold text-slate-900">Support Tickets ({tickets.length})</h2>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {tickets.map((t) => (
-            <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-              <div>
-                <div className="font-bold text-slate-900">
-                  <span className="font-mono text-[#2563EB] mr-2">{t.ticketNumber}</span>
-                  {t.subject}
+      {canViewTickets && (
+        <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="p-5 border-b border-slate-200">
+            <h2 className="text-base font-bold text-slate-900">Support Tickets ({tickets.length})</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {tickets.map((t) => (
+              <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div>
+                  <div className="font-bold text-slate-900">
+                    <span className="font-mono text-[#2563EB] mr-2">{t.ticketNumber}</span>
+                    {t.subject}
+                  </div>
+                  <div className="text-slate-500 mt-0.5">
+                    {t.customerName} · {t.category} · Priority: {t.priority}
+                  </div>
                 </div>
-                <div className="text-slate-500 mt-0.5">
-                  {t.customerName} · {t.category} · Priority: {t.priority}
-                </div>
+                {canUpdateTicketStatus ? (
+                  <select
+                    value={t.status}
+                    onChange={(e) => {
+                      updateTicketStatus(t.id, e.target.value as SupportTicket['status']);
+                      toast.success(`Ticket ${t.ticketNumber} updated`);
+                    }}
+                    className="px-3 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold"
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                ) : (
+                  <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold capitalize">
+                    {t.status.replace('_', ' ')}
+                  </span>
+                )}
               </div>
-              <select
-                value={t.status}
-                onChange={(e) => {
-                  updateTicketStatus(t.id, e.target.value as SupportTicket['status']);
-                  toast.success(`Ticket ${t.ticketNumber} updated`);
-                }}
-                className="px-3 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold"
-              >
-                <option value="open">Open</option>
-                <option value="in_progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-              </select>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
@@ -910,6 +1022,15 @@ export const AdminMarketingPage: React.FC = () => {
   const toggleCoupon = useOperationsStore((s) => s.toggleCoupon);
   const reviews = useOperationsStore((s) => s.reviews);
   const newsletterSubscribers = useOperationsStore((s) => s.newsletterSubscribers);
+
+  const { hasAnyPermission } = usePermissions();
+  const canViewCoupons = hasAnyPermission(['marketing.coupons.view', 'marketing.view']);
+  const canCreateCoupon = hasAnyPermission(['marketing.coupons.create', 'marketing.create']);
+  const canToggleCoupon = hasAnyPermission([
+    'marketing.coupons.update_status',
+    'marketing.update_status',
+  ]);
+  const canViewEngagement = hasAnyPermission(['marketing.engagement.view', 'marketing.view']);
 
   const [code, setCode] = useState('');
   const [title, setTitle] = useState('');
@@ -938,70 +1059,86 @@ export const AdminMarketingPage: React.FC = () => {
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-slate-900">Marketing, Coupons & Reviews</h1>
 
-      <form onSubmit={handleAddCoupon} className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Coupon Code</label>
-          <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="VOLT750" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono uppercase" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Offer Title</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Festival Power Offer" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Flat Discount (₹)</label>
-          <input type="number" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg tabular-nums" />
-        </div>
-        <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold">
-          Create Coupon
-        </button>
-      </form>
+      {canCreateCoupon && (
+        <form onSubmit={handleAddCoupon} className="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Coupon Code</label>
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="VOLT750" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg font-mono uppercase" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Offer Title</label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Festival Power Offer" className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Flat Discount (₹)</label>
+            <input type="number" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg tabular-nums" />
+          </div>
+          <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold">
+            Create Coupon
+          </button>
+        </form>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Promo Coupons ({coupons.length})</h2>
-          <div className="divide-y divide-slate-100 text-xs">
-            {coupons.map((c) => (
-              <div key={c.id} className="py-3 flex items-center justify-between gap-3">
-                <div>
-                  <span className="font-mono font-bold text-slate-900">{c.code}</span> — {c.title}
-                  <div className="text-slate-500">Min order {formatINR(c.minOrderAmount)} · Valid till {c.validUntil}</div>
+        {canViewCoupons && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <h2 className="text-base font-bold text-slate-900">Promo Coupons ({coupons.length})</h2>
+            <div className="divide-y divide-slate-100 text-xs">
+              {coupons.map((c) => (
+                <div key={c.id} className="py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="font-mono font-bold text-slate-900">{c.code}</span> — {c.title}
+                    <div className="text-slate-500">Min order {formatINR(c.minOrderAmount)} · Valid till {c.validUntil}</div>
+                  </div>
+                  {canToggleCoupon ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleCoupon(c.id)}
+                      className={`px-3 py-1 rounded-md font-semibold ${
+                        c.isActive ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {c.isActive ? 'Active' : 'Paused'}
+                    </button>
+                  ) : (
+                    <span
+                      className={`px-3 py-1 rounded-md font-semibold ${
+                        c.isActive ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {c.isActive ? 'Active' : 'Paused'}
+                    </span>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => toggleCoupon(c.id)}
-                  className={`px-3 py-1 rounded-md font-semibold ${
-                    c.isActive ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {c.isActive ? 'Active' : 'Paused'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold text-slate-900">
-            Newsletter Subscribers ({newsletterSubscribers.length}) & Reviews ({reviews.length})
-          </h2>
-          <div className="space-y-2 text-xs">
-            {newsletterSubscribers.map((s) => (
-              <div key={s.email} className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="font-mono">{s.email}</span>
-                <span className="text-slate-500">{formatDate(s.subscribedAt)}</span>
-              </div>
-            ))}
-          </div>
-          <div className="pt-2 space-y-2 text-xs">
-            <div className="font-bold text-slate-700">Recent Product Reviews</div>
-            {reviews.slice(0, 4).map((r) => (
-              <div key={r.id} className="p-3 rounded-lg bg-slate-50">
-                <div className="font-bold">{r.title} ({r.rating}/5)</div>
-                <div className="text-slate-600 mt-0.5">{r.customerName} · {r.city}</div>
-              </div>
-            ))}
-          </div>
-        </section>
+        {canViewEngagement && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900">
+              Newsletter Subscribers ({newsletterSubscribers.length}) & Reviews ({reviews.length})
+            </h2>
+            <div className="space-y-2 text-xs">
+              {newsletterSubscribers.map((s) => (
+                <div key={s.email} className="flex justify-between py-1.5 border-b border-slate-100">
+                  <span className="font-mono">{s.email}</span>
+                  <span className="text-slate-500">{formatDate(s.subscribedAt)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2 space-y-2 text-xs">
+              <div className="font-bold text-slate-700">Recent Product Reviews</div>
+              {reviews.slice(0, 4).map((r) => (
+                <div key={r.id} className="p-3 rounded-lg bg-slate-50">
+                  <div className="font-bold">{r.title} ({r.rating}/5)</div>
+                  <div className="text-slate-600 mt-0.5">{r.customerName} · {r.city}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -1011,31 +1148,38 @@ export const AdminMarketingPage: React.FC = () => {
 export const AdminContentPage: React.FC = () => {
   const blogs = useOperationsStore((s) => s.blogs);
   const faqs = useOperationsStore((s) => s.faqs);
+  const { hasAnyPermission } = usePermissions();
+  const canViewBlogs = hasAnyPermission(['content.blogs.view', 'content.view']);
+  const canViewFaqs = hasAnyPermission(['content.faqs.view', 'content.view']);
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-slate-900">Content, Guides & Storefront SEO</h1>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Published Guides ({blogs.length})</h2>
-          {blogs.map((b) => (
-            <div key={b.id} className="py-2.5 border-b border-slate-100 text-xs">
-              <div className="font-bold text-slate-900">{b.title}</div>
-              <div className="text-slate-500 mt-0.5">{b.category} · {b.readTime} · /{b.slug}</div>
-            </div>
-          ))}
-        </section>
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-          <h2 className="text-base font-bold text-slate-900">FAQ Knowledge Base ({faqs.length})</h2>
-          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 text-xs">
-            {faqs.map((f) => (
-              <div key={f.id} className="py-2.5">
-                <div className="font-bold text-slate-900">{f.question}</div>
-                <div className="text-slate-500 mt-0.5">{f.category}</div>
+        {canViewBlogs && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <h2 className="text-base font-bold text-slate-900">Published Guides ({blogs.length})</h2>
+            {blogs.map((b) => (
+              <div key={b.id} className="py-2.5 border-b border-slate-100 text-xs">
+                <div className="font-bold text-slate-900">{b.title}</div>
+                <div className="text-slate-500 mt-0.5">{b.category} · {b.readTime} · /{b.slug}</div>
               </div>
             ))}
-          </div>
-        </section>
+          </section>
+        )}
+        {canViewFaqs && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
+            <h2 className="text-base font-bold text-slate-900">FAQ Knowledge Base ({faqs.length})</h2>
+            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 text-xs">
+              {faqs.map((f) => (
+                <div key={f.id} className="py-2.5">
+                  <div className="font-bold text-slate-900">{f.question}</div>
+                  <div className="text-slate-500 mt-0.5">{f.category}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -1063,12 +1207,39 @@ export const AdminReportsPage: React.FC = () => {
   const totalRevenue = orders.reduce((s, o) => s + o.totalAmount, 0);
   const aov = orders.length ? Math.round(totalRevenue / orders.length) : 0;
 
+  const exportCategoryCsv = () => {
+    const header = 'Category,SalesUnits,EstRevenueLakhsINR';
+    const lines = categoryPerformance.map(
+      (c) => `"${c.category}",${c.units},${c.revenueLakhs}`
+    );
+    const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Voltora-Category-Analytics.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Exported category analytics CSV.');
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-extrabold text-slate-900">Reports & Storefront Analytics</h1>
-        <div className="text-xs text-slate-500 tabular-nums">
-          Total Order Volume: <strong>{formatINR(totalRevenue)}</strong> · Avg Order Value: <strong>{formatINR(aov)}</strong>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="text-xs text-slate-500 tabular-nums">
+            Total Order Volume: <strong>{formatINR(totalRevenue)}</strong> · Avg Order Value:{' '}
+            <strong>{formatINR(aov)}</strong>
+          </div>
+          <Can permission="reports.export">
+            <button
+              type="button"
+              onClick={exportCategoryCsv}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Download className="w-3.5 h-3.5" /> Export CSV
+            </button>
+          </Can>
         </div>
       </div>
 
@@ -1090,7 +1261,7 @@ export const AdminReportsPage: React.FC = () => {
   );
 };
 
-/* 12. Settings, RBAC Matrix, Audit Logs & Reset */
+/* 12. Settings, Dynamic RBAC Matrix Overview, Audit Logs & Reset */
 export const AdminSettingsPage: React.FC = () => {
   const catalogueLogs = useCatalogueStore((s) => s.catalogueLogs);
   const resetCatalogue = useCatalogueStore((s) => s.resetCatalogue);
@@ -1098,6 +1269,9 @@ export const AdminSettingsPage: React.FC = () => {
   const resetCatalogueServices = useCatalogueServiceStore((s) => s.resetCatalogueServices);
   const resetAuth = useAuthStore((s) => s.resetAuth);
   const clearCart = useCartStore((s) => s.clearCart);
+  const roles = useRbacStore((s) => s.roles);
+  const users = useRbacStore((s) => s.users);
+  const resetRbac = useRbacStore((s) => s.resetRbac);
 
   const [resetOpen, setResetOpen] = useState(false);
 
@@ -1106,9 +1280,10 @@ export const AdminSettingsPage: React.FC = () => {
     resetOperations();
     resetCatalogueServices();
     resetAuth();
+    resetRbac();
     clearCart();
     setResetOpen(false);
-    toast.success('All demo data restored to clean initial seed state.');
+    toast.success('All demo data and RBAC seed roles restored to initial state.');
   };
 
   return (
@@ -1117,40 +1292,66 @@ export const AdminSettingsPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Roles, API Architecture & Settings</h1>
           <p className="text-xs text-slate-500 mt-1">
-            RBAC matrix preview, future Node.js/NestJS API integration toggles, and demo state management.
+            Dynamic RBAC matrix overview, future Node.js/NestJS API integration toggles, and demo state management.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setResetOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-300 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
-        >
-          <RotateCcw className="w-4 h-4" /> Reset All Demo Data
-        </button>
+        <Can permission="settings.edit">
+          <button
+            type="button"
+            onClick={() => setResetOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-300 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+          >
+            <RotateCcw className="w-4 h-4" /> Reset All Demo Data
+          </button>
+        </Can>
       </div>
 
-      {/* RBAC Matrix */}
+      {/* Dynamic RBAC Matrix */}
       <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-slate-900">7-Role Demonstration RBAC Matrix</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-900">
+            Active Dynamic RBAC Directory ({roles.length} Roles)
+          </h2>
+          <Can permission="roles.view">
+            <Link to="/admin/roles" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              Configure Roles & Permissions →
+            </Link>
+          </Can>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
               <tr>
                 <th className="px-4 py-2.5">Role</th>
-                <th className="px-4 py-2.5">Organization</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">Users</th>
                 <th className="px-4 py-2.5">Permitted Modules</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {ADMIN_ROLES.map((r) => (
-                <tr key={r.key}>
-                  <td className="px-4 py-3 font-bold text-slate-900">{r.label}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.organization}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
-                    {r.allowedModules.join(' · ')}
-                  </td>
-                </tr>
-              ))}
+              {roles.map((r) => {
+                const assignedCount = users.filter((u) => u.roleId === r.id).length;
+                const modulesSummary = r.isSystem
+                  ? 'All Modules & Actions (Unrestricted)'
+                  : Array.from(new Set(r.permissions.map((p) => p.split('.')[0]))).join(' · ') || 'None';
+                return (
+                  <tr key={r.id}>
+                    <td className="px-4 py-3 font-bold text-slate-900">
+                      {r.name}
+                      {r.isSystem && (
+                        <span className="ml-2 text-[10px] font-semibold uppercase text-blue-700">
+                          System
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 capitalize text-slate-700">{r.status}</td>
+                    <td className="px-4 py-3 tabular-nums text-slate-700">{assignedCount}</td>
+                    <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
+                      {modulesSummary}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -1201,7 +1402,7 @@ export const AdminSettingsPage: React.FC = () => {
       <ConfirmDialog
         open={resetOpen}
         title="Reset all Voltora Power demo data?"
-        description="This restores all products, orders, work orders, coupons, and cart items back to the initial demonstration seed."
+        description="This restores all products, orders, work orders, RBAC roles/users, coupons, and cart items back to the initial demonstration seed."
         variant="danger"
         confirmLabel="Reset Demo Data"
         onConfirm={handleResetAll}

@@ -21,6 +21,7 @@ interface AdminDataTableProps<T extends { id: string }> {
   headerActions?: React.ReactNode;
   bulkActions?: (selectedIds: string[], clearSelection: () => void) => React.ReactNode;
   exportFileName?: string;
+  canExport?: boolean;
   pageSize?: number;
   emptyMessage?: string;
 }
@@ -35,6 +36,7 @@ export function AdminDataTable<T extends { id: string }>({
   headerActions,
   bulkActions,
   exportFileName = 'export.csv',
+  canExport = true,
   pageSize = 10,
   emptyMessage = 'No matching records found.',
 }: AdminDataTableProps<T>) {
@@ -151,14 +153,16 @@ export function AdminDataTable<T extends { id: string }>({
               <Columns className="w-3.5 h-3.5" />
               Columns
             </button>
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export CSV
-            </button>
+            {canExport && (
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
+              </button>
+            )}
 
             {colMenuOpen && (
               <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg p-3 z-20 space-y-1.5">

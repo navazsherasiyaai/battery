@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
-  AdminRoleKey,
   Brand,
   CatalogueActivityLog,
   Category,
@@ -29,15 +28,15 @@ interface CatalogueState {
   importHistory: ImportHistoryRecord[];
   stockAdjustments: StockAdjustment[];
 
-  addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>, actorName?: string, actorRole?: AdminRoleKey) => Product;
-  updateProduct: (id: string, patch: Partial<Product>, actorName?: string, actorRole?: AdminRoleKey) => void;
-  setProductStatus: (id: string, status: ProductStatus, actorName?: string, actorRole?: AdminRoleKey) => void;
-  duplicateProduct: (id: string, actorName?: string, actorRole?: AdminRoleKey) => Product | null;
+  addProduct: (product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>, actorName?: string, actorRole?: string) => Product;
+  updateProduct: (id: string, patch: Partial<Product>, actorName?: string, actorRole?: string) => void;
+  setProductStatus: (id: string, status: ProductStatus, actorName?: string, actorRole?: string) => void;
+  duplicateProduct: (id: string, actorName?: string, actorRole?: string) => Product | null;
   deleteProduct: (id: string) => void;
   bulkImportProducts: (
     records: Product[],
     mode: 'create_only' | 'update_by_sku' | 'skip_duplicates',
-    meta: { fileName: string; fileType: 'CSV' | 'XLSX'; failedCount: number; importedBy: string; actorRole: AdminRoleKey }
+    meta: { fileName: string; fileType: 'CSV' | 'XLSX'; failedCount: number; importedBy: string; actorRole: string }
   ) => { created: number; updated: number; skipped: number };
   adjustStock: (productId: string, delta: number, reason: string, actor: string) => void;
   addVehicleCompatibility: (productId: string, entry: VehicleCompatibilityEntry, actorName?: string) => void;

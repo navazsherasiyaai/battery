@@ -15,7 +15,7 @@ import {
 import { toast } from 'sonner';
 import { workOrderSchema, WorkOrderFormValues } from '@/src/schemas';
 import { useCatalogueServiceStore } from '@/src/stores/useCatalogueServiceStore';
-import { useAuthStore } from '@/src/stores/useAuthStore';
+import { usePermissions } from '@/src/rbac/hooks';
 import { CatalogueWorkOrder } from '@/src/types';
 import { formatINR } from '@/src/utils/formatters';
 import { downloadGenmaxServiceInvoice } from '@/src/utils/invoiceGenerator';
@@ -30,8 +30,32 @@ export const AdminCatalogueServicesPage: React.FC = () => {
   const updateServiceRate = useCatalogueServiceStore((s) => s.updateServiceRate);
   const calculateOrderTotal = useCatalogueServiceStore((s) => s.calculateOrderTotal);
 
-  const activeRole = useAuthStore((s) => s.activeAdminRole);
-  const canEditRates = activeRole === 'super_admin' || activeRole === 'genmax_service_manager';
+  const { hasPermission, hasAnyPermission } = usePermissions();
+  const canEditRates = hasPermission('catalogue_services.rates.edit');
+  const canCreateOrder = hasAnyPermission([
+    'catalogue_services.create',
+    'catalogue_services.work_orders.create',
+  ]);
+  const canEditOrder = hasAnyPermission([
+    'catalogue_services.edit',
+    'catalogue_services.work_orders.edit',
+  ]);
+  const canDeleteOrder = hasAnyPermission([
+    'catalogue_services.delete',
+    'catalogue_services.work_orders.delete',
+  ]);
+  const canApproveOrder = hasAnyPermission([
+    'catalogue_services.approve',
+    'catalogue_services.work_orders.approve',
+  ]);
+  const canDownload = hasAnyPermission([
+    'catalogue_services.download',
+    'catalogue_services.work_orders.download',
+  ]);
+  const canExport = hasAnyPermission([
+    'catalogue_services.export',
+    'catalogue_services.work_orders.export',
+  ]);
 
   const [workStatusFilter, setWorkStatusFilter] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
@@ -227,20 +251,24 @@ export const AdminCatalogueServicesPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={exportCsvReport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <Download className="w-4 h-4" /> Export Report CSV
-          </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
-          >
-            <Plus className="w-4 h-4 text-[#B9F227]" /> New Work Order
-          </button>
+          {canExport && (
+            <button
+              type="button"
+              onClick={exportCsvReport}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Download className="w-4 h-4" /> Export Report CSV
+            </button>
+          )}
+          {canCreateOrder && (
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+            >
+              <Plus className="w-4 h-4 text-[#B9F227]" /> New Work Order
+            </button>
+          )}
         </div>
       </div>
 
@@ -289,7 +317,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
           </div>
           {!canEditRates && (
             <div className="inline-flex items-center gap-1.5 text-xs text-amber-700 font-medium">
-              <Lock className="w-3.5 h-3.5" /> Switch role to Service Manager or Super Admin to edit rates
+              <Lock className="w-3.5 h-3.5" /> Rate edits require Catalogue Service Rate Edit permission
             </div>
           )}
         </div>
@@ -419,26 +447,40 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <select
-                      value={wo.paymentStatus}
-                      onChange={(e) => {
-                        updateWorkOrder(wo.id, {
-                          paymentStatus: e.target.value as CatalogueWorkOrder['paymentStatus'],
-                        });
-                        toast.success(`Payment updated for ${wo.workOrderNumber}`);
-                      }}
-                      className={`px-2 py-1 rounded-md border text-[11px] font-semibold ${
-                        wo.paymentStatus === 'paid'
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                          : wo.paymentStatus === 'partially_paid'
-                            ? 'bg-amber-50 border-amber-200 text-amber-800'
-                            : 'bg-red-50 border-red-200 text-red-700'
-                      }`}
-                    >
-                      <option value="unpaid">Unpaid</option>
-                      <option value="partially_paid">Partially Paid</option>
-                      <option value="paid">Paid</option>
-                    </select>
+                    {canEditOrder || canApproveOrder ? (
+                      <select
+                        value={wo.paymentStatus}
+                        onChange={(e) => {
+                          updateWorkOrder(wo.id, {
+                            paymentStatus: e.target.value as CatalogueWorkOrder['paymentStatus'],
+                          });
+                          toast.success(`Payment updated for ${wo.workOrderNumber}`);
+                        }}
+                        className={`px-2 py-1 rounded-md border text-[11px] font-semibold ${
+                          wo.paymentStatus === 'paid'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : wo.paymentStatus === 'partially_paid'
+                              ? 'bg-amber-50 border-amber-200 text-amber-800'
+                              : 'bg-red-50 border-red-200 text-red-700'
+                        }`}
+                      >
+                        <option value="unpaid">Unpaid</option>
+                        <option value="partially_paid">Partially Paid</option>
+                        <option value="paid">Paid</option>
+                      </select>
+                    ) : (
+                      <span
+                        className={`inline-block px-2 py-1 rounded-md border text-[11px] font-semibold capitalize ${
+                          wo.paymentStatus === 'paid'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : wo.paymentStatus === 'partially_paid'
+                              ? 'bg-amber-50 border-amber-200 text-amber-800'
+                              : 'bg-red-50 border-red-200 text-red-700'
+                        }`}
+                      >
+                        {wo.paymentStatus.replace('_', ' ')}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1">
@@ -450,33 +492,39 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                       >
                         <FileText className="w-4 h-4" />
                       </button>
-                      <button
-                        type="button"
-                        title="Download Demo Service Invoice"
-                        onClick={() => {
-                          downloadGenmaxServiceInvoice(wo);
-                          toast.success(`Downloaded demo invoice for ${wo.workOrderNumber}`);
-                        }}
-                        className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
-                      >
-                        <Download className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Edit Work Order"
-                        onClick={() => openEditModal(wo)}
-                        className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        title="Delete Work Order"
-                        onClick={() => setDeleteTarget(wo)}
-                        className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {canDownload && (
+                        <button
+                          type="button"
+                          title="Download Demo Service Invoice"
+                          onClick={() => {
+                            downloadGenmaxServiceInvoice(wo);
+                            toast.success(`Downloaded demo invoice for ${wo.workOrderNumber}`);
+                          }}
+                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                      )}
+                      {canEditOrder && (
+                        <button
+                          type="button"
+                          title="Edit Work Order"
+                          onClick={() => openEditModal(wo)}
+                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                      )}
+                      {canDeleteOrder && (
+                        <button
+                          type="button"
+                          title="Delete Work Order"
+                          onClick={() => setDeleteTarget(wo)}
+                          className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -742,18 +790,20 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                 <span>{formatINR(estimateOrder.totalServiceCharges)}</span>
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  downloadGenmaxServiceInvoice(estimateOrder);
-                  toast.success('Downloaded service invoice HTML.');
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
-              >
-                <Download className="w-4 h-4 text-[#B9F227]" /> Download Demo Invoice
-              </button>
-            </div>
+            {canDownload && (
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    downloadGenmaxServiceInvoice(estimateOrder);
+                    toast.success('Downloaded service invoice HTML.');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                >
+                  <Download className="w-4 h-4 text-[#B9F227]" /> Download Demo Invoice
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
