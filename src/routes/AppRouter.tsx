@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { StorefrontLayout } from '@/src/layouts/StorefrontLayout';
 import { AdminLayout } from '@/src/layouts/AdminLayout';
+import { EditorLayout } from '@/src/layouts/EditorLayout';
 import { ProtectedRoute } from '@/src/rbac/guards';
 
 const HomePage = lazy(() =>
@@ -160,6 +161,120 @@ const AccessDeniedPage = lazy(() =>
   import('@/src/pages/admin/rbac/AccessDeniedPage').then((m) => ({ default: m.AccessDeniedPage }))
 );
 
+const CustomOrderPage = lazy(() =>
+  import('@/src/pages/storefront/CustomOrderPage').then((m) => ({ default: m.CustomOrderPage }))
+);
+
+const EditorLoginPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorLoginPage }))
+);
+const EditorDashboardPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorDashboardPage }))
+);
+const EditorOrdersPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorOrdersPage }))
+);
+const EditorOrderDetailPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorOrderDetailPage }))
+);
+const EditorFilesPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorFilesPage }))
+);
+const EditorTasksPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorTasksPage }))
+);
+const EditorNotificationsPage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({
+    default: m.EditorNotificationsPage,
+  }))
+);
+const EditorProfilePage = lazy(() =>
+  import('@/src/pages/editor/EditorPortalPages').then((m) => ({ default: m.EditorProfilePage }))
+);
+
+const AdminProductionPage = lazy(() =>
+  import('@/src/pages/admin/AdminProductionPage').then((m) => ({ default: m.AdminProductionPage }))
+);
+const AdminFilesStoragePage = lazy(() =>
+  import('@/src/pages/admin/AdminFilesStoragePage').then((m) => ({
+    default: m.AdminFilesStoragePage,
+  }))
+);
+
+const WhatsAppDashboardPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppCorePages').then((m) => ({
+    default: m.WhatsAppDashboardPage,
+  }))
+);
+const WhatsAppInboxPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppCorePages').then((m) => ({
+    default: m.WhatsAppInboxPage,
+  }))
+);
+const WhatsAppCatalogOrdersPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppCorePages').then((m) => ({
+    default: m.WhatsAppCatalogOrdersPage,
+  }))
+);
+const WhatsAppPaymentsPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppEngagementPages').then((m) => ({
+    default: m.WhatsAppPaymentsPage,
+  }))
+);
+const WhatsAppTemplatesPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppEngagementPages').then((m) => ({
+    default: m.WhatsAppTemplatesPage,
+  }))
+);
+const WhatsAppBroadcastsPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppEngagementPages').then((m) => ({
+    default: m.WhatsAppBroadcastsPage,
+  }))
+);
+const WhatsAppAutomationPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppEngagementPages').then((m) => ({
+    default: m.WhatsAppAutomationPage,
+  }))
+);
+const WhatsAppChatbotPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppBotAndFlowsPages').then((m) => ({
+    default: m.WhatsAppChatbotPage,
+  }))
+);
+const WhatsAppFlowBuilderPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppBotAndFlowsPages').then((m) => ({
+    default: m.WhatsAppFlowBuilderPage,
+  }))
+);
+const WhatsAppAbandonedCartsPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppOperationsPages').then((m) => ({
+    default: m.WhatsAppAbandonedCartsPage,
+  }))
+);
+const WhatsAppAnalyticsPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppOperationsPages').then((m) => ({
+    default: m.WhatsAppAnalyticsPage,
+  }))
+);
+const WhatsAppWabaSettingsPage = lazy(() =>
+  import('@/src/pages/admin/whatsapp/WhatsAppOperationsPages').then((m) => ({
+    default: m.WhatsAppWabaSettingsPage,
+  }))
+);
+
+const CrmDashboardPage = lazy(() =>
+  import('@/src/pages/admin/crm/CrmPages').then((m) => ({ default: m.CrmDashboardPage }))
+);
+const CrmContactsPage = lazy(() =>
+  import('@/src/pages/admin/crm/CrmPages').then((m) => ({ default: m.CrmContactsPage }))
+);
+const CrmLeadsPipelinePage = lazy(() =>
+  import('@/src/pages/admin/crm/CrmPages').then((m) => ({ default: m.CrmLeadsPipelinePage }))
+);
+const CrmSegmentsPage = lazy(() =>
+  import('@/src/pages/admin/crm/CrmPages').then((m) => ({ default: m.CrmSegmentsPage }))
+);
+
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -217,7 +332,8 @@ export const AppRouter: React.FC = () => {
             <Route path="/privacy-policy" element={<PolicyDraftPage policyType="privacy" />} />
             <Route path="/terms" element={<PolicyDraftPage policyType="terms" />} />
 
-            {/* Customer Authentication & Portal */}
+            {/* Custom Order Intake & Customer Portal */}
+            <Route path="/custom-order" element={<CustomOrderPage />} />
             <Route path="/login" element={<CustomerAuthPage />} />
             <Route path="/register" element={<CustomerAuthPage />} />
             <Route path="/forgot-password" element={<CustomerAuthPage />} />
@@ -229,6 +345,19 @@ export const AppRouter: React.FC = () => {
 
             {/* Fallback 404 inside Storefront Chrome */}
             <Route path="*" element={<NotFoundPage />} />
+          </Route>
+
+          {/* Dedicated Scoped Editor Portal */}
+          <Route path="/editor/login" element={<EditorLoginPage />} />
+          <Route path="/editor" element={<EditorLayout />}>
+            <Route index element={<EditorDashboardPage />} />
+            <Route path="dashboard" element={<EditorDashboardPage />} />
+            <Route path="orders" element={<EditorOrdersPage />} />
+            <Route path="orders/:id" element={<EditorOrderDetailPage />} />
+            <Route path="files" element={<EditorFilesPage />} />
+            <Route path="tasks" element={<EditorTasksPage />} />
+            <Route path="notifications" element={<EditorNotificationsPage />} />
+            <Route path="profile" element={<EditorProfilePage />} />
           </Route>
 
           {/* Enterprise Admin Console (Centralized Route-Level RBAC Protection) */}
@@ -422,6 +551,182 @@ export const AppRouter: React.FC = () => {
               element={
                 <ProtectedRoute permission="roles.audit_logs.view">
                   <AdminAuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="production"
+              element={
+                <ProtectedRoute anyOf={['production.view', 'production.kanban.view']}>
+                  <AdminProductionPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="files"
+              element={
+                <ProtectedRoute anyOf={['files.view', 'files.vault.view']}>
+                  <AdminFilesStoragePage defaultTab="files" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="storage"
+              element={
+                <ProtectedRoute anyOf={['files.storage.view', 'files.view']}>
+                  <AdminFilesStoragePage defaultTab="storage" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/dashboard"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.dashboard.view']}>
+                  <WhatsAppDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/inbox"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.inbox.view']}>
+                  <WhatsAppInboxPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/catalog"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.catalog.view']}>
+                  <WhatsAppCatalogOrdersPage defaultTab="catalog" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/orders"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.catalog.view']}>
+                  <WhatsAppCatalogOrdersPage defaultTab="orders" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/payments"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.payments.view']}>
+                  <WhatsAppPaymentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/templates"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.templates.view']}>
+                  <WhatsAppTemplatesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/broadcasts"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.broadcasts.view']}>
+                  <WhatsAppBroadcastsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/automation"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.automation.view']}>
+                  <WhatsAppAutomationPage defaultTab="rules" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/webhooks"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.automation.view']}>
+                  <WhatsAppAutomationPage defaultTab="webhooks" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/chatbot"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.chatbot.view']}>
+                  <WhatsAppChatbotPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/flows"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.flows.view']}>
+                  <WhatsAppFlowBuilderPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/abandoned-carts"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.abandoned_carts.view']}>
+                  <WhatsAppAbandonedCartsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/analytics"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.dashboard.view']}>
+                  <WhatsAppAnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="whatsapp/settings"
+              element={
+                <ProtectedRoute anyOf={['whatsapp.view', 'whatsapp.settings.view']}>
+                  <WhatsAppWabaSettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="crm/dashboard"
+              element={
+                <ProtectedRoute permission="crm.view">
+                  <CrmDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="crm/contacts"
+              element={
+                <ProtectedRoute anyOf={['crm.view', 'crm.contacts.view']}>
+                  <CrmContactsPage defaultTab="contacts" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="crm/tags"
+              element={
+                <ProtectedRoute anyOf={['crm.view', 'crm.contacts.view']}>
+                  <CrmContactsPage defaultTab="tags" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="crm/leads"
+              element={
+                <ProtectedRoute anyOf={['crm.view', 'crm.leads.view']}>
+                  <CrmLeadsPipelinePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="crm/segments"
+              element={
+                <ProtectedRoute anyOf={['crm.view', 'crm.segments.view']}>
+                  <CrmSegmentsPage />
                 </ProtectedRoute>
               }
             />

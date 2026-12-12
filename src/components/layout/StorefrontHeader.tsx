@@ -165,6 +165,12 @@ export const StorefrontHeader: React.FC = () => {
                 <span>Help</span>
               </Link>
               <Link
+                to="/editor/login"
+                className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium whitespace-nowrap shrink-0"
+              >
+                <span>Editor Portal</span>
+              </Link>
+              <Link
                 to="/admin"
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[#B9F227] hover:bg-slate-700 font-medium whitespace-nowrap shrink-0"
               >
@@ -442,6 +448,12 @@ export const StorefrontHeader: React.FC = () => {
 
             <div className="flex items-center gap-4 text-[13px] font-medium shrink-0">
               <Link
+                to="/custom-order"
+                className="text-slate-900 font-semibold hover:text-blue-600 whitespace-nowrap"
+              >
+                Custom Order
+              </Link>
+              <Link
                 to="/battery-finder"
                 className="text-blue-600 font-semibold hover:text-blue-700 whitespace-nowrap"
               >
@@ -540,8 +552,12 @@ export const StorefrontHeader: React.FC = () => {
               <div className="space-y-1">
                 <div className="px-2 text-xs font-semibold text-slate-500 mb-1">Explore</div>
                 {[
-                  ['Home', '/'],
+                  [
+                    'Home',
+                    '/',
+                  ],
                   ['Shop All Batteries', '/shop'],
+                  ['Custom Battery Order', '/custom-order'],
                   ['Advanced Battery Finder', '/battery-finder'],
                   ['Old Battery Exchange', '/battery-exchange'],
                   ['Installation Services', '/installation-services'],
@@ -581,6 +597,13 @@ export const StorefrontHeader: React.FC = () => {
                   className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100"
                 >
                   Customer Dashboard
+                </Link>
+                <Link
+                  to="/editor/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100"
+                >
+                  Editor Workspace Portal
                 </Link>
                 <Link
                   to="/admin"

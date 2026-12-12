@@ -189,6 +189,10 @@ export const MOCK_CUSTOMERS: Customer[] = CUSTOMER_NAMES.map(([name, city, state
     name,
     email,
     phone,
+    whatsappNumber: phone,
+    whatsappOptIn: i % 5 !== 4,
+    emailOptIn: true,
+    smsOptIn: true,
     city,
     state,
     joinedAt: `2026-0${(i % 8) + 1}-${String((i % 25) + 1).padStart(2, '0')}T10:15:00Z`,
@@ -236,6 +240,14 @@ const ORDER_STATUSES: OrderStatus[] = [
 
 const PAYMENT_METHODS: PaymentMethod[] = ['upi', 'credit_card', 'debit_card', 'net_banking', 'cod'];
 
+const SEED_PRODUCTION_STAGES = [
+  'order_placed',
+  'processing',
+  'review',
+  'approved',
+  'dispatched',
+] as const;
+
 export const MOCK_ORDERS: Order[] = Array.from({ length: 30 }, (_, idx) => {
   const customer = MOCK_CUSTOMERS[idx % MOCK_CUSTOMERS.length];
   const product = MOCK_PRODUCTS[(idx * 2) % MOCK_PRODUCTS.length];
@@ -255,14 +267,35 @@ export const MOCK_ORDERS: Order[] = Array.from({ length: 30 }, (_, idx) => {
   const paymentMethod = PAYMENT_METHODS[idx % PAYMENT_METHODS.length];
   const day = String(Math.max(1, 28 - (idx % 27))).padStart(2, '0');
   const month = idx < 18 ? '11' : '10';
+  const source =
+    idx < 5
+      ? 'custom_order'
+      : idx < 10
+        ? 'whatsapp'
+        : idx < 12
+          ? 'manual_order'
+          : 'website';
+  const prodStage = idx < 5 ? SEED_PRODUCTION_STAGES[idx] : undefined;
+  const shippingStatus =
+    status === 'delivered'
+      ? 'delivered'
+      : status === 'out_for_delivery'
+        ? 'out_for_delivery'
+        : status === 'packed'
+          ? 'ready_for_dispatch'
+          : status === 'cancelled'
+            ? 'returned'
+            : 'pending';
 
   return {
     id: `ord-${String(idx + 1).padStart(3, '0')}`,
     orderNumber: `VLT-2026-${1040 + idx}`,
+    source,
     customerId: customer.id,
     customerName: customer.name,
     customerEmail: customer.email,
     customerPhone: customer.phone,
+    whatsappNumber: customer.whatsappNumber || customer.phone,
     items: [
       {
         productId: product.id,
@@ -293,6 +326,30 @@ export const MOCK_ORDERS: Order[] = Array.from({ length: 30 }, (_, idx) => {
     paymentMethod,
     paymentStatus: status === 'cancelled' ? 'refunded' : paymentMethod === 'cod' && status !== 'delivered' ? 'cod_due' : 'paid',
     orderStatus: status,
+    productionStage: prodStage,
+    assignedEditorId: idx < 5 ? `usr-editor-${(idx % 4) + 1}` : undefined,
+    assignedEditorName:
+      idx < 5
+        ? ['Nikhil Chauhan', 'Pooja Nair', 'Harshvardhan Jadeja', 'Sana Sheikh'][idx % 4]
+        : undefined,
+    shippingStatus,
+    courierName: status === 'delivered' || status === 'out_for_delivery' ? 'BlueDart Surface Heavy' : undefined,
+    trackingId:
+      status === 'delivered' || status === 'out_for_delivery'
+        ? `BD-${994120 + idx * 13}`
+        : undefined,
+    customOrderDetails:
+      source === 'custom_order'
+        ? {
+            category: product.categoryName,
+            productTitle: product.name,
+            variant: `${product.capacityAh}Ah · Custom Busbar & Terminal Pack`,
+            requirements: 'Custom rack cable harness length 1.8m, DIN polarity label & serialized QC sheet.',
+            specialInstructions: 'Share terminal layout drawing before dispatch.',
+            customizationCharge: 450,
+            gstRate: product.gstPercentage,
+          }
+        : undefined,
     installationStatus: !includeInstallation
       ? 'not_requested'
       : status === 'delivered'

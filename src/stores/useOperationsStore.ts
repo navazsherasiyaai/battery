@@ -43,6 +43,21 @@ interface OperationsState {
 
   placeOrder: (orderInput: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'updatedAt'>) => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  patchOrder: (orderId: string, patch: Partial<Order>) => void;
+  upsertCustomerFromOrder: (input: {
+    id?: string;
+    name: string;
+    email: string;
+    phone: string;
+    whatsappNumber?: string;
+    city: string;
+    state: string;
+    orderAmount: number;
+  }) => Customer;
+  updateCustomerPreferences: (
+    customerId: string,
+    prefs: Partial<Pick<Customer, 'whatsappOptIn' | 'emailOptIn' | 'smsOptIn' | 'whatsappNumber'>>
+  ) => void;
   updateInstallationStatus: (id: string, status: InstallationRequest['status'], technicianName?: string) => void;
   updateExchangeInspection: (
     id: string,
@@ -83,6 +98,8 @@ export const useOperationsStore = create<OperationsState>()(
         const orderNum = `VLT-2026-${1070 + get().orders.length}`;
         const newOrder: Order = {
           ...input,
+          source: input.source || 'website',
+          shippingStatus: input.shippingStatus || 'pending',
           id: generateId('ord').toLowerCase(),
           orderNumber: orderNum,
           createdAt: now,
@@ -92,12 +109,14 @@ export const useOperationsStore = create<OperationsState>()(
         // Synchronize stock, installation requests, and exchange requests
         const catalogueStore = useCatalogueStore.getState();
         input.items.forEach((item) => {
-          catalogueStore.adjustStock(
-            item.productId,
-            -item.quantity,
-            `Order ${orderNum} Checkout`,
-            'Storefront Checkout'
-          );
+          if (item.productId && catalogueStore.products.some((p) => p.id === item.productId)) {
+            catalogueStore.adjustStock(
+              item.productId,
+              -item.quantity,
+              `Order ${orderNum} (${newOrder.source})`,
+              'Order Sync'
+            );
+          }
         });
 
         const newInstalls: InstallationRequest[] = input.items
@@ -153,6 +172,61 @@ export const useOperationsStore = create<OperationsState>()(
           orders: state.orders.map((o) =>
             o.id === orderId ? { ...o, orderStatus: status, updatedAt: now } : o
           ),
+        }));
+      },
+
+      patchOrder: (orderId, patch) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.id === orderId ? { ...o, ...patch, updatedAt: now } : o
+          ),
+        }));
+      },
+
+      upsertCustomerFromOrder: (input) => {
+        const existing = get().customers.find(
+          (c) =>
+            (input.id && c.id === input.id) ||
+            c.email.toLowerCase() === input.email.toLowerCase() ||
+            c.phone === input.phone
+        );
+        if (existing) {
+          const updated: Customer = {
+            ...existing,
+            totalOrders: existing.totalOrders + 1,
+            totalSpent: existing.totalSpent + input.orderAmount,
+            whatsappNumber: input.whatsappNumber || existing.whatsappNumber || input.phone,
+          };
+          set((state) => ({
+            customers: state.customers.map((c) => (c.id === existing.id ? updated : c)),
+          }));
+          return updated;
+        }
+        const created: Customer = {
+          id: input.id || generateId('cust').toLowerCase(),
+          name: input.name,
+          email: input.email,
+          phone: input.phone,
+          whatsappNumber: input.whatsappNumber || input.phone,
+          whatsappOptIn: true,
+          emailOptIn: true,
+          smsOptIn: true,
+          city: input.city,
+          state: input.state,
+          joinedAt: new Date().toISOString(),
+          totalOrders: 1,
+          totalSpent: input.orderAmount,
+          vehicles: [],
+          addresses: [],
+        };
+        set((state) => ({ customers: [created, ...state.customers] }));
+        return created;
+      },
+
+      updateCustomerPreferences: (customerId, prefs) => {
+        set((state) => ({
+          customers: state.customers.map((c) => (c.id === customerId ? { ...c, ...prefs } : c)),
         }));
       },
 

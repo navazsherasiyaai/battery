@@ -86,6 +86,7 @@ export const StorefrontFooter: React.FC = () => {
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-sm font-bold text-white">Quick Links</h3>
             <ul className="space-y-2 text-xs">
+              <li><Link to="/custom-order" className="hover:text-white">Custom Battery Order</Link></li>
               <li><Link to="/battery-finder" className="hover:text-white">Battery Finder</Link></li>
               <li><Link to="/battery-exchange" className="hover:text-white">Old Battery Exchange</Link></li>
               <li><Link to="/installation-services" className="hover:text-white">Doorstep Installation</Link></li>
@@ -143,6 +144,10 @@ export const StorefrontFooter: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <Link to="/editor/login" className="text-slate-300 hover:text-white">
+              Editor Portal
+            </Link>
+            <span aria-hidden="true">·</span>
             <Link to="/admin" className="text-slate-300 hover:text-white">
               Admin Portal
             </Link>

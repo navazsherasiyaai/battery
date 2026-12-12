@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, MailCheck, ShieldAlert, Smartphone, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/src/stores/useAuthStore';
+import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
 import { SEOHead } from '@/src/components/common/SEOHead';
 
 type AuthMode = 'login' | 'register' | 'otp' | 'forgot' | 'reset' | 'verify_email';
@@ -10,6 +11,7 @@ type AuthMode = 'login' | 'register' | 'otp' | 'forgot' | 'reset' | 'verify_emai
 export const CustomerAuthPage: React.FC = () => {
   const navigate = useNavigate();
   const loginDemoCustomer = useAuthStore((s) => s.loginDemoCustomer);
+  const triggerAutomationEvent = useEcosystemStore((s) => s.triggerAutomationEvent);
 
   const [mode, setMode] = useState<AuthMode>('login');
   const [identifier, setIdentifier] = useState('aarav.mehta@demo.voltorapower.in');
@@ -27,6 +29,12 @@ export const CustomerAuthPage: React.FC = () => {
       navigate('/account');
     } else if (mode === 'register') {
       loginDemoCustomer(identifier, name);
+      triggerAutomationEvent('customer_registered', {
+        eventSignature: `customer_registered:${identifier}`,
+        customerName: name,
+        phone: mobile,
+        vars: { customer_name: name, order_number: 'NEW-ACCOUNT', amount: '₹0' },
+      });
       toast.success('Demo account registered! Showing email verification step.');
       setMode('verify_email');
     } else if (mode === 'otp') {
@@ -55,7 +63,7 @@ export const CustomerAuthPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-12">
+    <div className="max-w-lg mx-auto px-4 py-12 space-y-4">
       <SEOHead title="Customer Sign In (Demo)" noindex />
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -247,6 +255,64 @@ export const CustomerAuthPage: React.FC = () => {
           )}
         </form>
       </div>
+
+      {/* Quick Role Portal & Demo Customer Switcher */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Demo Workspace Switcher
+            </div>
+            <div className="text-sm font-bold text-slate-900 mt-0.5">
+              Switch Customer Profile or Open Staff Portals
+            </div>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500">DEMO MODE</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => {
+              loginDemoCustomer('aarav.mehta@demo.voltorapower.in', 'Aarav Mehta');
+              toast.success('Switched to Aarav Mehta (VIP Customer)');
+              navigate('/account');
+            }}
+            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40"
+          >
+            <div className="font-bold text-slate-900">Aarav Mehta</div>
+            <div className="text-[11px] text-slate-500">New Delhi · Custom Order Proofs</div>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              loginDemoCustomer('priya.d@demo.voltorapower.in', 'Priya Deshmukh');
+              toast.success('Switched to Priya Deshmukh');
+              navigate('/account');
+            }}
+            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40"
+          >
+            <div className="font-bold text-slate-900">Priya Deshmukh</div>
+            <div className="text-[11px] text-slate-500">Pune · Solar & Inverter Account</div>
+          </button>
+        </div>
+
+        <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5 text-xs font-semibold">
+          <Link
+            to="/editor/login"
+            className="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-center hover:bg-slate-800"
+          >
+            Open Editor Portal →
+          </Link>
+          <Link
+            to="/admin"
+            className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-center hover:bg-slate-50"
+          >
+            Open Admin Console →
+          </Link>
+        </div>
+      </div>
     </div>
   );
 };
+

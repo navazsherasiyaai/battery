@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { StorefrontHeader } from '@/src/components/layout/StorefrontHeader';
 import { StorefrontFooter } from '@/src/components/layout/StorefrontFooter';
 import { CartDrawer } from '@/src/components/ecommerce/CartDrawer';
+import { WhatsAppChatWidget } from '@/src/components/storefront/WhatsAppChatWidget';
 
 export const StorefrontLayout: React.FC = () => {
   return (
@@ -13,6 +14,7 @@ export const StorefrontLayout: React.FC = () => {
       </main>
       <StorefrontFooter />
       <CartDrawer />
+      <WhatsAppChatWidget />
     </div>
   );
 };

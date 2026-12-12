@@ -3,29 +3,47 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   BatteryCharging,
+  Bot,
   Boxes,
   Briefcase,
   Car,
+  ChevronDown,
+  ChevronRight,
+  Cloud,
+  Contact,
+  CreditCard,
   ExternalLink,
   FileSpreadsheet,
   FileText,
+  Filter,
+  FolderOpen,
   FolderTree,
+  GitBranch,
   History,
+  Inbox,
+  Kanban,
   LayoutDashboard,
   MapPin,
   Megaphone,
   Menu,
+  MessageSquare,
   Package,
   RefreshCw,
   Search,
+  Send,
   Settings,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
+  Sliders,
   Tag,
   UserCog,
   Users,
+  Webhook,
+  Workflow,
   Wrench,
   X,
+  Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { BRAND_CONFIG } from '@/src/config/brand.config';
@@ -37,7 +55,16 @@ import { useInvalidateRbacQueries } from '@/src/services/api/rbacApi';
 interface NavLinkItem {
   to: string;
   label: string;
-  group: 'Overview' | 'Catalogue' | 'Operations' | 'Growth & Content' | 'Genmax Services' | 'Access & System';
+  group:
+    | 'Overview'
+    | 'Catalogue'
+    | 'Production & Files'
+    | 'WhatsApp Commerce'
+    | 'CRM'
+    | 'Operations'
+    | 'Growth & Content'
+    | 'Genmax Services'
+    | 'Access & System';
   permission?: string;
   anyOf?: string[];
   icon: React.FC<{ className?: string }>;
@@ -50,11 +77,37 @@ const ADMIN_NAV: NavLinkItem[] = [
   { to: '/admin/products/import', label: 'Bulk Import / Export', group: 'Catalogue', anyOf: ['products.import', 'products.bulk_import.view'], icon: FileSpreadsheet },
   { to: '/admin/categories', label: 'Categories & Brands', group: 'Catalogue', anyOf: ['categories.view', 'brands.view'], icon: FolderTree },
   { to: '/admin/vehicles', label: 'Vehicle Compatibility', group: 'Catalogue', permission: 'vehicles.view', icon: Car },
+
+  { to: '/admin/production', label: 'Production Kanban', group: 'Production & Files', anyOf: ['production.view', 'production.kanban.view'], icon: Workflow },
+  { to: '/admin/files', label: 'Cloud File Vault', group: 'Production & Files', anyOf: ['files.view', 'files.vault.view'], icon: FolderOpen },
+  { to: '/admin/storage', label: 'Storage Providers', group: 'Production & Files', anyOf: ['files.storage.view', 'files.view'], icon: Cloud },
+
+  { to: '/admin/whatsapp/dashboard', label: 'WhatsApp Overview', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.dashboard.view'], icon: MessageSquare },
+  { to: '/admin/whatsapp/inbox', label: 'Shared Inbox', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.inbox.view'], icon: Inbox },
+  { to: '/admin/whatsapp/catalog', label: 'WA Catalog & Cart', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.catalog.view'], icon: ShoppingBag },
+  { to: '/admin/whatsapp/orders', label: 'WhatsApp Orders', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.catalog.view'], icon: Package },
+  { to: '/admin/whatsapp/payments', label: 'WA Payment Links', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.payments.view'], icon: CreditCard },
+  { to: '/admin/whatsapp/templates', label: 'Message Templates', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.templates.view'], icon: FileText },
+  { to: '/admin/whatsapp/broadcasts', label: 'Broadcast Campaigns', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.broadcasts.view'], icon: Send },
+  { to: '/admin/whatsapp/automation', label: 'Event Automations', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.automation.view'], icon: Zap },
+  { to: '/admin/whatsapp/webhooks', label: 'Webhook Simulator', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.automation.view'], icon: Webhook },
+  { to: '/admin/whatsapp/chatbot', label: 'AI & Rule Chatbot', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.chatbot.view'], icon: Bot },
+  { to: '/admin/whatsapp/flows', label: 'Visual Flow Builder', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.flows.view'], icon: GitBranch },
+  { to: '/admin/whatsapp/abandoned-carts', label: 'Abandoned Carts', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.abandoned_carts.view'], icon: ShoppingCart },
+  { to: '/admin/whatsapp/analytics', label: 'WA Analytics', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.dashboard.view'], icon: BarChart3 },
+  { to: '/admin/whatsapp/settings', label: 'WABA & Widget', group: 'WhatsApp Commerce', anyOf: ['whatsapp.view', 'whatsapp.settings.view'], icon: Sliders },
+
+  { to: '/admin/crm/dashboard', label: 'CRM Overview', group: 'CRM', permission: 'crm.view', icon: Contact },
+  { to: '/admin/crm/contacts', label: 'Contacts Directory', group: 'CRM', anyOf: ['crm.view', 'crm.contacts.view'], icon: Users },
+  { to: '/admin/crm/leads', label: '7-Stage Lead Pipeline', group: 'CRM', anyOf: ['crm.view', 'crm.leads.view'], icon: Kanban },
+  { to: '/admin/crm/segments', label: 'Audience Segments', group: 'CRM', anyOf: ['crm.view', 'crm.segments.view'], icon: Filter },
+  { to: '/admin/crm/tags', label: 'CRM Tags', group: 'CRM', anyOf: ['crm.view', 'crm.contacts.view'], icon: Tag },
+
   { to: '/admin/inventory', label: 'Inventory & Warehouses', group: 'Operations', permission: 'inventory.view', icon: Boxes },
   { to: '/admin/orders', label: 'Orders & Invoices', group: 'Operations', permission: 'orders.view', icon: ShoppingBag },
   { to: '/admin/exchange', label: 'Exchange Requests', group: 'Operations', permission: 'exchange.view', icon: RefreshCw },
   { to: '/admin/installations', label: 'Installations', group: 'Operations', permission: 'installation.view', icon: Wrench },
-  { to: '/admin/delivery', label: 'Delivery & Pincodes', group: 'Operations', permission: 'delivery.view', icon: MapPin },
+  { to: '/admin/delivery', label: 'Delivery & Logistics', group: 'Operations', permission: 'delivery.view', icon: MapPin },
   { to: '/admin/customers', label: 'Customers & Tickets', group: 'Operations', permission: 'customers.view', icon: Users },
   { to: '/admin/marketing', label: 'Marketing & Coupons', group: 'Growth & Content', permission: 'marketing.view', icon: Megaphone },
   { to: '/admin/content', label: 'Content & SEO', group: 'Growth & Content', permission: 'content.view', icon: FileText },
@@ -63,11 +116,14 @@ const ADMIN_NAV: NavLinkItem[] = [
   { to: '/admin/users', label: 'User Management', group: 'Access & System', permission: 'users.view', icon: UserCog },
   { to: '/admin/roles', label: 'Roles & Permissions', group: 'Access & System', permission: 'roles.view', icon: ShieldCheck },
   { to: '/admin/audit-logs', label: 'RBAC Audit Logs', group: 'Access & System', permission: 'roles.audit_logs.view', icon: History },
-  { to: '/admin/settings', label: 'System Settings', group: 'Access & System', permission: 'settings.view', icon: Settings },
+  { to: '/admin/settings', label: 'Settings & Integrations', group: 'Access & System', permission: 'settings.view', icon: Settings },
 ];
 
 const NAV_GROUPS: NavLinkItem['group'][] = [
   'Overview',
+  'Production & Files',
+  'WhatsApp Commerce',
+  'CRM',
   'Catalogue',
   'Operations',
   'Growth & Content',
@@ -85,6 +141,7 @@ export const AdminLayout: React.FC = () => {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState('');
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const visibleNav = useMemo(() => {
     return ADMIN_NAV.filter((item) => {
@@ -170,46 +227,79 @@ export const AdminLayout: React.FC = () => {
       </div>
 
       {/* Dynamic Permission-Filtered Grouped Navigation */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+      <nav className="flex-1 overflow-y-auto p-3 space-y-3">
         {groupedNav.length === 0 ? (
           <div className="px-3 py-4 text-xs text-slate-400">
             No administrative modules enabled for this user&apos;s role.
           </div>
         ) : (
-          groupedNav.map(({ group, items }) => (
-            <div key={group} className="space-y-1">
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                {group}
-              </div>
-              {items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.to === '/admin'
-                    ? location.pathname === '/admin'
-                    : location.pathname === item.to ||
-                      (item.to !== '/admin/products' && location.pathname.startsWith(item.to));
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-[#2563EB] text-white'
-                        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
-                    }`}
+          groupedNav.map(({ group, items }) => {
+            const isCollapsible = group === 'WhatsApp Commerce' || group === 'CRM';
+            const isCollapsed = Boolean(collapsedGroups[group]);
+            return (
+              <div key={group} className="space-y-1">
+                {isCollapsible ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedGroups((prev) => ({ ...prev, [group]: !prev[group] }))
+                    }
+                    className="w-full px-3 py-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white"
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))
+                    <span>{group}</span>
+                    {isCollapsed ? (
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                ) : (
+                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    {group}
+                  </div>
+                )}
+
+                {!isCollapsed &&
+                  items.map((item) => {
+                    const Icon = item.icon;
+                    const active =
+                      item.to === '/admin'
+                        ? location.pathname === '/admin'
+                        : location.pathname === item.to ||
+                          (item.to !== '/admin/products' &&
+                            !item.to.startsWith('/admin/whatsapp') &&
+                            !item.to.startsWith('/admin/crm') &&
+                            location.pathname.startsWith(item.to));
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-[#2563EB] text-white'
+                            : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+              </div>
+            );
+          })
         )}
       </nav>
 
       <div className="p-3 border-t border-slate-800 space-y-2 text-xs">
+        <Link
+          to="/editor/dashboard"
+          className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 text-slate-200 hover:bg-slate-800"
+        >
+          <span>Open Editor Portal</span>
+          <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
+        </Link>
         <Link
           to="/"
           className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/80 text-white hover:bg-slate-800"
@@ -271,7 +361,7 @@ export const AdminLayout: React.FC = () => {
                 className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
               />
               {quickSearchResults.length > 0 && (
-                <div className="absolute right-0 left-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-40">
+                <div className="absolute right-0 left-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-40 max-h-72 overflow-y-auto">
                   {quickSearchResults.map((item) => (
                     <button
                       key={item.to}
@@ -297,7 +387,7 @@ export const AdminLayout: React.FC = () => {
               </div>
             </div>
 
-            <Can permission="products.create">
+            <Can anyOf={['products.create', 'products.editor.create']}>
               <Link
                 to="/admin/products/add"
                 className="px-3.5 py-2 rounded-lg bg-[#0B1220] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"

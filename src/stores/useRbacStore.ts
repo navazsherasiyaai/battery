@@ -58,6 +58,10 @@ function buildSeedRoles(): Role[] {
           'installation',
           'delivery',
           'customers',
+          'production',
+          'files',
+          'whatsapp',
+          'crm',
           'marketing',
           'content',
           'reports',
@@ -170,6 +174,126 @@ function buildSeedRoles(): Role[] {
       createdAt: now,
       updatedAt: now,
     },
+    {
+      id: 'role-editor',
+      name: 'Editor',
+      code: 'editor',
+      description:
+        'Restricted production & file processing role. Accesses assigned custom orders, uploads processed/final proofs, and views tasks.',
+      status: 'active',
+      isSystem: false,
+      permissions: [
+        'production.view',
+        'production.editor_workspace.view',
+        'production.editor_workspace.create',
+        'production.editor_workspace.edit',
+        'production.editor_workspace.update_status',
+        'files.view',
+        'files.create',
+        'files.download',
+        'files.vault.view',
+        'files.vault.create',
+        'files.vault.download',
+      ],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'role-operations-manager',
+      name: 'Operations Manager',
+      code: 'operations_manager',
+      description:
+        'Oversees orders, 5-stage production Kanban, file vault, installations, exchange inspections, and dispatch logistics.',
+      status: 'active',
+      isSystem: false,
+      permissions: [
+        'dashboard.view',
+        'dashboard.catalogue_health.view',
+        ...keysForModules(['orders', 'production', 'files', 'delivery', 'installation', 'exchange']),
+      ],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'role-production-reviewer',
+      name: 'Production Reviewer',
+      code: 'production_reviewer',
+      description:
+        'Quality control reviewer who inspects editor proofs, approves final deliverables, or triggers revisions.',
+      status: 'active',
+      isSystem: false,
+      permissions: [
+        'dashboard.view',
+        'production.view',
+        'production.approve',
+        'production.reject',
+        'production.update_status',
+        'production.kanban.view',
+        'production.kanban.approve',
+        'production.kanban.reject',
+        'production.kanban.update_status',
+        'files.view',
+        'files.download',
+        'files.vault.view',
+        'files.vault.download',
+      ],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'role-whatsapp-agent',
+      name: 'WhatsApp Agent',
+      code: 'whatsapp_agent',
+      description:
+        'Frontline WhatsApp shared inbox & CRM support executive. Handles assigned customer chats, payment links, and catalog shares.',
+      status: 'active',
+      isSystem: false,
+      permissions: [
+        'whatsapp.view',
+        'whatsapp.inbox.view',
+        'whatsapp.inbox.create',
+        'whatsapp.inbox.update_status',
+        'whatsapp.catalog.view',
+        'whatsapp.payments.view',
+        'whatsapp.payments.create',
+        'whatsapp.abandoned_carts.view',
+        'crm.view',
+        'crm.contacts.view',
+        'crm.leads.view',
+      ],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'role-whatsapp-manager',
+      name: 'WhatsApp Manager',
+      code: 'whatsapp_manager',
+      description:
+        'Full WhatsApp Commerce administrator covering Multi-WABA settings, templates, broadcasts, automation rules, chatbot & visual flows.',
+      status: 'active',
+      isSystem: false,
+      permissions: ['dashboard.view', ...keysForModules(['whatsapp', 'crm'])],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'role-crm-manager',
+      name: 'CRM Manager',
+      code: 'crm_manager',
+      description:
+        'Manages CRM contacts, 7-stage B2B/B2C lead pipeline, dynamic audience segments, tags, and customer analytics.',
+      status: 'active',
+      isSystem: false,
+      permissions: ['dashboard.view', ...keysForModules(['crm', 'customers', 'reports'])],
+      createdBy: 'Rohan Deshmukh',
+      createdAt: now,
+      updatedAt: now,
+    },
   ];
 }
 
@@ -271,6 +395,90 @@ function buildSeedUsers(): AdminUser[] {
       roleId: 'role-support-exec',
       status: 'active',
       lastLoginAt: '2026-12-09T10:30:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-editor-1',
+      fullName: 'Nikhil Chauhan',
+      email: 'nikhil.editor@demo.voltorapower.in',
+      phone: '9825011210',
+      username: 'nikhil.editor',
+      department: 'Custom Production Studio',
+      organization: 'Voltora Power',
+      roleId: 'role-editor',
+      status: 'active',
+      lastLoginAt: '2026-12-10T08:40:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-ops-mgr-1',
+      fullName: 'Vikramaditya Mehta',
+      email: 'vikram.ops@demo.voltorapower.in',
+      phone: '9825011211',
+      username: 'vikram.ops',
+      department: 'Production & Logistics',
+      organization: 'Voltora Power',
+      roleId: 'role-operations-manager',
+      status: 'active',
+      lastLoginAt: '2026-12-10T07:55:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-prod-rev-1',
+      fullName: 'Anjali Deshpande',
+      email: 'anjali.qa@demo.voltorapower.in',
+      phone: '9825011212',
+      username: 'anjali.reviewer',
+      department: 'Technical QA',
+      organization: 'Voltora Power',
+      roleId: 'role-production-reviewer',
+      status: 'active',
+      lastLoginAt: '2026-12-09T19:15:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-wa-agent-1',
+      fullName: 'Kiran Desai',
+      email: 'kiran.wa@demo.voltorapower.in',
+      phone: '9825011213',
+      username: 'kiran.agent',
+      department: 'WhatsApp Support Desk',
+      organization: 'Voltora Power',
+      roleId: 'role-whatsapp-agent',
+      status: 'active',
+      lastLoginAt: '2026-12-10T09:10:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-wa-mgr-1',
+      fullName: 'Neha Bhatia',
+      email: 'neha.whatsapp@demo.voltorapower.in',
+      phone: '9825011214',
+      username: 'neha.wamanager',
+      department: 'Conversational Commerce',
+      organization: 'Voltora Power',
+      roleId: 'role-whatsapp-manager',
+      status: 'active',
+      lastLoginAt: '2026-12-10T09:05:00Z',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'usr-crm-mgr-1',
+      fullName: 'Pratik Gokhale',
+      email: 'pratik.crm@demo.voltorapower.in',
+      phone: '9825011215',
+      username: 'pratik.crm',
+      department: 'CRM & Retention',
+      organization: 'Voltora Power',
+      roleId: 'role-crm-manager',
+      status: 'active',
+      lastLoginAt: '2026-12-09T16:40:00Z',
       createdAt: now,
       updatedAt: now,
     },
@@ -846,6 +1054,38 @@ export const useRbacStore = create<RbacState>()(
     }),
     {
       name: RBAC_STORAGE_KEY,
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const seededRoles = buildSeedRoles();
+        const seededUsers = buildSeedUsers();
+        const existingRoleIds = new Set(state.roles.map((r) => r.id));
+        const missingRoles = seededRoles.filter((r) => !existingRoleIds.has(r.id));
+        const existingUserIds = new Set(state.users.map((u) => u.id));
+        const missingUsers = seededUsers.filter((u) => !existingUserIds.has(u.id));
+        if (missingRoles.length > 0 || missingUsers.length > 0) {
+          useRbacStore.setState({
+            roles: [
+              ...state.roles.map((r) => {
+                if (r.id === SUPER_ADMIN_ROLE_ID) {
+                  return { ...r, permissions: getAllRegisteredPermissionKeys() };
+                }
+                if (r.id === 'role-business-owner') {
+                  const seedOwner = seededRoles.find((sr) => sr.id === 'role-business-owner');
+                  if (seedOwner) {
+                    return {
+                      ...r,
+                      permissions: Array.from(new Set([...r.permissions, ...seedOwner.permissions])),
+                    };
+                  }
+                }
+                return r;
+              }),
+              ...missingRoles,
+            ],
+            users: [...state.users, ...missingUsers],
+          });
+        }
+      },
     }
   )
 );

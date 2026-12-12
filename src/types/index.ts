@@ -213,13 +213,36 @@ export interface OrderAddress {
   gstNumber?: string;
 }
 
+export type OrderSource = 'website' | 'whatsapp' | 'custom_order' | 'manual_order';
+export type ProductionStage = 'order_placed' | 'processing' | 'review' | 'approved' | 'dispatched';
+export type ShippingStatus =
+  | 'pending'
+  | 'ready_for_dispatch'
+  | 'dispatched'
+  | 'in_transit'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'returned';
+
+export interface CustomOrderMetadata {
+  category: string;
+  productTitle: string;
+  variant: string;
+  requirements: string;
+  specialInstructions?: string;
+  customizationCharge: number;
+  gstRate: number;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
+  source?: OrderSource;
   customerId: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  whatsappNumber?: string;
   items: OrderItem[];
   shippingAddress: OrderAddress;
   deliveryMethod: 'standard' | 'express' | 'store_pickup';
@@ -229,6 +252,13 @@ export interface Order {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   orderStatus: OrderStatus;
+  productionStage?: ProductionStage;
+  assignedEditorId?: string;
+  assignedEditorName?: string;
+  shippingStatus?: ShippingStatus;
+  courierName?: string;
+  trackingId?: string;
+  customOrderDetails?: CustomOrderMetadata;
   installationStatus: 'not_requested' | 'scheduled' | 'assigned' | 'completed';
   exchangeStatus: 'none' | 'pending_inspection' | 'approved' | 'completed';
   couponCode?: string;
@@ -266,6 +296,10 @@ export interface Customer {
   name: string;
   email: string;
   phone: string;
+  whatsappNumber?: string;
+  whatsappOptIn?: boolean;
+  emailOptIn?: boolean;
+  smsOptIn?: boolean;
   city: string;
   state: string;
   joinedAt: string;

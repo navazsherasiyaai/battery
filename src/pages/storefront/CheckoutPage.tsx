@@ -15,6 +15,7 @@ import { Order, PaymentMethod } from '@/src/types';
 import { useCartStore } from '@/src/stores/useCartStore';
 import { useAuthStore } from '@/src/stores/useAuthStore';
 import { useOperationsStore } from '@/src/stores/useOperationsStore';
+import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
 import { SEOHead } from '@/src/components/common/SEOHead';
 import { formatINR } from '@/src/utils/formatters';
 import { downloadDemoOrderInvoice } from '@/src/utils/invoiceGenerator';
@@ -29,6 +30,8 @@ export const CheckoutPage: React.FC = () => {
 
   const customerProfile = useAuthStore((s) => s.customerProfile);
   const placeOrder = useOperationsStore((s) => s.placeOrder);
+  const triggerAutomationEvent = useEcosystemStore((s) => s.triggerAutomationEvent);
+  const recordAbandonedCart = useEcosystemStore((s) => s.recordAbandonedCart);
 
   const defaultAddr = customerProfile.addresses[0];
 
@@ -148,7 +151,37 @@ export const CheckoutPage: React.FC = () => {
     setPlacedOrder(newOrder);
     clearCart();
     setStep(5);
-    toast.success(`Demo Order ${newOrder.orderNumber} placed and synced with Admin!`);
+    triggerAutomationEvent('order_placed', {
+      eventSignature: `order_placed:${newOrder.orderNumber}`,
+      customerId: newOrder.customerId,
+      customerName: newOrder.customerName,
+      phone: newOrder.customerPhone,
+      orderNumber: newOrder.orderNumber,
+      vars: {
+        customer_name: newOrder.customerName,
+        order_number: newOrder.orderNumber,
+        amount: formatINR(newOrder.totalAmount),
+      },
+    });
+    toast.success(`Demo Order ${newOrder.orderNumber} placed and synced with Admin & WhatsApp!`);
+  };
+
+  const handleSimulateAbandonedCart = () => {
+    recordAbandonedCart({
+      customerId: customerProfile.id,
+      customerName: fullName.trim() || customerProfile.name,
+      phone: phone.trim() || customerProfile.phone,
+      email: email.trim() || customerProfile.email,
+      city: city.trim() || selectedCity,
+      items: items.map((i) => ({
+        productId: i.productId,
+        productName: i.product.name,
+        price: i.product.sellingPrice,
+        quantity: i.quantity,
+      })),
+      cartValue: summary.finalPayable,
+    });
+    toast.info('Cart logged in Abandoned Cart Recovery queue & 30m WhatsApp rule triggered (Demo).');
   };
 
   if (items.length === 0 && step !== 5) {
@@ -613,6 +646,14 @@ export const CheckoutPage: React.FC = () => {
                 <span>{formatINR(summary.finalPayable)}</span>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={handleSimulateAbandonedCart}
+              className="w-full py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100"
+            >
+              Simulate Checkout Drop-Off (Log Abandoned Cart)
+            </button>
           </aside>
         </div>
       )}

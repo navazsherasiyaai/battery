@@ -30,7 +30,16 @@ export interface ModuleDefinition {
   id: string;
   name: string;
   description: string;
-  group: 'Overview' | 'Catalogue' | 'Operations' | 'Growth & Content' | 'Genmax Services' | 'Access & System';
+  group:
+    | 'Overview'
+    | 'Catalogue'
+    | 'Operations'
+    | 'Production & Files'
+    | 'WhatsApp Commerce'
+    | 'CRM'
+    | 'Growth & Content'
+    | 'Genmax Services'
+    | 'Access & System';
   route: string;
   iconName: string;
   supportedActions: PermissionAction[];
