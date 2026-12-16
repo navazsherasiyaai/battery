@@ -14,10 +14,10 @@ export interface ServiceRateConfig {
 }
 
 export const BRAND_CONFIG = {
-  brandName: 'Voltora Power',
-  shortName: 'Voltora',
-  legalName: 'Voltora Power Solutions Pvt. Ltd. (Demo)',
-  tagline: 'Precision Energy for Every Drive & Backup',
+  brandName: 'Bombay Batteries',
+  shortName: 'Bombay Batteries',
+  legalName: 'Bombay Batteries (Demo)',
+  tagline: 'POWER YOU CAN TRUST',
   description:
     'India’s modern battery discovery and power solutions platform offering genuine automotive, inverter, solar, UPS, and EV batteries with old battery exchange and doorstep installation.',
   domain: 'https://voltorapower.demo',
@@ -27,15 +27,16 @@ export const BRAND_CONFIG = {
     locale: 'en-IN',
   },
   colors: {
-    primary: '#0B1220',
-    secondary: '#2563EB',
-    accent: '#B9F227',
-    background: '#F7F9FC',
+    primary: '#061C13',
+    secondary: '#16A34A',
+    forest: '#0B3922',
+    accent: '#92D414',
+    background: '#F4F8F3',
     card: '#FFFFFF',
-    textPrimary: '#111827',
-    textSecondary: '#64748B',
-    border: '#E2E8F0',
-    success: '#16A34A',
+    textPrimary: '#10291C',
+    textSecondary: '#52645A',
+    border: '#DCE8DC',
+    success: '#15803D',
     error: '#DC2626',
   },
   contact: {

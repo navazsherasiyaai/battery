@@ -14,16 +14,17 @@ import { toast } from 'sonner';
 import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
 import { ProductionJob } from '@/src/types/ecosystem';
 import { ProductionStage } from '@/src/types';
+import { downloadVaultFile } from '@/src/utils/fileBlobDb';
 import { Can } from '@/src/rbac/guards';
 import { useAuth, usePermissions } from '@/src/rbac/hooks';
 import { formatDate } from '@/src/utils/formatters';
 
 const STAGES: { key: ProductionStage; label: string; headerTint: string }[] = [
   { key: 'order_placed', label: '1. Order Placed', headerTint: 'border-slate-300' },
-  { key: 'processing', label: '2. Processing', headerTint: 'border-blue-500' },
+  { key: 'processing', label: '2. Processing', headerTint: 'border-brand-500' },
   { key: 'review', label: '3. Review', headerTint: 'border-amber-500' },
   { key: 'approved', label: '4. Approved', headerTint: 'border-emerald-500' },
-  { key: 'dispatched', label: '5. Dispatched', headerTint: 'border-indigo-500' },
+  { key: 'dispatched', label: '5. Dispatched', headerTint: 'border-brand-500' },
 ];
 
 function getTimeInStageLabel(isoDate: string): string {
@@ -81,6 +82,13 @@ export const AdminProductionPage: React.FC = () => {
 
   const handleStageTransition = (job: ProductionJob, targetStage: ProductionStage) => {
     if (job.stage === targetStage) return;
+    if (!canUpdateStatus || STAGES.findIndex(s=>s.key===targetStage)!==STAGES.findIndex(s=>s.key===job.stage)+1)
+      return toast.error('Move through production one stage at a time.');
+    if(targetStage==='approved'){
+      if(!canApprove) return toast.error('Approval permission required.');
+      setReviewModalJob(job);
+      return;
+    }
     if (targetStage === 'dispatched') {
       setDispatchModalJob(job);
       setTrackingId(`TRK-${job.orderNumber.slice(-4)}-${Math.floor(100 + Math.random() * 899)}`);
@@ -271,7 +279,7 @@ export const AdminProductionPage: React.FC = () => {
                             className="w-full px-2 py-1 text-[11px] font-semibold border border-slate-200 rounded-lg bg-white"
                           >
                             {STAGES.map((st) => (
-                              <option key={st.key} value={st.key}>
+                              <option key={st.key} value={st.key} disabled={st.key!==job.stage && (STAGES.indexOf(st)!==STAGES.findIndex(s=>s.key===job.stage)+1 || (st.key==='approved'&&!canApprove))}>
                                 Move to: {st.label}
                               </option>
                             ))}
@@ -282,7 +290,7 @@ export const AdminProductionPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedJob(job)}
-                            className="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1"
+                            className="text-brand-600 font-semibold hover:underline inline-flex items-center gap-1"
                           >
                             <Eye className="w-3 h-3" /> Timeline
                           </button>
@@ -301,7 +309,7 @@ export const AdminProductionPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleStageTransition(job, 'dispatched')}
-                              className="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold text-[11px] inline-flex items-center gap-1"
+                              className="px-2.5 py-1 rounded bg-brand-600 text-white font-semibold text-[11px] inline-flex items-center gap-1"
                             >
                               <Truck className="w-3 h-3" /> Dispatch
                             </button>
@@ -333,6 +341,14 @@ export const AdminProductionPage: React.FC = () => {
               {reviewModalJob.productName} ({reviewModalJob.variant}) assigned to{' '}
               <strong>{reviewModalJob.assignedEditorName}</strong>.
             </p>
+            <div className="space-y-2 text-xs max-h-40 overflow-auto">
+              <p>Customer proof · {reviewModalJob.customerApprovalStatus.replaceAll('_',' ')}</p>
+              {reviewModalJob.customerFeedback && <p>{reviewModalJob.customerFeedback}</p>}
+              {hasPermission('files.download') && orderFiles.filter(f=>f.orderNumber===reviewModalJob.orderNumber).map(f=>
+                <button type="button" className="block text-brand-700 underline" key={f.id} onClick={()=>downloadVaultFile(f.blobKey,f.fileName,f.mimeType,f.orderNumber)}>
+                  {f.category} · {f.fileName} · v{f.version}
+                </button>)}
+            </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Revision Reason (required if requesting changes)
@@ -414,7 +430,7 @@ export const AdminProductionPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
+                className="px-4 py-2 rounded-xl bg-brand-600 text-white hover:bg-brand-700"
               >
                 Confirm Dispatch & Notify (Demo)
               </button>
@@ -453,7 +469,7 @@ export const AdminProductionPage: React.FC = () => {
               <div className="font-bold text-slate-900">Production Timeline</div>
               <div className="space-y-3">
                 {selectedJob.timeline.map((t) => (
-                  <div key={t.id} className="border-l-2 border-blue-200 pl-3">
+                  <div key={t.id} className="border-l-2 border-brand-200 pl-3">
                     <div className="font-bold text-slate-900">{t.title}</div>
                     <div className="text-slate-600">{t.description}</div>
                     <div className="text-[11px] text-slate-400">

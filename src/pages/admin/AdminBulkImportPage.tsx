@@ -316,7 +316,7 @@ export const AdminBulkImportPage: React.FC = () => {
         totalWarrantyMonths,
         freeReplacementMonths: Math.round(totalWarrantyMonths / 2),
         proRataMonths: Math.round(totalWarrantyMonths / 2),
-        warrantyProvider: `${matchedBrand.name} + Voltora Digital Warranty`,
+        warrantyProvider: `${matchedBrand.name} + Bombay Batteries Digital Warranty`,
         warrantyTerms: 'Standard manufacturer free replacement and pro-rata terms apply.',
         stock,
         minStock: 8,
@@ -332,7 +332,7 @@ export const AdminBulkImportPage: React.FC = () => {
         featuredImage: '',
         galleryImages: [],
         imageAlt: `${matchedBrand.name} ${name}`,
-        metaTitle: `${name} | Voltora Power`,
+        metaTitle: `${name} | Bombay Batteries`,
         metaDescription: `Buy ${name} online with doorstep installation and old battery exchange.`,
         seoKeywords: `${matchedBrand.name}, ${matchedCat.name}, ${capacityAh}Ah`,
         canonicalUrl: `/product/${slugify(name)}-${sku.toLowerCase()}`,
@@ -424,9 +424,9 @@ export const AdminBulkImportPage: React.FC = () => {
             <button
               type="button"
               onClick={() => exportFullCatalogue('xlsx')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#B9F227]" /> Export Full XLSX
+              <FileSpreadsheet className="w-4 h-4 text-brand-lime" /> Export Full XLSX
             </button>
           </div>
         )}
@@ -457,7 +457,7 @@ export const AdminBulkImportPage: React.FC = () => {
                 onClick={downloadSampleCsv}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-50"
               >
-                <Download className="w-4 h-4 text-[#2563EB]" />
+                <Download className="w-4 h-4 text-brand-600" />
                 Download Sample CSV (.csv)
               </button>
             </div>
@@ -488,7 +488,7 @@ export const AdminBulkImportPage: React.FC = () => {
           {canImport ? (
             <>
               <label className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-8 bg-slate-50 hover:bg-slate-100/80 cursor-pointer text-center">
-                <Upload className="w-8 h-8 text-[#2563EB] mb-2" />
+                <Upload className="w-8 h-8 text-brand-600 mb-2" />
                 <div className="text-sm font-bold text-slate-900">
                   {fileName
                     ? `Loaded: ${fileName} (${rawRows.length} rows)`
@@ -511,7 +511,7 @@ export const AdminBulkImportPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => ingestParsedRows(SAMPLE_ROWS, 'Voltora-Demo-Batch.xlsx', 'XLSX')}
-                  className="text-[#2563EB] font-semibold hover:underline"
+                  className="text-brand-600 font-semibold hover:underline"
                 >
                   Load Sample Batch into Preview
                 </button>
@@ -553,9 +553,9 @@ export const AdminBulkImportPage: React.FC = () => {
                   type="button"
                   onClick={handleRunImport}
                   disabled={validCount === 0}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-brand-dark text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-40"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#B9F227]" />
+                  <CheckCircle2 className="w-4 h-4 text-brand-lime" />
                   Import {validCount} Valid Product(s)
                 </button>
               )}

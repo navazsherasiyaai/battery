@@ -51,6 +51,7 @@ export const AdminProductFormPage: React.FC = () => {
 
   const existing = id ? products.find((p) => p.id === id) : undefined;
   const isEdit = Boolean(existing);
+  const [options, setOptions] = useState(existing?.options ?? []);
 
   const canSave = isEdit
     ? hasAnyPermission(['products.edit', 'products.editor.edit'])
@@ -90,7 +91,7 @@ export const AdminProductFormPage: React.FC = () => {
   );
 
   const [mediaPreviews, setMediaPreviews] = useState<string[]>(
-    existing?.galleryImages?.length ? existing.galleryImages : []
+    existing?.galleryImages?.filter(url => !url.startsWith('svg://')) ?? []
   );
   const [imageAlt, setImageAlt] = useState(existing?.imageAlt || '');
   const [videoUrl, setVideoUrl] = useState(existing?.videoUrl || '');
@@ -212,7 +213,7 @@ export const AdminProductFormPage: React.FC = () => {
           totalWarrantyMonths: 48,
           freeReplacementMonths: 24,
           proRataMonths: 24,
-          warrantyProvider: 'Manufacturer + Voltora Digital Warranty',
+          warrantyProvider: 'Manufacturer + Bombay Batteries Digital Warranty',
           warrantyTerms: 'Free replacement for manufacturing defects within initial slab, followed by pro-rata credit.',
           stock: 35,
           minStock: 8,
@@ -295,11 +296,17 @@ export const AdminProductFormPage: React.FC = () => {
     handleSubmit(
       (data) => {
         const finalStatus = overrideStatus ?? data.status;
+        if (options.some(o => !o.label.trim() || o.price <= data.exchangeDiscount || o.price > data.mrp) ||
+            new Set(options.map(o => o.label.trim().toLowerCase())).size !== options.length) {
+          toast.error('Give each variant a unique name and a price above the exchange discount and within MRP.');
+          return;
+        }
         const brandObj = brands.find((b) => b.id === data.brandId) || brands[0];
         const catObj = categories.find((c) => c.slug === data.categorySlug) || categories[0];
 
         const payload = {
           name: data.name,
+          options: options.map(o => ({ ...o, label: o.label.trim() })),
           slug: data.slug || slugify(data.name),
           sku: data.sku.toUpperCase(),
           barcode: data.barcode || '',
@@ -363,7 +370,7 @@ export const AdminProductFormPage: React.FC = () => {
           videoUrl,
           specPdfName,
           warrantyDocName,
-          metaTitle: data.metaTitle || `${data.name} | Voltora Power`,
+          metaTitle: data.metaTitle || `${data.name} | Bombay Batteries`,
           metaDescription: data.metaDescription || data.shortDescription,
           seoKeywords: data.seoKeywords || `${brandObj.name}, ${catObj.name}, ${data.capacityAh}Ah`,
           canonicalUrl: data.canonicalUrl || `/product/${data.slug || slugify(data.name)}`,
@@ -641,6 +648,18 @@ export const AdminProductFormPage: React.FC = () => {
             </div>
           </div>
 
+          <div className="rounded-xl border border-slate-200 p-4 text-xs space-y-3">
+            <div className="flex justify-between gap-3 items-center">
+              <strong>Product variants · shared stock</strong>
+              <button type="button" className="font-bold text-brand-700" onClick={() => setOptions([...options, {label:'', price:watchedSelling}])}>+ Add variant</button>
+            </div>
+            <p className="text-slate-500">The base model stays available at its selling price. Enter the full price for each additional configuration.</p>
+            {options.map((option, i) => <div className="flex flex-wrap gap-2" key={i}>
+              <input aria-label="Variant name" placeholder="e.g. Extended warranty" value={option.label} onChange={e => setOptions(options.map((o,j)=>i===j?{...o,label:e.target.value}:o))} className="flex-1 border rounded-lg p-2"/>
+              <input aria-label="Variant price" type="number" min="1" value={option.price} onChange={e => setOptions(options.map((o,j)=>i===j?{...o,price:Number(e.target.value)}:o))} className="w-28 border rounded-lg p-2"/>
+              <button type="button" className="text-red-600" onClick={()=>setOptions(options.filter((_,j)=>j!==i))}>Remove</button>
+            </div>)}
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">MRP (₹) *</label>
@@ -1094,7 +1113,7 @@ export const AdminProductFormPage: React.FC = () => {
               type="button"
               disabled={!canEditCompat}
               onClick={handleAddCompat}
-              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 disabled:opacity-40"
             >
               <Plus className="w-3.5 h-3.5" /> Add Row
             </button>
@@ -1160,7 +1179,7 @@ export const AdminProductFormPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-4">
               <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-6 bg-slate-50 hover:bg-slate-100/70 cursor-pointer transition-colors">
-                <Upload className="w-6 h-6 text-[#2563EB] mb-2" />
+                <Upload className="w-6 h-6 text-brand-600 mb-2" />
                 <span className="text-xs font-semibold text-slate-800">
                   Select or Drop Product Images (PNG / JPG / WEBP — Browser Preview Only)
                 </span>
@@ -1282,7 +1301,8 @@ export const AdminProductFormPage: React.FC = () => {
                 Live Storefront Render Preview
               </div>
               <BatteryArtwork
-                brandName={selectedBrand?.name || 'Voltora'}
+                src={mediaPreviews.find(url=>!url.startsWith("svg://"))}
+                brandName={selectedBrand?.name || 'Bombay Batteries'}
                 categorySlug={watchedCategorySlug || 'car-batteries'}
                 capacityAh={watchedAh}
                 voltage={watchedVoltage}
@@ -1303,7 +1323,7 @@ export const AdminProductFormPage: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Meta Title</label>
               <input
                 {...register('metaTitle')}
-                placeholder="Buy Amaron 50Ah Car Battery Online | Voltora Power"
+                placeholder="Buy Amaron 50Ah Car Battery Online | Bombay Batteries"
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
               />
             </div>
@@ -1408,7 +1428,7 @@ export const AdminProductFormPage: React.FC = () => {
               <button
                 type="button"
                 onClick={onSubmitWithStatus('published')}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
               >
                 {isEdit ? 'Update & Publish' : 'Publish Product'}
               </button>
@@ -1432,7 +1452,8 @@ export const AdminProductFormPage: React.FC = () => {
               </button>
             </div>
             <BatteryArtwork
-              brandName={selectedBrand?.name || 'Voltora'}
+              src={mediaPreviews.find(url=>!url.startsWith("svg://"))}
+              brandName={selectedBrand?.name || 'Bombay Batteries'}
               categorySlug={watchedCategorySlug || 'car-batteries'}
               capacityAh={watchedAh}
               voltage={watchedVoltage}
@@ -1440,7 +1461,7 @@ export const AdminProductFormPage: React.FC = () => {
               className="h-44"
             />
             <div className="space-y-1.5">
-              <div className="text-xs text-[#2563EB] font-semibold">
+              <div className="text-xs text-brand-600 font-semibold">
                 {selectedBrand?.name} · {selectedCategory?.name}
               </div>
               <h3 className="text-base font-bold text-slate-900">

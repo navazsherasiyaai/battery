@@ -47,11 +47,11 @@ export const CartPage: React.FC = () => {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Shopping Cart</h1>
           <p className="text-sm text-slate-600 mt-1 flex items-center gap-1.5">
-            <MapPin className="w-4 h-4 text-blue-600" />
+            <MapPin className="w-4 h-4 text-brand-600" />
             Delivering to <strong>{selectedCity} ({selectedPincode})</strong>
           </p>
         </div>
-        <Link to="/shop" className="text-sm font-semibold text-blue-600 hover:underline">
+        <Link to="/shop" className="text-sm font-semibold text-brand-600 hover:underline">
           ← Continue Shopping
         </Link>
       </div>
@@ -66,7 +66,7 @@ export const CartPage: React.FC = () => {
             Browse our 60+ genuine batteries or use the Advanced Battery Finder to pick the exact fitment for your vehicle.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link to="/battery-finder" className="px-5 py-2.5 rounded-xl bg-[#0B1220] text-white text-sm font-semibold">
+            <Link to="/battery-finder" className="px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold">
               Launch Battery Finder
             </Link>
             <Link to="/shop" className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold">
@@ -90,6 +90,7 @@ export const CartPage: React.FC = () => {
                 >
                   <Link to={`/product/${item.product.slug}`} className="w-full sm:w-32 shrink-0">
                     <BatteryArtwork
+                      product={item.product}
                       brandName={item.product.brandName}
                       categorySlug={item.product.categorySlug}
                       capacityAh={item.product.capacityAh}
@@ -107,7 +108,7 @@ export const CartPage: React.FC = () => {
                         </div>
                         <Link
                           to={`/product/${item.product.slug}`}
-                          className="text-base font-bold text-slate-900 hover:text-blue-600"
+                          className="text-base font-bold text-slate-900 hover:text-brand-600"
                         >
                           {item.product.name}
                         </Link>
@@ -117,7 +118,7 @@ export const CartPage: React.FC = () => {
                           {formatINR(unitNet * item.quantity)}
                         </div>
                         {item.withExchange && item.product.exchangeAvailable && (
-                          <div className="text-xs text-blue-700 font-medium">
+                          <div className="text-xs text-brand-700 font-medium">
                             Includes {formatINR(item.product.exchangeDiscount * item.quantity)} exchange rebate
                           </div>
                         )}
@@ -131,7 +132,7 @@ export const CartPage: React.FC = () => {
                             type="checkbox"
                             checked={item.withExchange}
                             onChange={(e) => toggleItemExchange(item.id, e.target.checked)}
-                            className="rounded border-slate-300 text-blue-600"
+                            className="rounded border-slate-300 text-brand-600"
                           />
                           With Old Battery Exchange (−{formatINR(item.product.exchangeDiscount)}/unit)
                         </label>
@@ -142,7 +143,7 @@ export const CartPage: React.FC = () => {
                             type="checkbox"
                             checked={item.includeInstallation}
                             onChange={(e) => toggleItemInstallation(item.id, e.target.checked)}
-                            className="rounded border-slate-300 text-blue-600"
+                            className="rounded border-slate-300 text-brand-600"
                           />
                           Doorstep Installation (+{formatINR(item.product.installationCharge)}/unit)
                         </label>
@@ -244,7 +245,7 @@ export const CartPage: React.FC = () => {
                       if (res.ok) toast.success(res.message);
                       else toast.error(res.message);
                     }}
-                    className="text-[11px] font-mono px-2 py-1 rounded border border-slate-200 hover:border-blue-500 text-slate-700"
+                    className="text-[11px] font-mono px-2 py-1 rounded border border-slate-200 hover:border-brand-500 text-slate-700"
                   >
                     {c.code}
                   </button>
@@ -258,7 +259,7 @@ export const CartPage: React.FC = () => {
                 <span className="font-semibold text-slate-900">{formatINR(summary.subtotal)}</span>
               </div>
               {summary.exchangeDiscountTotal > 0 && (
-                <div className="flex justify-between text-blue-700">
+                <div className="flex justify-between text-brand-700">
                   <span>Old Battery Exchange Rebate</span>
                   <span>−{formatINR(summary.exchangeDiscountTotal)}</span>
                 </div>
@@ -290,10 +291,10 @@ export const CartPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/checkout')}
-              className="w-full py-3.5 rounded-xl bg-[#0B1220] text-white text-sm font-bold hover:bg-slate-800 inline-flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold hover:bg-lime-hover inline-flex items-center justify-center gap-2"
             >
               Proceed to Checkout
-              <ArrowRight className="w-4 h-4 text-[#B9F227]" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </aside>
         </div>

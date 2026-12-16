@@ -49,8 +49,8 @@ export const AdminUsersPage: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [username, setUsername] = useState('');
   const [department, setDepartment] = useState('Operations');
-  const [organization, setOrganization] = useState<'Voltora Power' | 'Genmax IT Solution'>(
-    'Voltora Power'
+  const [organization, setOrganization] = useState<'Bombay Batteries' | 'Genmax IT Solution'>(
+    'Bombay Batteries'
   );
   const [roleId, setRoleId] = useState('');
   const [status, setStatus] = useState<AdminUserStatus>('active');
@@ -92,7 +92,7 @@ export const AdminUsersPage: React.FC = () => {
     setPhone('');
     setUsername('');
     setDepartment('Commercial Operations');
-    setOrganization('Voltora Power');
+    setOrganization('Bombay Batteries');
     setRoleId(assignableRoles[0]?.id || '');
     setStatus('active');
     setPassword('');
@@ -230,9 +230,9 @@ export const AdminUsersPage: React.FC = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
           >
-            <Plus className="w-4 h-4 text-[#B9F227]" /> Add User
+            <Plus className="w-4 h-4 text-brand-lime" /> Add User
           </button>
         </Can>
       </div>
@@ -248,7 +248,7 @@ export const AdminUsersPage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, username, department..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600"
               />
             </div>
             <select
@@ -299,7 +299,7 @@ export const AdminUsersPage: React.FC = () => {
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>{u.fullName}</span>
                         {isCurrent && (
-                          <span className="text-[10px] font-mono text-[#2563EB] bg-blue-50 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-mono text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded">
                             CURRENT
                           </span>
                         )}
@@ -347,7 +347,7 @@ export const AdminUsersPage: React.FC = () => {
                             invalidate();
                             toast.info(`Switched demo session to ${u.fullName} (${role?.name})`);
                           }}
-                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
+                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-brand-600"
                         >
                           <UserCheck className="w-4 h-4" />
                         </button>
@@ -507,11 +507,11 @@ export const AdminUsersPage: React.FC = () => {
                   <select
                     value={organization}
                     onChange={(e) =>
-                      setOrganization(e.target.value as 'Voltora Power' | 'Genmax IT Solution')
+                      setOrganization(e.target.value as 'Bombay Batteries' | 'Genmax IT Solution')
                     }
                     className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
                   >
-                    <option value="Voltora Power">Voltora Power</option>
+                    <option value="Bombay Batteries">Bombay Batteries</option>
                     <option value="Genmax IT Solution">Genmax IT Solution</option>
                   </select>
                 </div>
@@ -591,7 +591,7 @@ export const AdminUsersPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+                  className="px-5 py-2 rounded-lg bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
                 >
                   {editingUser ? 'Save Changes' : 'Create User'}
                 </button>
@@ -607,7 +607,7 @@ export const AdminUsersPage: React.FC = () => {
           <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6 space-y-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <div className="text-[11px] font-mono uppercase text-[#2563EB] font-bold">
+                <div className="text-[11px] font-mono uppercase text-brand-600 font-bold">
                   Effective User Permissions
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">

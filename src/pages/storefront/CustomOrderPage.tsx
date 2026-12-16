@@ -1,3 +1,5 @@
+import { today, quoteShipping, validCoupon, configureProduct } from '@/src/utils/commerce';
+import { usePickup, PickupFields } from '@/src/components/storefront/PickupFields';
 import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -19,7 +21,7 @@ import { useAuthStore } from '@/src/stores/useAuthStore';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
 import { useOperationsStore } from '@/src/stores/useOperationsStore';
 import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
-import { saveFileBlob } from '@/src/utils/fileBlobDb';
+import { deleteFileBlob, saveFileBlob } from '@/src/utils/fileBlobDb';
 import { formatINR, generateId } from '@/src/utils/formatters';
 import { Order, PaymentMethod } from '@/src/types';
 
@@ -37,7 +39,6 @@ interface StagedUpload {
   errorMsg?: string;
 }
 
-const ACCEPTED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'pdf', 'zip', 'psd', 'tiff'];
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -47,12 +48,17 @@ function formatBytes(bytes: number): string {
 
 export const CustomOrderPage: React.FC = () => {
   const customerProfile = useAuthStore((s) => s.customerProfile);
+  const consent=useEcosystemStore(s=>s.crmContacts.find(c=>c.customerId===customerProfile.id)?.whatsappOptIn);
+  const [updates,setUpdates]=useState(consent??false);
   const categories = useCatalogueStore((s) => s.categories);
   const products = useCatalogueStore((s) => s.products);
   const coupons = useOperationsStore((s) => s.coupons);
   const submitCustomOrder = useEcosystemStore((s) => s.submitCustomOrder);
   const storageSettings = useEcosystemStore((s) => s.storageSettings);
   const globalSettings = useEcosystemStore((s) => s.globalSettings);
+  const ACCEPTED_EXTENSIONS = storageSettings.allowedExtensions;
+  const zones = useEcosystemStore(s=>s.deliveryZones);
+  const cities = useOperationsStore(s=>s.serviceCities);
 
   const defaultAddress = customerProfile.addresses[0];
 
@@ -85,8 +91,9 @@ export const CustomOrderPage: React.FC = () => {
   }, [publishedProducts, selectedCategory]);
 
   const [selectedProductId, setSelectedProductId] = useState(filteredProducts[0]?.id || '');
-  const activeProduct =
-    publishedProducts.find((p) => p.id === selectedProductId) || filteredProducts[0];
+  const [configuration, setConfiguration] = useState('');
+  const base = filteredProducts.find(p=>p.id===selectedProductId) || filteredProducts[0];
+  const activeProduct = base && configureProduct(base, configuration);
 
   const [variant, setVariant] = useState('Custom Busbar + 1.8m Heavy Duty Terminal Pack');
   const [quantity, setQuantity] = useState(1);
@@ -98,7 +105,8 @@ export const CustomOrderPage: React.FC = () => {
   );
 
   const [deliveryMethod, setDeliveryMethod] = useState<'standard' | 'store_pickup'>('standard');
-  const [preferredDate, setPreferredDate] = useState('2026-12-16');
+  const [preferredDate, setPreferredDate] = useState(today(2));
+  const pickup = usePickup(city);
   const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
 
@@ -112,6 +120,21 @@ export const CustomOrderPage: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceTargetRef = useRef<string | null>(null);
   const timersRef = useRef<Record<string, number>>({});
+  const temporary = useRef(new Map<string,string|undefined>());
+  React.useEffect(()=>()=>{
+    Object.values(timersRef.current).forEach(t=>window.clearInterval(t));
+    for(const [key,url] of temporary.current){
+      if(url) URL.revokeObjectURL(url);
+      void deleteFileBlob(key);
+    }
+    temporary.current.clear();
+  },[]);
+  const discard = (key:string)=>{
+    const url=temporary.current.get(key);
+    if(url) URL.revokeObjectURL(url);
+    temporary.current.delete(key);
+    void deleteFileBlob(key);
+  };
 
   const maxBytes = (storageSettings.maxFileSizeMb || 25) * 1024 * 1024;
 
@@ -125,10 +148,16 @@ export const CustomOrderPage: React.FC = () => {
       if (pct >= 100) {
         window.clearInterval(timer);
         delete timersRef.current[localId];
-        await saveFileBlob(blobKey, file);
+        const ok = await saveFileBlob(blobKey, file, storageSettings);
+        if(!temporary.current.has(blobKey)){
+          if(ok) void deleteFileBlob(blobKey);
+          return;
+        }
         setStagedFiles((prev) =>
           prev.map((item) =>
-            item.localId === localId ? { ...item, progress: 100, status: 'completed' } : item
+            item.blobKey !== blobKey || item.status !== 'uploading' ? item :
+              ok ? { ...item, progress: 100, status: 'completed' } :
+                { ...item, status: 'failed', errorMsg: 'Save failed. Retry or remove this file.' }
           )
         );
       } else {
@@ -146,10 +175,10 @@ export const CustomOrderPage: React.FC = () => {
     const replacingId = replaceTargetRef.current;
     replaceTargetRef.current = null;
 
-    Array.from(files).forEach((file) => {
+    Array.from(files).slice(0,replacingId?1:files.length).forEach((file) => {
       const ext = file.name.split('.').pop()?.toLowerCase() || '';
       const validExt = ACCEPTED_EXTENSIONS.includes(ext);
-      const validSize = file.size <= maxBytes;
+      const validSize = file.size > 0 && file.size <= maxBytes;
 
       if (!validExt) {
         toast.error(
@@ -162,6 +191,9 @@ export const CustomOrderPage: React.FC = () => {
       const blobKey = generateId('blob').toLowerCase();
       const isImage = file.type.startsWith('image/') && !['psd', 'tiff'].includes(ext);
       const previewUrl = isImage ? URL.createObjectURL(file) : undefined;
+      const old=stagedFiles.find(f=>f.localId===replacingId);
+      if(old)discard(old.blobKey);
+      temporary.current.set(blobKey,previewUrl);
 
       const entry: StagedUpload = {
         localId,
@@ -176,6 +208,7 @@ export const CustomOrderPage: React.FC = () => {
         status: validSize ? 'uploading' : 'failed',
         errorMsg: validSize
           ? undefined
+          : !file.size ? 'Empty or unreadable file. Choose a different file.'
           : `Exceeds max file size limit of ${storageSettings.maxFileSizeMb} MB.`,
       };
 
@@ -205,6 +238,7 @@ export const CustomOrderPage: React.FC = () => {
   };
 
   const handleRetryUpload = (item: StagedUpload) => {
+    if (!item.fileSize) return toast.error('Replace this empty file with a readable copy.');
     if (item.fileSize > maxBytes) {
       toast.error(`File exceeds configured ${storageSettings.maxFileSizeMb} MB limit.`);
       return;
@@ -222,36 +256,37 @@ export const CustomOrderPage: React.FC = () => {
       window.clearInterval(timersRef.current[localId]);
       delete timersRef.current[localId];
     }
-    setStagedFiles((prev) => {
-      const target = prev.find((f) => f.localId === localId);
-      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
-      return prev.filter((f) => f.localId !== localId);
-    });
+    const target=stagedFiles.find(f=>f.localId===localId);
+    if(target)discard(target.blobKey);
+    setStagedFiles(prev=>prev.filter(f=>f.localId!==localId));
   };
 
   const unitPrice = activeProduct?.sellingPrice || 5490;
   const productSubtotal = unitPrice * quantity;
-  const customizationCharge = globalSettings.customizationBaseFee || 450;
-  const deliveryCharges = deliveryMethod === 'store_pickup' ? 0 : productSubtotal >= 4000 ? 0 : 199;
+  const customizationCharge = globalSettings.customizationBaseFee;
 
   const couponDiscount = useMemo(() => {
     if (!appliedCouponCode) return 0;
     const c = coupons.find((x) => x.code === appliedCouponCode && x.isActive);
-    if (!c) return 0;
+    if (!c || !validCoupon(c,[activeProduct.categorySlug]) || productSubtotal<c.minOrderAmount) return 0;
     if (c.discountType === 'flat') return Math.min(c.discountValue, productSubtotal);
     const pct = Math.round((productSubtotal * c.discountValue) / 100);
     return c.maxDiscount ? Math.min(pct, c.maxDiscount) : pct;
-  }, [appliedCouponCode, coupons, productSubtotal]);
+  }, [appliedCouponCode, coupons, productSubtotal, activeProduct?.categorySlug]);
+  const quote = quoteShipping(city, productSubtotal-couponDiscount, zones, cities);
+  const deliveryCharges = quote[deliveryMethod];
 
   const taxableBase = Math.max(0, productSubtotal + customizationCharge - couponDiscount);
-  const gstAmount = Math.round(taxableBase * 0.18);
-  const grandTotal = taxableBase + deliveryCharges + gstAmount;
+  const productRate=activeProduct?.gstPercentage??globalSettings.defaultGstRate;
+  const gstAmount = Math.round((productSubtotal-couponDiscount)*productRate/(100+productRate)
+    + customizationCharge*globalSettings.defaultGstRate/(100+globalSettings.defaultGstRate));
+  const grandTotal = taxableBase + deliveryCharges;
 
   const handleApplyCoupon = () => {
     const clean = couponInput.trim().toUpperCase();
     const matched = coupons.find((c) => c.code === clean && c.isActive);
-    if (!matched) {
-      toast.error('Invalid coupon code. Try WELCOME250 or MONSOON5.');
+    if (!matched || !validCoupon(matched,[activeProduct.categorySlug]) || productSubtotal<matched.minOrderAmount) {
+      toast.error('Coupon is invalid or not eligible for this order.');
       return;
     }
     setAppliedCouponCode(matched.code);
@@ -260,7 +295,7 @@ export const CustomOrderPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.includes('@') || phone.trim().length < 10) {
+    if (!fullName.trim() || !email.includes('@') || !/^[6-9]\d{9}$/.test(phone) || !/^[6-9]\d{9}$/.test(whatsappNumber)) {
       toast.error('Please enter valid customer name, email, and 10-digit mobile number.');
       return;
     }
@@ -268,6 +303,10 @@ export const CustomOrderPage: React.FC = () => {
       toast.error('Please select a base battery product.');
       return;
     }
+    if (!preferredDate || preferredDate < today() || !/^\d{6}$/.test(pincode) || !addressLine1.trim()) return toast.error('Check address, pincode and date.');
+    if (deliveryMethod==='store_pickup' ? !pickup.slot : !quote.available) return toast.error('Select an available delivery city or pickup hub.');
+    if (!Number.isInteger(quantity) || quantity>activeProduct.stock) return toast.error('Check the available stock and quantity.');
+    if (stagedFiles.some(f=>f.status==='failed'||f.status==='cancelled')) return toast.error('Retry or remove unfinished files.');
     const uploading = stagedFiles.some((f) => f.status === 'uploading');
     if (uploading) {
       toast.error('Please wait for file uploads to complete before submitting.');
@@ -277,7 +316,10 @@ export const CustomOrderPage: React.FC = () => {
     const completedFiles = stagedFiles.filter((f) => f.status === 'completed');
 
     const { order } = submitCustomOrder({
-      customerId: customerProfile.id,
+      customerId: useAuthStore.getState().isCustomerAuthenticated ? customerProfile.id : undefined,
+      whatsappOptIn:updates,
+      pickupHub: deliveryMethod==='store_pickup' ? pickup.description : undefined,
+      preferredSlot: deliveryMethod==='store_pickup' ? pickup.slot : undefined,
       fullName: fullName.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -316,7 +358,13 @@ export const CustomOrderPage: React.FC = () => {
       })),
     });
 
+    for(const file of completedFiles){
+      temporary.current.delete(file.blobKey);
+      if(file.previewUrl)URL.revokeObjectURL(file.previewUrl);
+    }
+    sessionStorage.setItem('lastOrder',order.orderNumber);
     setSubmittedOrder(order);
+    window.scrollTo(0,0);
     toast.success(
       `Custom Order ${order.orderNumber} logged & synced across Customer, Production & WhatsApp!`
     );
@@ -370,13 +418,13 @@ export const CustomOrderPage: React.FC = () => {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/account/custom-orders"
-              className="px-5 py-2.5 rounded-xl bg-[#0B1220] text-white text-sm font-semibold hover:bg-slate-800"
+              className="px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold hover:bg-lime-hover"
             >
               View in Customer Dashboard
             </Link>
             <Link
               to="/admin/production"
-              className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
+              className="px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold hover:bg-lime-hover"
             >
               Open Production Kanban
             </Link>
@@ -411,7 +459,7 @@ export const CustomOrderPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
             Custom Build & File Intake (Demo)
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
@@ -474,11 +522,15 @@ export const CustomOrderPage: React.FC = () => {
                   maxLength={10}
                   required
                   value={whatsappNumber}
-                  onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => {setWhatsappNumber(e.target.value.replace(/\D/g, ''));setUpdates(false)}}
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg font-mono"
                 />
               </div>
               <div className="sm:col-span-2">
+                <label className="flex gap-2 items-center mb-3">
+                  <input type="checkbox" checked={updates} onChange={e=>setUpdates(e.target.checked)}/>
+                  Receive WhatsApp updates and reminders for this number
+                </label>
                 <label className="block font-semibold text-slate-700 mb-1">Street Address</label>
                 <input
                   type="text"
@@ -536,6 +588,7 @@ export const CustomOrderPage: React.FC = () => {
                     setSelectedCategory(e.target.value);
                     const nextFirst = publishedProducts.find((p) => p.categoryName === e.target.value);
                     if (nextFirst) setSelectedProductId(nextFirst.id);
+                    setConfiguration('');
                   }}
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white"
                 >
@@ -550,7 +603,7 @@ export const CustomOrderPage: React.FC = () => {
                 <label className="block font-semibold text-slate-700 mb-1">Base Battery Model</label>
                 <select
                   value={activeProduct?.id || ''}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
+                  onChange={e=>{setConfiguration('');setSelectedProductId(e.target.value)}}
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white"
                 >
                   {filteredProducts.map((p) => (
@@ -560,6 +613,11 @@ export const CustomOrderPage: React.FC = () => {
                   ))}
                 </select>
               </div>
+              {!!base?.options?.length && <label>Product configuration
+                <select className="block w-full p-2 border rounded-lg" value={configuration} onChange={e=>setConfiguration(e.target.value)}>
+                  <option value="">Standard</option>{base.options.map(o=><option key={o.label} value={o.label}>{o.label} · {formatINR(o.price)}</option>)}
+                </select>
+              </label>}
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Custom Variant / Configuration</label>
                 <select
@@ -615,7 +673,7 @@ export const CustomOrderPage: React.FC = () => {
                   3. Reference File Uploader (Multi-File)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Supported: JPG, JPEG, PNG, WEBP, PDF, ZIP, PSD, TIFF · Max {storageSettings.maxFileSizeMb} MB per file
+                  Supported: {ACCEPTED_EXTENSIONS.join(', ')} · Max {storageSettings.maxFileSizeMb} MB per file
                 </p>
               </div>
               <button
@@ -624,7 +682,7 @@ export const CustomOrderPage: React.FC = () => {
                   replaceTargetRef.current = null;
                   fileInputRef.current?.click();
                 }}
-                className="px-3.5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+                className="px-3.5 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold hover:bg-lime-hover"
               >
                 Select Files
               </button>
@@ -634,7 +692,7 @@ export const CustomOrderPage: React.FC = () => {
               ref={fileInputRef}
               type="file"
               multiple
-              accept=".jpg,.jpeg,.png,.webp,.pdf,.zip,.psd,.tiff"
+              accept={ACCEPTED_EXTENSIONS.map(x=>'.'+x).join(',')}
               onChange={(e) => {
                 ingestFiles(e.target.files);
                 e.target.value = '';
@@ -667,11 +725,11 @@ export const CustomOrderPage: React.FC = () => {
               }}
               className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
                 isDragging
-                  ? 'border-blue-600 bg-blue-50/70'
-                  : 'border-slate-300 bg-slate-50 hover:border-blue-500'
+                  ? 'border-brand-600 bg-brand-50/70'
+                  : 'border-slate-300 bg-slate-50 hover:border-brand-500'
               }`}
             >
-              <UploadCloud className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+              <UploadCloud className="w-8 h-8 text-brand-600 mx-auto mb-2" />
               <div className="text-sm font-semibold text-slate-900">
                 Drag and drop reference schematics, photos, or ZIP packages here
               </div>
@@ -715,7 +773,7 @@ export const CustomOrderPage: React.FC = () => {
                                 ? 'text-emerald-700 font-semibold'
                                 : item.status === 'failed' || item.status === 'cancelled'
                                   ? 'text-red-600 font-semibold'
-                                  : 'text-blue-600 font-semibold'
+                                  : 'text-brand-600 font-semibold'
                             }
                           >
                             {item.status === 'uploading'
@@ -728,7 +786,7 @@ export const CustomOrderPage: React.FC = () => {
                         {item.status === 'uploading' && (
                           <div className="w-full h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
                             <div
-                              className="h-full bg-blue-600 transition-all"
+                              className="h-full bg-brand-600 transition-all"
                               style={{ width: `${item.progress}%` }}
                             />
                           </div>
@@ -751,7 +809,7 @@ export const CustomOrderPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleRetryUpload(item)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-lime text-brand-dark font-semibold"
                         >
                           <RotateCcw className="w-3 h-3" /> Retry
                         </button>
@@ -797,7 +855,7 @@ export const CustomOrderPage: React.FC = () => {
                 type="button"
                 onClick={() => setDeliveryMethod('standard')}
                 className={`p-4 rounded-xl border text-left ${
-                  deliveryMethod === 'standard' ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200'
+                  deliveryMethod === 'standard' ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200'
                 }`}
               >
                 <div className="text-sm font-bold text-slate-900">Doorstep Delivery</div>
@@ -807,19 +865,19 @@ export const CustomOrderPage: React.FC = () => {
                 type="button"
                 onClick={() => setDeliveryMethod('store_pickup')}
                 className={`p-4 rounded-xl border text-left ${
-                  deliveryMethod === 'store_pickup' ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200'
+                  deliveryMethod === 'store_pickup' ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200'
                 }`}
               >
                 <div className="text-sm font-bold text-slate-900">Local Store Pickup (Free)</div>
-                <div className="text-slate-500 mt-1">Collect directly at {city} Voltora Hub</div>
+                <div className="text-slate-500 mt-1">Choose a hub and collection time</div>
               </button>
             </div>
-
+            {deliveryMethod==='store_pickup' ? <PickupFields pickup={pickup}/> : !quote.available && <p className="text-red-600">Delivery unavailable here. Choose pickup or change city.</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Preferred Target Date</label>
                 <input
-                  type="date"
+                  type="date" min={today()} required
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
@@ -905,7 +963,7 @@ export const CustomOrderPage: React.FC = () => {
               </div>
             )}
             <div className="flex justify-between">
-              <span>GST (18% Custom Fabrication)</span>
+              <span>Included GST · product &amp; fabrication</span>
               <span>{formatINR(gstAmount)}</span>
             </div>
             <div className="flex justify-between text-base font-extrabold text-slate-900 pt-3 border-t border-slate-200">
@@ -916,7 +974,7 @@ export const CustomOrderPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-3.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold transition-colors"
+            className="w-full py-3.5 rounded-xl bg-brand-lime hover:bg-lime-hover text-brand-dark text-sm font-bold transition-colors"
           >
             Submit Custom Order (Demo)
           </button>

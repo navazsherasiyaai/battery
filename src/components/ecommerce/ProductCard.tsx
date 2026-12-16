@@ -14,11 +14,7 @@ interface ProductCardProps {
   onQuickView?: (product: Product) => void;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  viewMode = 'grid',
-  onQuickView,
-}) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'grid', onQuickView }) => {
   const navigate = useNavigate();
   const addToCart = useCartStore((s) => s.addToCart);
   const wishlistIds = useCartStore((s) => s.wishlistIds);
@@ -73,9 +69,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   if (viewMode === 'list') {
     return (
-      <article className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-5 hover:border-slate-300 transition-colors">
+      <article className="product-card bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row gap-5 hover:border-slate-300 transition-colors">
         <Link to={`/product/${product.slug}`} className="w-full sm:w-52 shrink-0">
           <BatteryArtwork
+            product={product}
             brandName={product.brandName}
             categorySlug={product.categorySlug}
             capacityAh={product.capacityAh}
@@ -89,7 +86,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span className="font-medium text-slate-700">
-                {product.brandName} · {product.capacityAh}Ah · {product.voltage}V · {product.totalWarrantyMonths}M Warranty
+                {product.brandName} · {product.capacityAh}Ah · {product.voltage}V ·{' '}
+                {product.totalWarrantyMonths}M Warranty
               </span>
               <span className="inline-flex items-center gap-1 text-slate-700 font-medium tabular-nums">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
@@ -99,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
             <Link
               to={`/product/${product.slug}`}
-              className="block text-base sm:text-lg font-semibold text-slate-900 hover:text-blue-600 transition-colors"
+              className="block text-base sm:text-lg font-semibold text-slate-900 hover:text-brand-600 transition-colors"
             >
               {product.name}
             </Link>
@@ -109,33 +107,40 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
               <span>Tech: {product.batteryTechnology}</span>
               <span aria-hidden="true">·</span>
-              <span>SKU: <span className="font-mono">{product.sku}</span></span>
+              <span>
+                SKU: <span className="font-mono">{product.sku}</span>
+              </span>
               <span aria-hidden="true">·</span>
               <span className={outOfStock ? 'text-red-600 font-medium' : 'text-emerald-700 font-medium'}>
-                {outOfStock ? 'Out of Stock' : product.stock <= product.minStock ? `Low Stock (${product.stock} left)` : 'In Stock'}
+                {outOfStock
+                  ? 'Out of Stock'
+                  : product.stock <= product.minStock
+                    ? `Low Stock (${product.stock} left)`
+                    : 'In Stock'}
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-4 pt-3 border-t border-slate-100">
             <div className="space-y-0.5 tabular-nums">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-xl font-bold text-slate-900">{formatINR(product.sellingPrice)}</span>
                 {discountPct > 0 && (
                   <>
-                    <span className="text-xs text-slate-400 line-through">{formatINR(product.mrp)}</span>
-                    <span className="text-xs font-semibold text-emerald-700">{discountPct}% off</span>
+                    <span className="text-xs text-slate-500 line-through">{formatINR(product.mrp)}</span>
+                    <span className="text-xs text-brand-600 font-semibold">{discountPct}% off</span>
                   </>
                 )}
               </div>
               {product.exchangeAvailable && (
-                <p className="text-xs text-blue-700 font-medium">
-                  With Old Battery Exchange: {formatINR(product.priceWithExchange)} (Save {formatINR(product.exchangeDiscount)})
+                <p className="text-xs text-brand-700 font-medium">
+                  With Old Battery Exchange: {formatINR(product.priceWithExchange)} (Save{' '}
+                  {formatINR(product.exchangeDiscount)})
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {onQuickView && (
                 <button
                   type="button"
@@ -166,7 +171,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 className={cn(
                   'p-2.5 rounded-lg border transition-colors',
                   isCompared
-                    ? 'border-blue-200 bg-blue-50 text-blue-600'
+                    ? 'border-brand-200 bg-brand-50 text-brand-600'
                     : 'border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 )}
               >
@@ -184,7 +189,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 type="button"
                 disabled={outOfStock}
                 onClick={handleBuyNow}
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50 transition-colors whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-sm font-medium hover:bg-lime-hover disabled:opacity-50 transition-colors whitespace-nowrap"
               >
                 Buy Now
               </button>
@@ -196,10 +201,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   }
 
   return (
-    <article className="group bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
-      <div className="relative p-3 pb-0">
+    <article className="product-card group bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+      <div className="product-image relative p-3 pb-0">
+        {discountPct > 0 && <span className="product-offer">{discountPct}% off</span>}
         <Link to={`/product/${product.slug}`} className="block">
           <BatteryArtwork
+            product={product}
             brandName={product.brandName}
             categorySlug={product.categorySlug}
             capacityAh={product.capacityAh}
@@ -210,7 +217,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </Link>
 
         {/* Action tools top-right */}
-        <div className="absolute top-5 right-5 flex flex-col gap-1.5">
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
           <button
             type="button"
             onClick={handleWishlist}
@@ -228,7 +235,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             aria-label={`Compare ${product.name}`}
             className={cn(
               'w-8 h-8 rounded-lg bg-white/95 border border-slate-200 flex items-center justify-center shadow-xs transition-colors',
-              isCompared ? 'text-blue-600 border-blue-200' : 'text-slate-500 hover:text-slate-900'
+              isCompared ? 'text-brand-600 border-brand-200' : 'text-slate-500 hover:text-slate-900'
             )}
           >
             <GitCompare className="w-4 h-4" />
@@ -265,7 +272,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           <Link
             to={`/product/${product.slug}`}
-            className="block text-[15px] font-semibold text-slate-900 leading-snug line-clamp-2 hover:text-blue-600 transition-colors min-h-[2.6rem]"
+            className="block font-display text-[17px] font-semibold text-slate-900 leading-snug line-clamp-2 hover:text-brand-600 transition-colors min-h-[2.95rem]"
           >
             {product.name}
           </Link>
@@ -281,17 +288,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <div className="pt-2 border-t border-slate-100 space-y-2.5">
           <div className="tabular-nums">
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold text-slate-900">{formatINR(product.sellingPrice)}</span>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-xl font-bold text-brand-forest">{formatINR(product.sellingPrice)}</span>
               {discountPct > 0 && (
                 <>
                   <span className="text-xs text-slate-400 line-through">{formatINR(product.mrp)}</span>
-                  <span className="text-xs font-semibold text-emerald-700">{discountPct}% off</span>
                 </>
               )}
             </div>
             {product.exchangeAvailable ? (
-              <p className="text-xs text-blue-700 font-medium mt-0.5">
+              <p className="text-xs text-brand-700 font-medium mt-0.5">
                 {formatINR(product.priceWithExchange)} with exchange
               </p>
             ) : (
@@ -313,9 +319,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               type="button"
               disabled={outOfStock}
               onClick={handleBuyNow}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold hover:bg-lime-hover disabled:opacity-50 transition-colors whitespace-nowrap"
             >
-              <Zap className="w-3.5 h-3.5 text-[#B9F227]" />
+              <Zap className="w-3.5 h-3.5" />
               Buy Now
             </button>
           </div>

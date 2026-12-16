@@ -137,6 +137,8 @@ export interface ConversationNote {
 }
 
 export interface WhatsAppConversation {
+  flow?: {id:string; node:string; wakeAt?:number; branches?:{label:string;target:string}[]};
+  reminderAt?:number;
   id: string;
   customerId: string;
   customerName: string;
@@ -166,6 +168,8 @@ export type WaMessageType =
   | 'template';
 
 export interface WhatsAppMessage {
+  choices?:string[];
+  campaignId?:string;
   id: string;
   conversationId: string;
   direction: WaMessageDirection;
@@ -273,6 +277,9 @@ export interface AutomationRule {
 }
 
 export interface AutomationExecutionLog {
+  variables?:Record<string,string>;
+  customerId?:string;
+  dueAt?:number;
   id: string;
   ruleId: string;
   ruleName: string;
@@ -282,7 +289,7 @@ export interface AutomationExecutionLog {
   phone: string;
   orderNumber?: string;
   templateName: string;
-  status: 'sent' | 'delivered' | 'failed' | 'skipped_duplicate' | 'skipped_opt_out';
+  status: 'queued' | 'cancelled' | 'sent' | 'delivered' | 'failed' | 'skipped_duplicate' | 'skipped_opt_out';
   retryCount: number;
   failureReason?: string;
   timestamp: string;
@@ -367,6 +374,11 @@ export interface CrmTag {
 }
 
 export interface BroadcastCampaign {
+  followUpOf?:string;
+  productIds?:string[];
+  targetIds?:string[];
+  recipients?: {contactId:string; conversationId:string; read?:boolean; replied?:boolean; clicked?:boolean; orderNumber?:string; amount?:number}[];
+  clickCount?:number;
   id: string;
   name: string;
   segmentId: string;
@@ -481,7 +493,8 @@ export interface AbandonedCartRecord {
   phone: string;
   email: string;
   city: string;
-  items: { productId: string; productName: string; price: number; quantity: number }[];
+  items: { productId: string; productName: string; price: number; quantity: number; sku?:string; brandName?:string; exchange?:number; installation?:number }[];
+  charges?: { deliveryCharges:number; couponDiscount:number; gstAmount:number };
   cartValue: number;
   recoveryStatus:
     | 'not_contacted'

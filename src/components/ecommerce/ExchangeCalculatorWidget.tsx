@@ -37,7 +37,7 @@ export const ExchangeCalculatorWidget: React.FC = () => {
             Instant demonstration scrap rebate estimate based on battery Ah & casing condition.
           </p>
         </div>
-        <span className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+        <span className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
           <RefreshCw className="w-5 h-5" />
         </span>
       </div>
@@ -87,16 +87,16 @@ export const ExchangeCalculatorWidget: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-[#0B1220] text-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-brand-dark text-white rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="text-xs text-slate-300">Estimated Trade-In Discount (Demo)</div>
-          <div className="text-2xl font-extrabold text-[#B9F227] tabular-nums mt-0.5">
+          <div className="text-2xl font-extrabold text-brand-lime tabular-nums mt-0.5">
             Save up to {formatINR(estimatedRebate)}
           </div>
         </div>
         <Link
           to={`/batteries/${categorySlug}`}
-          className="px-4 py-2.5 rounded-lg bg-white text-[#0B1220] text-xs font-bold hover:bg-slate-100 text-center whitespace-nowrap"
+          className="px-4 py-2.5 rounded-lg bg-white text-brand-dark text-xs font-bold hover:bg-slate-100 text-center whitespace-nowrap"
         >
           Shop Eligible Batteries
         </Link>

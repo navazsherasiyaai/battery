@@ -23,7 +23,7 @@ export const ACTION_LABELS: Record<PermissionAction, string> = {
 
 /**
  * Centralized immutable registry of every administrative module, submodule,
- * route, and supported action present in the Voltora Power application.
+ * route, and supported action present in the Bombay Batteries application.
  */
 export const MODULE_REGISTRY: ModuleDefinition[] = [
   {

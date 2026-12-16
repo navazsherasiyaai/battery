@@ -139,34 +139,22 @@ export const CustomerDashboardPage: React.FC = () => {
   });
 
   const liveCustomerRecord =
-    customers.find(
-      (c) =>
-        c.id === profile.id ||
-        c.email.toLowerCase() === profile.email.toLowerCase() ||
-        c.phone === profile.phone
-    ) || profile;
+    customers.find(c => c.id === profile.id) || profile;
 
   const customerOrders = useMemo(
     () =>
-      orders.filter(
-        (o) =>
-          o.customerId === profile.id ||
-          o.customerEmail.toLowerCase() === profile.email.toLowerCase() ||
-          o.customerName === profile.name
-      ),
+      orders.filter(o=>o.customerId===profile.id),
     [orders, profile]
   );
 
-  const displayOrders = customerOrders.length > 0 ? customerOrders : orders.slice(0, 5);
+  const displayOrders = customerOrders;
   const customOrders = displayOrders.filter((o) => o.source === 'custom_order');
 
   const myJobs = useMemo(
     () =>
       productionJobs.filter(
         (j) =>
-          j.customerId === profile.id ||
-          j.customerEmail.toLowerCase() === profile.email.toLowerCase() ||
-          customOrders.some((co) => co.orderNumber === j.orderNumber)
+          j.customerId === profile.id
       ),
     [productionJobs, profile, customOrders]
   );
@@ -185,7 +173,7 @@ export const CustomerDashboardPage: React.FC = () => {
   const myPayments = useMemo(
     () =>
       paymentLinks.filter(
-        (pl) => pl.customerId === profile.id || pl.customerPhone === profile.phone
+        (pl) => pl.customerId === profile.id || (!!profile.phone && pl.customerPhone === profile.phone)
       ),
     [paymentLinks, profile]
   );
@@ -210,7 +198,7 @@ export const CustomerDashboardPage: React.FC = () => {
         </p>
         <Link
           to="/login"
-          className="inline-block px-6 py-2.5 rounded-xl bg-[#0B1220] text-white text-sm font-semibold"
+          className="inline-block px-6 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold"
         >
           Go to Login
         </Link>
@@ -245,6 +233,7 @@ export const CustomerDashboardPage: React.FC = () => {
       file.mimeType,
       `Order ${file.orderNumber} · ${file.fileName}`
     );
+    if (!url) return;
     setPreviewModal({
       title: `${file.fileName} (v${file.version})`,
       url,
@@ -268,7 +257,7 @@ export const CustomerDashboardPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar */}
-        <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
+        <aside className="account-menu lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
           <div className="px-3 py-3 border-b border-slate-100 mb-2">
             <div className="text-sm font-bold text-slate-900">{profile.name}</div>
             <div className="text-xs text-slate-500 truncate">{profile.email}</div>
@@ -280,9 +269,11 @@ export const CustomerDashboardPage: React.FC = () => {
             return (
               <Link
                 key={item.key}
+                aria-current={active ? "page" : undefined}
+                ref={node => { if(active && node?.parentElement && node.parentElement.scrollWidth > node.parentElement.clientWidth) node.parentElement.scrollLeft = node.offsetLeft - node.parentElement.offsetLeft - 10 }}
                 to={item.key === 'overview' ? '/account' : `/account/${item.key}`}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                  active ? 'bg-[#0B1220] text-white' : 'text-slate-700 hover:bg-slate-100'
+                  active ? 'bg-brand-dark text-white' : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -318,7 +309,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 </div>
                 <Link
                   to="/custom-order"
-                  className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700"
+                  className="px-4 py-2 rounded-xl bg-brand-lime text-brand-dark text-xs font-semibold hover:bg-lime-hover"
                 >
                   + New Custom Battery Order
                 </Link>
@@ -341,7 +332,7 @@ export const CustomerDashboardPage: React.FC = () => {
               <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-base font-bold text-slate-900">Recent Orders & Production Status</h2>
-                  <Link to="/account/custom-orders" className="text-xs font-semibold text-blue-600 hover:underline">
+                  <Link to="/account/custom-orders" className="text-xs font-semibold text-brand-600 hover:underline">
                     Manage Custom Proofs →
                   </Link>
                 </div>
@@ -362,7 +353,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-semibold uppercase text-blue-700">
+                        <span className="text-xs font-semibold uppercase text-brand-700">
                           {(ord.productionStage || ord.orderStatus).replace(/_/g, ' ')}
                         </span>
                         <span className="font-bold tabular-nums">{formatINR(ord.totalAmount)}</span>
@@ -385,7 +376,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 </div>
                 <Link
                   to="/custom-order"
-                  className="px-4 py-2 rounded-xl bg-[#0B1220] text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-brand-lime text-brand-dark text-xs font-semibold"
                 >
                   + New Custom Order
                 </Link>
@@ -396,7 +387,7 @@ export const CustomerDashboardPage: React.FC = () => {
                   <p className="text-sm text-slate-600">No custom orders logged for this account yet.</p>
                   <Link
                     to="/custom-order"
-                    className="inline-block px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold"
+                    className="inline-block px-4 py-2 rounded-xl bg-brand-lime text-brand-dark text-xs font-semibold"
                   >
                     Create Your First Custom Order
                   </Link>
@@ -421,7 +412,7 @@ export const CustomerDashboardPage: React.FC = () => {
                             <span className="font-mono font-bold text-base text-slate-900">
                               {job.orderNumber}
                             </span>
-                            <span className="text-xs font-semibold uppercase text-blue-700">
+                            <span className="text-xs font-semibold uppercase text-brand-700">
                               Stage: {job.stage.replace(/_/g, ' ')}
                             </span>
                           </div>
@@ -441,7 +432,7 @@ export const CustomerDashboardPage: React.FC = () => {
                                 ? 'text-emerald-700'
                                 : job.customerApprovalStatus === 'revision_requested'
                                   ? 'text-amber-700'
-                                  : 'text-blue-700'
+                                  : 'text-brand-700'
                             }`}
                           >
                             {job.customerApprovalStatus.replace(/_/g, ' ')}
@@ -506,7 +497,7 @@ export const CustomerDashboardPage: React.FC = () => {
                                         `Order ${file.orderNumber}`
                                       )
                                     }
-                                    className="px-2.5 py-1 rounded-lg bg-[#0B1220] text-white font-semibold inline-flex items-center gap-1"
+                                    className="px-2.5 py-1 rounded-lg bg-brand-lime text-brand-dark font-semibold inline-flex items-center gap-1"
                                   >
                                     <Download className="w-3.5 h-3.5" /> Download
                                   </button>
@@ -518,7 +509,7 @@ export const CustomerDashboardPage: React.FC = () => {
                       </div>
 
                       {/* Approval & Revision Request Actions */}
-                      {canApproveOrRevise && job.stage !== 'approved' && job.stage !== 'dispatched' && (
+                      {canApproveOrRevise && job.stage === 'review' && job.customerApprovalStatus !== 'approved' && (
                         <div className="pt-3 border-t border-slate-100 space-y-3">
                           <div className="text-xs font-bold text-slate-800">
                             Proof Sign-Off / Revision Feedback
@@ -546,7 +537,7 @@ export const CustomerDashboardPage: React.FC = () => {
                                   revisionComments[job.id] || 'Approved for dispatch.'
                                 );
                                 toast.success(
-                                  `${job.orderNumber} approved! Production & WhatsApp updated.`
+                  `${job.orderNumber} proof accepted. Awaiting admin approval.`
                                 );
                               }}
                               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
@@ -614,7 +605,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         <td className="px-4 py-3 font-mono">{file.orderNumber}</td>
                         <td className="px-4 py-3 uppercase text-slate-600">{file.category}</td>
                         <td className="px-4 py-3 font-mono">v{file.version}</td>
-                        <td className="px-4 py-3 capitalize font-semibold text-blue-700">
+                        <td className="px-4 py-3 capitalize font-semibold text-brand-700">
                           {file.approvalStatus.replace(/_/g, ' ')}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -636,7 +627,7 @@ export const CustomerDashboardPage: React.FC = () => {
                                   `Order ${file.orderNumber}`
                                 )
                               }
-                              className="px-2.5 py-1 rounded bg-[#0B1220] text-white font-semibold"
+                              className="px-2.5 py-1 rounded bg-brand-lime text-brand-dark font-semibold"
                             >
                               Download
                             </button>
@@ -667,7 +658,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         )}
                       </div>
                       <div className="flex items-center gap-3 text-xs">
-                        <span className="font-semibold uppercase text-blue-700">
+                        <span className="font-semibold uppercase text-brand-700">
                           {ord.orderStatus.replace(/_/g, ' ')}
                         </span>
                         <span className="text-base font-extrabold text-slate-900 tabular-nums">
@@ -688,7 +679,7 @@ export const CustomerDashboardPage: React.FC = () => {
                       </button>
                       <Link
                         to={`/track-order?order=${ord.orderNumber}`}
-                        className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                        className="px-3 py-1.5 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold hover:bg-lime-hover"
                       >
                         Track Order
                       </Link>
@@ -747,19 +738,8 @@ export const CustomerDashboardPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-extrabold text-sm tabular-nums">{formatINR(pl.amount)}</span>
-                        <span className="font-semibold uppercase text-blue-700">{pl.status}</span>
-                        {pl.status === 'pending' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              simulatePaymentStatus(pl.id, 'paid');
-                              toast.success(`Simulated payment completed for ${pl.linkCode}`);
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold"
-                          >
-                            Pay Now (Demo)
-                          </button>
-                        )}
+                        <span className="font-semibold uppercase text-brand-700">{pl.status}</span>
+                        {['pending','failed'].includes(pl.status) && <Link className="rounded-lg px-3 py-2 bg-emerald-600 text-white" to={'/pay/'+pl.linkCode}>Pay now (demo)</Link>}
                       </div>
                     </div>
                   ))}
@@ -831,7 +811,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         <div className="font-bold text-slate-900">
                           {item.title}{' '}
                           {item.orderNumber && (
-                            <span className="font-mono text-blue-600 ml-1">({item.orderNumber})</span>
+                            <span className="font-mono text-brand-600 ml-1">({item.orderNumber})</span>
                           )}
                         </div>
                         <p className="text-slate-700">{item.message}</p>
@@ -895,7 +875,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         });
                         toast.success(`Updated ${pref.title}`);
                       }}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600"
                     />
                   </label>
                 ))}
@@ -953,7 +933,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 <div className="sm:col-span-2">
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-[#0B1220] text-white text-sm font-semibold"
+                    className="px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold"
                   >
                     Save Changes
                   </button>
@@ -996,7 +976,7 @@ export const CustomerDashboardPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setDefaultAddress(addr.id)}
-                            className="text-blue-600 font-semibold"
+                            className="text-brand-600 font-semibold"
                           >
                             Set Default
                           </button>
@@ -1053,7 +1033,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold inline-flex items-center justify-center gap-1"
+                  className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold inline-flex items-center justify-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Address
                 </button>
@@ -1128,7 +1108,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold"
                 >
                   + Save Vehicle
                 </button>
@@ -1140,7 +1120,7 @@ export const CustomerDashboardPage: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
               <h1 className="text-xl font-bold text-slate-900">Installation Bookings</h1>
               <div className="divide-y divide-slate-100 text-sm">
-                {installations.slice(0, 5).map((inst) => (
+                {installations.filter(inst=>displayOrders.some(o=>o.orderNumber===inst.orderNumber)).map((inst) => (
                   <div key={inst.id} className="py-3 flex flex-wrap justify-between gap-3">
                     <div>
                       <div className="font-bold text-slate-900">{inst.productName}</div>
@@ -1149,7 +1129,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         {inst.technicianName}
                       </div>
                     </div>
-                    <span className="text-xs font-semibold uppercase text-blue-700">
+                    <span className="text-xs font-semibold uppercase text-brand-700">
                       {inst.status}
                     </span>
                   </div>
@@ -1196,7 +1176,7 @@ export const CustomerDashboardPage: React.FC = () => {
               </p>
               <Link
                 to="/account/tickets"
-                className="inline-block px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                className="inline-block px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold"
               >
                 Raise Support Request
               </Link>
@@ -1207,7 +1187,7 @@ export const CustomerDashboardPage: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
               <h1 className="text-xl font-bold text-slate-900">Support Tickets</h1>
               <div className="space-y-2.5">
-                {tickets.map((t) => (
+                {tickets.filter(t=>profile.email && t.customerEmail===profile.email).map((t) => (
                   <div
                     key={t.id}
                     className="border border-slate-200 rounded-xl p-4 flex justify-between items-center text-xs"
@@ -1220,7 +1200,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         {t.category} · Updated {t.lastUpdate}
                       </div>
                     </div>
-                    <span className="font-semibold uppercase text-blue-700">
+                    <span className="font-semibold uppercase text-brand-700">
                       {t.status.replace('_', ' ')}
                     </span>
                   </div>
@@ -1253,7 +1233,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold"
                 >
                   Submit Ticket
                 </button>

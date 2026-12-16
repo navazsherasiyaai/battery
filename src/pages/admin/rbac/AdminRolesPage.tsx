@@ -205,9 +205,9 @@ export const AdminRolesPage: React.FC = () => {
           <Can permission="roles.create">
             <Link
               to="/admin/roles/add"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
             >
-              <Plus className="w-4 h-4 text-[#B9F227]" />
+              <Plus className="w-4 h-4 text-brand-lime" />
               Add Role
             </Link>
           </Can>
@@ -233,7 +233,7 @@ export const AdminRolesPage: React.FC = () => {
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="text-xs text-slate-500">Assigned Users</div>
-          <div className="text-2xl font-extrabold text-[#2563EB] mt-1">{metrics.assignedUsers}</div>
+          <div className="text-2xl font-extrabold text-brand-600 mt-1">{metrics.assignedUsers}</div>
           <div className="text-[11px] text-slate-500 mt-0.5">Staff mapped to dynamic roles</div>
         </div>
       </div>
@@ -252,7 +252,7 @@ export const AdminRolesPage: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder="Search roles by name, code, description..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600"
               />
             </div>
 
@@ -290,7 +290,7 @@ export const AdminRolesPage: React.FC = () => {
                 setSimulateError(false);
                 refetch();
               }}
-              className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+              className="px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
             >
               Retry
             </button>
@@ -363,7 +363,7 @@ export const AdminRolesPage: React.FC = () => {
                     <td className="px-4 py-3 font-semibold text-slate-800">
                       {role.allowedModulesCount} / {MODULE_REGISTRY.length}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-[#2563EB]">
+                    <td className="px-4 py-3 font-semibold text-brand-600">
                       {role.permissionsCount}
                     </td>
                     <td className="px-4 py-3">
@@ -409,7 +409,7 @@ export const AdminRolesPage: React.FC = () => {
                             type="button"
                             title="Manage Permissions"
                             onClick={() => navigate(`/admin/roles/${role.id}/permissions`)}
-                            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
+                            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-brand-600"
                           >
                             <KeyRound className="w-4 h-4" />
                           </button>
@@ -499,7 +499,7 @@ export const AdminRolesPage: React.FC = () => {
           <div className="bg-white w-full max-w-3xl h-full overflow-y-auto p-6 space-y-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <div className="text-[11px] font-mono uppercase text-[#2563EB] font-bold">
+                <div className="text-[11px] font-mono uppercase text-brand-600 font-bold">
                   Role Details & Permission Preview
                 </div>
                 <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2 mt-0.5">
@@ -584,7 +584,7 @@ export const AdminRolesPage: React.FC = () => {
                       setDrawerRole(null);
                       navigate(`/admin/roles/${id}/permissions`);
                     }}
-                    className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
                   >
                     Edit Permissions
                   </button>

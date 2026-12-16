@@ -90,6 +90,7 @@ export const AdminProductsPage: React.FC = () => {
         <div className="flex items-center gap-3 min-w-[240px]">
           <div className="w-12 h-12 rounded-lg border border-slate-200 bg-slate-50 shrink-0 overflow-hidden">
             <BatteryArtwork
+              product={r}
               brandName={r.brandName}
               categorySlug={r.categorySlug}
               capacityAh={r.capacityAh}
@@ -102,7 +103,7 @@ export const AdminProductsPage: React.FC = () => {
             {canEdit ? (
               <Link
                 to={`/admin/products/edit/${r.id}`}
-                className="font-semibold text-slate-900 hover:text-[#2563EB] line-clamp-1"
+                className="font-semibold text-slate-900 hover:text-brand-600 line-clamp-1"
               >
                 {r.name}
               </Link>
@@ -266,7 +267,7 @@ export const AdminProductsPage: React.FC = () => {
           <Link
             to={`/product/${r.slug}`}
             title="View on Storefront"
-            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
+            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-brand-600"
           >
             <ExternalLink className="w-4 h-4" />
           </Link>
@@ -313,16 +314,16 @@ export const AdminProductsPage: React.FC = () => {
               to="/admin/products/import"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              <FileSpreadsheet className="w-4 h-4 text-[#2563EB]" />
+              <FileSpreadsheet className="w-4 h-4 text-brand-600" />
               Bulk Excel / CSV Import
             </Link>
           )}
           {canCreate && (
             <Link
               to="/admin/products/add"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
             >
-              <Plus className="w-4 h-4 text-[#B9F227]" />
+              <Plus className="w-4 h-4 text-brand-lime" />
               Add New Battery
             </Link>
           )}

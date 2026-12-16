@@ -48,7 +48,7 @@ const IndeterminateCheckbox: React.FC<IndeterminateCheckboxProps> = ({
       disabled={disabled}
       onChange={(e) => onChange(e.target.checked)}
       aria-label={ariaLabel}
-      className="h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] disabled:opacity-60 cursor-pointer"
+      className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-600 disabled:opacity-60 cursor-pointer"
     />
   );
 };
@@ -143,7 +143,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search modules or submodules..."
-            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-brand-600"
           />
         </div>
 
@@ -170,9 +170,9 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
               <button
                 type="button"
                 onClick={handleGlobalSelectAll}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold hover:bg-slate-800"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-lime text-brand-dark font-semibold hover:bg-lime-hover"
               >
-                <CheckSquare className="w-3.5 h-3.5 text-[#B9F227]" /> Select All
+                <CheckSquare className="w-3.5 h-3.5 text-brand-lime" /> Select All
               </button>
               <button
                 type="button"
@@ -272,7 +272,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
                         key={key}
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs transition-colors ${
                           checked
-                            ? 'border-blue-300 bg-blue-50/70 text-slate-900 font-semibold'
+                            ? 'border-brand-300 bg-brand-50/70 text-slate-900 font-semibold'
                             : 'border-slate-200 bg-white text-slate-600'
                         } ${readOnly ? 'cursor-default' : 'cursor-pointer hover:border-slate-300'}`}
                       >
@@ -281,7 +281,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
                           checked={checked}
                           disabled={readOnly}
                           onChange={(e) => handleToggleSingle(key, e.target.checked)}
-                          className="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                          className="h-3.5 w-3.5 rounded border-slate-300 text-brand-600"
                         />
                         <span>{ACTION_LABELS[action]}</span>
                       </label>
@@ -312,7 +312,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
                                 key={key}
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] ${
                                   checked
-                                    ? 'border-blue-300 bg-white text-slate-900 font-semibold'
+                                    ? 'border-brand-300 bg-white text-slate-900 font-semibold'
                                     : 'border-slate-200 bg-white text-slate-600'
                                 } ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
                               >
@@ -321,7 +321,7 @@ export const PermissionMatrix: React.FC<PermissionMatrixProps> = ({
                                   checked={checked}
                                   disabled={readOnly}
                                   onChange={(e) => handleToggleSingle(key, e.target.checked)}
-                                  className="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                                  className="h-3.5 w-3.5 rounded border-slate-300 text-brand-600"
                                 />
                                 <span>{ACTION_LABELS[action]}</span>
                               </label>

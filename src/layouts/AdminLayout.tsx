@@ -1,8 +1,8 @@
+import { BrandLogo } from '@/src/components/common/BrandLogo';
 import React, { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
-  BatteryCharging,
   Bot,
   Boxes,
   Briefcase,
@@ -175,16 +175,11 @@ export const AdminLayout: React.FC = () => {
   }, [location.pathname]);
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#0B1220] text-slate-300">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-slate-800 shrink-0">
+    <div className="workspace-menu flex flex-col h-full bg-brand-dark text-slate-300">
+      <div className="px-5 h-20 flex items-center justify-between border-b border-slate-800 shrink-0">
         <Link to="/admin" className="flex items-center gap-2.5 text-white">
-          <span className="w-8 h-8 rounded-lg bg-slate-800 text-[#B9F227] flex items-center justify-center">
-            <BatteryCharging className="w-4 h-4" />
-          </span>
-          <div className="leading-tight">
-            <div className="text-sm font-extrabold">{BRAND_CONFIG.shortName} Admin</div>
-            <div className="text-[10px] text-slate-400">Operations Console</div>
-          </div>
+          <BrandLogo />
+          <span className="sr-only">Admin workspace</span>
         </Link>
         <button
           type="button"
@@ -254,7 +249,7 @@ export const AdminLayout: React.FC = () => {
                     )}
                   </button>
                 ) : (
-                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-300">
                     {group}
                   </div>
                 )}
@@ -277,7 +272,7 @@ export const AdminLayout: React.FC = () => {
                         onClick={() => setSidebarOpen(false)}
                         className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                           active
-                            ? 'bg-[#2563EB] text-white'
+                            ? 'bg-brand-600 text-white'
                             : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                         }`}
                       >
@@ -298,21 +293,21 @@ export const AdminLayout: React.FC = () => {
           className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 text-slate-200 hover:bg-slate-800"
         >
           <span>Open Editor Portal</span>
-          <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
+          <ExternalLink className="w-3.5 h-3.5 text-brand-400" />
         </Link>
         <Link
           to="/"
           className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/80 text-white hover:bg-slate-800"
         >
           <span>View Public Storefront</span>
-          <ExternalLink className="w-3.5 h-3.5 text-[#B9F227]" />
+          <ExternalLink className="w-3.5 h-3.5 text-brand-lime" />
         </Link>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] flex">
+    <div className="workspace min-h-screen bg-canvas flex">
       <SEOHead title={`Admin — ${currentNavItem.label}`} noindex />
 
       {/* Desktop Fixed Sidebar */}
@@ -358,7 +353,7 @@ export const AdminLayout: React.FC = () => {
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
                 placeholder="Jump to permitted module..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
+                className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600"
               />
               {quickSearchResults.length > 0 && (
                 <div className="absolute right-0 left-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-40 max-h-72 overflow-y-auto">
@@ -383,14 +378,14 @@ export const AdminLayout: React.FC = () => {
             <div className="hidden sm:block text-right">
               <div className="font-bold text-slate-900">{currentUser?.fullName || 'Admin User'}</div>
               <div className="text-[11px] text-slate-500">
-                {currentRole?.name || 'No Role'} · {currentUser?.organization || 'Voltora Power'}
+                {currentRole?.name || 'No Role'} · {currentUser?.organization || 'Bombay Batteries'}
               </div>
             </div>
 
             <Can anyOf={['products.create', 'products.editor.create']}>
               <Link
                 to="/admin/products/add"
-                className="px-3.5 py-2 rounded-lg bg-[#0B1220] text-white font-semibold hover:bg-slate-800 whitespace-nowrap"
+                className="px-3.5 py-2 rounded-lg bg-brand-lime text-brand-dark font-semibold hover:bg-lime-hover whitespace-nowrap"
               >
                 + Add Product
               </Link>

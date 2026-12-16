@@ -1,3 +1,4 @@
+import { useOperationsStore } from '@/src/stores/useOperationsStore';
 import React, { useMemo, useState } from 'react';
 import {
   BarChart,
@@ -72,10 +73,8 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
     { id: string; name: string; status: 'uploading' | 'failed' | 'done'; progress: number }[]
   >([]);
 
-  const uniqueOrders = useMemo(
-    () => Array.from(new Set(orderFiles.map((f) => f.orderNumber))),
-    [orderFiles]
-  );
+  const orders = useOperationsStore(s=>s.orders);
+  const uniqueOrders = Array.from(new Set([...orders.map(o=>o.orderNumber),...orderFiles.map(f=>f.orderNumber)]));
 
   const filteredFiles = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -108,6 +107,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
       file.mimeType,
       `${file.orderNumber} · ${file.category} · v${file.version}`
     );
+    if (!url) return;
     setPreviewModal({ name: file.fileName, url, mime: file.mimeType });
   };
 
@@ -119,7 +119,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
     if (!file) return;
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     const blobKey = `blob-rep-${Date.now()}`;
-    await saveFileBlob(blobKey, file);
+    if (!await saveFileBlob(blobKey, file, storageSettings)) return;
     replaceOrderFile(target.id, {
       blobKey,
       fileName: file.name,
@@ -134,20 +134,23 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
   const handleSimulatedUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const order = orders.find(o=>o.orderNumber===orderFolderFilter);
+    if (!order) return toast.error('Select an order folder before uploading.');
     const queueId = `q-${Date.now()}`;
     setUploadQueue((prev) => [{ id: queueId, name: file.name, status: 'uploading', progress: 45 }, ...prev]);
 
     const blobKey = `blob-adm-${Date.now()}`;
-    await saveFileBlob(blobKey, file);
+    if (!await saveFileBlob(blobKey, file, storageSettings)) {
+      setUploadQueue(prev=>prev.map(q=>q.id===queueId?{...q,status:'failed'}:q));
+      return;
+    }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
 
     setTimeout(() => {
       addOrderFile({
         blobKey,
-        orderId: 'ord-001',
-        orderNumber: orderFolderFilter !== 'all' ? orderFolderFilter : uniqueOrders[0] || 'VP-2026-1001',
-        customerId: 'cust-001',
-        customerName: 'Aarav Mehta',
+        orderId: order.id, orderNumber: order.orderNumber,
+        customerId: order.customerId, customerName: order.customerName,
         fileName: file.name,
         fileSize: file.size,
         mimeType: file.type || 'application/octet-stream',
@@ -155,7 +158,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
         category: 'processed',
         uploadedBy: 'Admin Vault',
         uploadedByRole: 'admin',
-        storageProvider: 'aws_s3',
+        storageProvider: 'local_indexeddb',
       });
       setUploadQueue((prev) =>
         prev.map((q) => (q.id === queueId ? { ...q, status: 'done', progress: 100 } : q))
@@ -182,7 +185,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
             type="button"
             onClick={() => setActiveTab('files')}
             className={`px-3.5 py-1.5 rounded-lg ${
-              activeTab === 'files' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              activeTab === 'files' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             Order Files ({orderFiles.length})
@@ -191,7 +194,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
             type="button"
             onClick={() => setActiveTab('storage')}
             className={`px-3.5 py-1.5 rounded-lg ${
-              activeTab === 'storage' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              activeTab === 'storage' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             Cloud Providers & Rules
@@ -254,7 +257,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                 </button>
               </div>
               <Can permission="files.create">
-                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white font-semibold cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-dark text-white font-semibold cursor-pointer">
                   <Upload className="w-3.5 h-3.5" /> Upload Asset
                   <input type="file" onChange={handleSimulatedUpload} className="hidden" />
                 </label>
@@ -300,7 +303,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="font-mono font-bold text-blue-600">{f.orderNumber}</div>
+                          <div className="font-mono font-bold text-brand-600">{f.orderNumber}</div>
                           <div className="text-[11px] text-slate-500">{f.customerName}</div>
                         </td>
                         <td className="px-4 py-3 capitalize font-medium">{f.category}</td>
@@ -383,7 +386,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <FolderOpen className="w-4 h-4 text-blue-600 shrink-0" />
+                      <FolderOpen className="w-4 h-4 text-brand-600 shrink-0" />
                       <span className="font-bold text-slate-900 truncate">{f.fileName}</span>
                     </div>
                     <span className="font-mono text-[11px] text-slate-500">v{f.version}</span>
@@ -395,7 +398,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                     <button
                       type="button"
                       onClick={() => handleOpenPreview(f)}
-                      className="text-blue-600 font-semibold hover:underline"
+                      className="text-brand-600 font-semibold hover:underline"
                     >
                       Preview File
                     </button>
@@ -427,7 +430,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <Cloud className="w-5 h-5 text-blue-600" />
+                      <Cloud className="w-5 h-5 text-brand-600" />
                       <div>
                         <div className="font-bold text-slate-900 text-sm">{provider.name}</div>
                         <div className="text-[11px] text-slate-500">{provider.bucketOrFolder}</div>
@@ -450,7 +453,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                       <span>Quota: {provider.quotaGb} GB ({pct}%)</span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div className="h-full bg-blue-600 rounded-full" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-brand-600 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
 
@@ -478,7 +481,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                           syncStorageProvider(provider.id);
                           toast.success(`Simulated cloud sync completed for ${provider.name}`);
                         }}
-                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-[#0B1220] text-white font-semibold"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-brand-dark text-white font-semibold"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Sync Now
                       </button>
@@ -495,11 +498,11 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={storageChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                     <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <Tooltip />
-                    <Bar dataKey="usedGb" name="Used GB" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="usedGb" name="Used GB" fill="#12843D" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -507,6 +510,16 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
 
             <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 text-xs">
               <h2 className="text-base font-bold text-slate-900">Upload Limits & Retention Rules</h2>
+              <fieldset disabled={!canEditStorage} className="flex flex-wrap gap-3">
+                <legend className="mb-2 font-semibold">Allowed file types</legend>
+                {['jpg','jpeg','png','webp','pdf','zip','psd','tiff','tif','heic','ai','eps','dxf'].map(ext=>{
+                  const checked=storageSettings.allowedExtensions.includes(ext);
+                  return <label key={ext} className="uppercase">
+                    <input type="checkbox" checked={checked} disabled={checked&&storageSettings.allowedExtensions.length===1}
+                      onChange={()=>updateStorageSettings({allowedExtensions:checked?storageSettings.allowedExtensions.filter(x=>x!==ext):[...storageSettings.allowedExtensions,ext]})}/> {ext}
+                  </label>
+                })}
+              </fieldset>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
@@ -618,7 +631,7 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                     setRenameTarget(null);
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white"
+                className="px-4 py-2 rounded-lg bg-brand-dark text-white"
               >
                 Save Name
               </button>

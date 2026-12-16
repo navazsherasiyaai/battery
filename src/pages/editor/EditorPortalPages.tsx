@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/src/components/common/BrandLogo';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -43,10 +44,10 @@ const STAGE_LABEL: Record<ProductionStage, string> = {
 
 const STAGE_CLASS: Record<ProductionStage, string> = {
   order_placed: 'bg-slate-100 text-slate-700',
-  processing: 'bg-blue-50 text-blue-700',
+  processing: 'bg-brand-50 text-brand-700',
   review: 'bg-amber-50 text-amber-800',
   approved: 'bg-emerald-50 text-emerald-700',
-  dispatched: 'bg-indigo-50 text-indigo-700',
+  dispatched: 'bg-brand-50 text-brand-700',
 };
 
 /* 1. Editor Login Page */
@@ -61,6 +62,8 @@ export const EditorLoginPage: React.FC = () => {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    if (passcode !== 'EditorDemo@2026') return toast.error('Invalid demo passcode');
+    sessionStorage.setItem('editorSession', selectedId);
     setActiveEditor(selectedId);
     const ed = editors.find((item) => item.id === selectedId);
     toast.success(`Signed into Editor Portal as ${ed?.name || 'Editor'} (Demo)`);
@@ -68,11 +71,12 @@ export const EditorLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1220] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-brand-dark flex flex-col gap-4 items-center justify-center p-4">
+      <Link to="/"><BrandLogo /></Link>
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xl space-y-6">
         <div className="space-y-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
-            Voltora Power · Production Workspace
+          <div className="text-[11px] font-bold uppercase tracking-wider text-brand-600">
+            Bombay Batteries · Production Workspace
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900">Editor Portal Sign In</h1>
           <p className="text-xs text-slate-500">
@@ -113,17 +117,17 @@ export const EditorLoginPage: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold hover:bg-slate-800"
+            className="w-full py-3 rounded-xl bg-brand-dark text-white text-sm font-bold hover:bg-slate-800"
           >
             Enter Editor Workspace (Demo)
           </button>
         </form>
 
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-          <Link to="/" className="hover:text-blue-600 font-medium">
+          <Link to="/" className="hover:text-brand-600 font-medium">
             ← Back to Storefront
           </Link>
-          <Link to="/admin" className="hover:text-blue-600 font-medium">
+          <Link to="/admin" className="hover:text-brand-600 font-medium">
             Admin Console →
           </Link>
         </div>
@@ -185,7 +189,7 @@ export const EditorDashboardPage: React.FC = () => {
         </div>
         <Link
           to="/editor/orders"
-          className="px-4 py-2 rounded-xl bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+          className="px-4 py-2 rounded-xl bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
         >
           Open Assigned Orders ({myJobs.length})
         </Link>
@@ -196,12 +200,12 @@ export const EditorDashboardPage: React.FC = () => {
         {[
           { label: 'Total Assigned Orders', value: metrics.totalAssigned, tone: 'text-slate-900' },
           { label: 'Pending Orders', value: metrics.pending, tone: 'text-slate-700' },
-          { label: 'In Progress Orders', value: metrics.inProgress, tone: 'text-blue-600' },
+          { label: 'In Progress Orders', value: metrics.inProgress, tone: 'text-brand-600' },
           { label: 'In Review Orders', value: metrics.inReview, tone: 'text-amber-600' },
           { label: 'Completed Orders', value: metrics.completed, tone: 'text-emerald-600' },
           { label: 'Revisions Requested', value: metrics.revisions, tone: 'text-rose-600' },
           { label: 'Overdue Orders', value: metrics.overdue, tone: 'text-red-600' },
-          { label: "Today's Deadlines", value: metrics.todayDeadlines, tone: 'text-indigo-600' },
+          { label: "Today's Deadlines", value: metrics.todayDeadlines, tone: 'text-brand-600' },
         ].map((card) => (
           <div
             key={card.label}
@@ -219,7 +223,7 @@ export const EditorDashboardPage: React.FC = () => {
         <section className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">Active Production Queue</h2>
-            <Link to="/editor/orders" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link to="/editor/orders" className="text-xs font-semibold text-brand-600 hover:underline">
               View All →
             </Link>
           </div>
@@ -268,7 +272,7 @@ export const EditorDashboardPage: React.FC = () => {
         <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">Pending Checklist Tasks</h2>
-            <Link to="/editor/tasks" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link to="/editor/tasks" className="text-xs font-semibold text-brand-600 hover:underline">
               Manage →
             </Link>
           </div>
@@ -347,7 +351,7 @@ export const EditorOrdersPage: React.FC = () => {
             type="button"
             onClick={() => setViewMode('list')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${
-              viewMode === 'list' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              viewMode === 'list' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             <LayoutList className="w-3.5 h-3.5" /> List View
@@ -356,7 +360,7 @@ export const EditorOrdersPage: React.FC = () => {
             type="button"
             onClick={() => setViewMode('kanban')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${
-              viewMode === 'kanban' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              viewMode === 'kanban' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             <Kanban className="w-3.5 h-3.5" /> Kanban Board
@@ -466,7 +470,7 @@ export const EditorOrdersPage: React.FC = () => {
                       <td className="px-4 py-3 text-right">
                         <Link
                           to={`/editor/orders/${job.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold hover:bg-slate-800"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-dark text-white font-semibold hover:bg-slate-800"
                         >
                           Open Order
                         </Link>
@@ -536,7 +540,7 @@ export const EditorOrdersPage: React.FC = () => {
                         <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
                           <Link
                             to={`/editor/orders/${job.id}`}
-                            className="text-blue-600 font-semibold hover:underline"
+                            className="text-brand-600 font-semibold hover:underline"
                           >
                             Open
                           </Link>
@@ -552,7 +556,7 @@ export const EditorOrdersPage: React.FC = () => {
                                 );
                                 toast.success(`Started processing ${job.orderNumber}`);
                               }}
-                              className="px-2 py-1 rounded bg-blue-600 text-white text-[11px] font-semibold"
+                              className="px-2 py-1 rounded bg-brand-600 text-white text-[11px] font-semibold"
                             >
                               Start
                             </button>
@@ -602,7 +606,7 @@ export const EditorOrderDetailPage: React.FC = () => {
 
   const activeEditor = editors.find((e) => e.id === activeEditorId) || editors[0];
   const job: ProductionJob | undefined = productionJobs.find(
-    (j) => j.id === id || j.orderId === id || j.orderNumber === id
+    (j) => j.assignedEditorId === activeEditorId && (j.id === id || j.orderId === id || j.orderNumber === id)
   );
 
   const [notes, setNotes] = useState(job?.internalNotes || '');
@@ -613,7 +617,7 @@ export const EditorOrderDetailPage: React.FC = () => {
     return (
       <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
         <div className="text-lg font-bold text-slate-900">Production Order Not Found</div>
-        <Link to="/editor/orders" className="text-xs font-semibold text-blue-600 hover:underline">
+        <Link to="/editor/orders" className="text-xs font-semibold text-brand-600 hover:underline">
           ← Return to Assigned Orders
         </Link>
       </div>
@@ -631,6 +635,7 @@ export const EditorOrderDetailPage: React.FC = () => {
       file.mimeType,
       `${file.orderNumber} · ${file.category} · v${file.version}`
     );
+    if (!url) return;
     setPreviewModal({ name: file.fileName, url, mime: file.mimeType });
   };
 
@@ -645,7 +650,7 @@ export const EditorOrderDetailPage: React.FC = () => {
       }
       const ext = (file.name.split('.').pop() || '').toLowerCase();
       const blobKey = `blob-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      await saveFileBlob(blobKey, file);
+      if (!await saveFileBlob(blobKey, file, storageSettings)) continue;
       addOrderFile({
         blobKey,
         orderId: job.orderId,
@@ -704,12 +709,12 @@ export const EditorOrderDetailPage: React.FC = () => {
                 );
                 toast.success('Order moved to Processing');
               }}
-              className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700"
+              className="px-4 py-2 rounded-xl bg-brand-600 text-white hover:bg-brand-700"
             >
               Start Processing
             </button>
           )}
-          {(job.stage === 'processing' || job.stage === 'order_placed') && (
+          {job.stage === 'processing' && (
             <button
               type="button"
               onClick={() => {
@@ -829,7 +834,7 @@ export const EditorOrderDetailPage: React.FC = () => {
                   Stored safely in browser IndexedDB vault for review and customer sign-off (Demo).
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <select
                   value={uploadCategory}
                   onChange={(e) => setUploadCategory(e.target.value as 'processed' | 'final')}
@@ -838,7 +843,7 @@ export const EditorOrderDetailPage: React.FC = () => {
                   <option value="processed">Processed Proof</option>
                   <option value="final">Approved Final Deliverable</option>
                 </select>
-                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white font-semibold cursor-pointer hover:bg-slate-800">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-dark text-white font-semibold cursor-pointer hover:bg-slate-800">
                   <Upload className="w-3.5 h-3.5" /> Upload File
                   <input type="file" multiple onChange={handleUploadDeliverables} className="hidden" />
                 </label>
@@ -858,7 +863,7 @@ export const EditorOrderDetailPage: React.FC = () => {
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <FileCheck2 className="w-4 h-4 text-blue-600" />
+                        <FileCheck2 className="w-4 h-4 text-brand-600" />
                         <span className="font-bold text-slate-900">{file.fileName}</span>
                         <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold uppercase text-[10px]">
                           {file.category} · v{file.version}
@@ -911,7 +916,7 @@ export const EditorOrderDetailPage: React.FC = () => {
                 updateJobNotes(job.id, notes);
                 toast.success('Internal production notes saved');
               }}
-              className="w-full py-2 rounded-lg bg-[#0B1220] text-white font-semibold hover:bg-slate-800"
+              className="w-full py-2 rounded-lg bg-brand-dark text-white font-semibold hover:bg-slate-800"
             >
               Save Notes
             </button>
@@ -921,7 +926,7 @@ export const EditorOrderDetailPage: React.FC = () => {
             <h2 className="text-base font-bold text-slate-900">Production Activity Log</h2>
             <div className="space-y-3 text-xs">
               {job.timeline.map((entry) => (
-                <div key={entry.id} className="border-l-2 border-blue-200 pl-3 space-y-0.5">
+                <div key={entry.id} className="border-l-2 border-brand-200 pl-3 space-y-0.5">
                   <div className="font-bold text-slate-900">{entry.title}</div>
                   <div className="text-slate-600">{entry.description}</div>
                   <div className="text-[11px] text-slate-400">
@@ -1021,7 +1026,7 @@ export const EditorFilesPage: React.FC = () => {
             {visibleFiles.map((f) => (
               <tr key={f.id}>
                 <td className="px-4 py-3 font-bold text-slate-900">{f.fileName}</td>
-                <td className="px-4 py-3 font-mono text-blue-600">{f.orderNumber}</td>
+                <td className="px-4 py-3 font-mono text-brand-600">{f.orderNumber}</td>
                 <td className="px-4 py-3 capitalize">{f.category}</td>
                 <td className="px-4 py-3">
                   {formatFileSize(f.fileSize)} · v{f.version}
@@ -1115,7 +1120,7 @@ export const EditorTasksPage: React.FC = () => {
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white font-semibold"
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-brand-dark text-white font-semibold"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
@@ -1186,12 +1191,12 @@ export const EditorNotificationsPage: React.FC = () => {
           list.map((n) => (
             <div key={n.id} className="p-4 flex items-start justify-between gap-4 text-xs">
               <div className="flex items-start gap-3">
-                <Bell className={`w-4 h-4 mt-0.5 ${n.read ? 'text-slate-400' : 'text-blue-600'}`} />
+                <Bell className={`w-4 h-4 mt-0.5 ${n.read ? 'text-slate-400' : 'text-brand-600'}`} />
                 <div>
                   <div className="font-bold text-slate-900">{n.title}</div>
                   <div className="text-slate-600 mt-0.5">{n.message}</div>
                   {n.orderNumber && (
-                    <div className="text-[11px] font-mono text-blue-600 mt-1">{n.orderNumber}</div>
+                    <div className="text-[11px] font-mono text-brand-600 mt-1">{n.orderNumber}</div>
                   )}
                 </div>
               </div>
@@ -1218,7 +1223,7 @@ export const EditorProfilePage: React.FC = () => {
       <h1 className="text-2xl font-extrabold text-slate-900">Editor Profile</h1>
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 text-xs">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#0B1220] text-[#B9F227] flex items-center justify-center font-extrabold text-lg">
+          <div className="w-12 h-12 rounded-2xl bg-brand-dark text-brand-lime flex items-center justify-center font-extrabold text-lg">
             {editor?.name
               .split(' ')
               .map((w) => w[0])

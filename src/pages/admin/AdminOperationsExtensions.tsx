@@ -1,3 +1,4 @@
+import { LogisticsEditor } from '@/src/components/admin/StoreEditors';
 import React, { useMemo, useState } from 'react';
 import {
   Area,
@@ -135,7 +136,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowManualModal(true)}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-brand-dark text-white font-bold"
           >
             <Plus className="w-3.5 h-3.5" /> Create Manual Order
           </button>
@@ -162,7 +163,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
                   <tr key={o.id}>
                     <td className="px-4 py-3">
                       <div className="font-mono font-bold text-slate-900">{o.orderNumber}</div>
-                      <div className="text-[11px] font-semibold text-blue-700 mt-0.5">
+                      <div className="text-[11px] font-semibold text-brand-700 mt-0.5">
                         {SOURCE_LABELS[src]}
                         {o.productionStage ? ` · ${o.productionStage.replace('_', ' ')}` : ''}
                       </div>
@@ -171,6 +172,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
                       <div className="font-semibold text-slate-900">{o.customerName}</div>
                       <div className="text-[11px] text-slate-500">
                         {o.shippingAddress.city} · {o.paymentMethod.toUpperCase()}
+                        {o.pickupHub && <div>Pickup · {o.pickupHub} · {o.preferredSlot}</div>}
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -184,7 +186,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
                       {formatINR(o.totalAmount)}
                     </td>
                     <td className="px-4 py-3">
-                      {canUpdateStatus ? (
+                      {o.productionStage ? <Link to="/admin/production" className="font-semibold text-brand-700">{o.orderStatus.replaceAll('_',' ')} · Production →</Link> : canUpdateStatus ? (
                         <select
                           value={o.orderStatus}
                           onChange={(e) => {
@@ -299,7 +301,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white">
+              <button type="submit" className="px-4 py-2 rounded-lg bg-brand-dark text-white">
                 Create Order
               </button>
             </div>
@@ -313,6 +315,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
 /* Enhanced Delivery, Shipping Logistics, Zones & Pickup Hubs */
 export const AdminDeliveryEnhanced: React.FC = () => {
   const serviceCities = useOperationsStore((s) => s.serviceCities);
+  const {hasPermission} = usePermissions();
   const addCity = useOperationsStore((s) => s.addCity);
   const deliveryZones = useEcosystemStore((s) => s.deliveryZones);
   const pickupLocations = useEcosystemStore((s) => s.pickupLocations);
@@ -336,7 +339,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
       deliveryCharge: 199,
       freeDeliveryAbove: 3999,
       installationAvailable: true,
-      storePickupAddress: `Voltora Partner Hub, ${cityName.trim()}`,
+      storePickupAddress: `Bombay Batteries Partner Hub, ${cityName.trim()}`,
       isActive: true,
     });
     toast.success(`Added serviceable city ${cityName}`);
@@ -351,7 +354,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
         Delivery Logistics, Zones, Store Hubs & Dispatch Queue
       </h1>
 
-      {/* Delivery Zones */}
+      <LogisticsEditor/>
       <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
         <h2 className="text-base font-bold text-slate-900">
           Zone Pricing Rules ({deliveryZones.length})
@@ -364,6 +367,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleDeliveryZone(z.id)}
+                  disabled={!hasPermission('delivery.edit')}
                   className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                     z.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                   }`}
@@ -428,6 +432,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
                   <td className="px-4 py-3">
                     <select
                       value={job.shippingStatus}
+                      disabled={!hasPermission('delivery.edit') || job.stage!=='dispatched'}
                       onChange={(e) => {
                         updateJobShipping(
                           job.id,
@@ -451,7 +456,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
                         'delivered',
                         'returned',
                       ].map((st) => (
-                        <option key={st} value={st}>
+                        <option key={st} value={st} disabled={['pending','ready_for_dispatch','dispatched'].includes(st)}>
                           {st.replace(/_/g, ' ')}
                         </option>
                       ))}
@@ -500,7 +505,7 @@ export const AdminDeliveryEnhanced: React.FC = () => {
           </div>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+            className="px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
           >
             Add Service City ({serviceCities.length})
           </button>
@@ -542,16 +547,18 @@ export const AdminReports9Tab: React.FC = () => {
   const chartData = useMemo(() => {
     switch (activeTab) {
       case 'E-commerce':
-        return categories.map((c) => {
-          const catProds = products.filter((p) => p.categorySlug === c.slug);
-          return {
-            label: c.shortName,
-            primary: Number(
-              (catProds.reduce((s, p) => s + p.salesCount * p.sellingPrice, 0) / 100000).toFixed(2)
-            ),
-            secondary: catProds.reduce((s, p) => s + p.salesCount, 0),
-          };
-        });
+        const groups = new Map<string,{label:string;primary:number;secondary:number}>();
+        for(const order of orders){
+          const day=new Date(order.createdAt);
+          if(!Number.isFinite(day.getTime()))continue;
+          if(granularity==='Weekly')day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
+          const label=day.toISOString().slice(0,granularity==='Monthly'?7:10);
+          const group=groups.get(label)??{label,primary:0,secondary:0};
+          if(order.paymentStatus==='paid' && order.orderStatus!=='cancelled')group.primary+=order.totalAmount;
+          group.secondary++;
+          groups.set(label,group);
+        }
+        return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label));
       case 'Production':
         return ['order_placed', 'processing', 'review', 'approved', 'dispatched'].map((st) => ({
           label: st.replace('_', ' '),
@@ -613,6 +620,7 @@ export const AdminReports9Tab: React.FC = () => {
     }
   }, [
     activeTab,
+    orders, granularity,
     categories,
     products,
     productionJobs,
@@ -637,7 +645,11 @@ export const AdminReports9Tab: React.FC = () => {
     toast.success(`Exported ${activeTab} CSV`);
   };
 
-  const totalRevenue = orders.reduce((s, o) => s + o.totalAmount, 0);
+  const totalRevenue = orders.filter(o=>o.paymentStatus==='paid' && o.orderStatus!=='cancelled').reduce((s,o)=>s+o.totalAmount,0);
+  const times = productionJobs.flatMap(j=>{
+    const done = j.timeline.find(t=>t.stage==='dispatched');
+    return done ? [Math.max(0,Date.parse(done.timestamp)-Date.parse(j.createdAt))/3600000] : [];
+  });
 
   return (
     <div className="space-y-6">
@@ -647,7 +659,7 @@ export const AdminReports9Tab: React.FC = () => {
             Enterprise Reports & 9-Domain Analytics
           </h1>
           <p className="text-xs text-slate-500 mt-1 tabular-nums">
-            Storefront Order Volume: <strong>{formatINR(totalRevenue)}</strong> · {orders.length} Orders · {granularity} Rollup
+            Paid revenue <strong>{formatINR(totalRevenue)}</strong> · {orders.length} orders · Average time to dispatch {times.length ? (times.reduce((a,b)=>a+b,0)/times.length).toFixed(1)+' h' : '—'} · {broadcasts.reduce((a,b)=>a+b.convertedCount,0)} campaign conversions
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -672,7 +684,7 @@ export const AdminReports9Tab: React.FC = () => {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-dark text-white font-semibold"
           >
             <Printer className="w-3.5 h-3.5" /> Print Report
           </button>
@@ -687,7 +699,7 @@ export const AdminReports9Tab: React.FC = () => {
             type="button"
             onClick={() => setActiveTab(t)}
             className={`px-3 py-1.5 rounded-xl transition-colors ${
-              activeTab === t ? 'bg-[#0B1220] text-white' : 'text-slate-600 hover:bg-slate-100'
+              activeTab === t ? 'bg-brand-dark text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
             {t}
@@ -698,16 +710,16 @@ export const AdminReports9Tab: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
           <h2 className="text-base font-bold text-slate-900">
-            {activeTab} Primary Distribution ({granularity})
+            {activeTab==='E-commerce'?'Paid revenue (₹) · '+granularity:activeTab+' primary distribution'}
           </h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="primary" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="primary" fill="#12843D" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -715,16 +727,16 @@ export const AdminReports9Tab: React.FC = () => {
 
         <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
           <h2 className="text-base font-bold text-slate-900">
-            {activeTab} Secondary Trend / Volume
+            {activeTab==='E-commerce'?'Order volume · '+granularity:activeTab+' secondary metric'}
           </h2>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="secondary" stroke="#0B1220" fill="#DBEAFE" />
+                <Area type="monotone" dataKey="secondary" stroke="#061C13" fill="#EAF2E9" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -831,7 +843,7 @@ export const AdminSettingsCenter: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleIntegration(intg.id)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold"
+                  className="px-3 py-1.5 rounded-lg bg-brand-dark text-white font-semibold"
                 >
                   {intg.enabled ? 'Disable' : 'Enable'}
                 </button>
@@ -900,7 +912,7 @@ export const AdminSettingsCenter: React.FC = () => {
             Active Dynamic RBAC Directory ({roles.length} Roles)
           </h2>
           <Can permission="roles.view">
-            <Link to="/admin/roles" className="text-xs font-semibold text-[#2563EB] hover:underline">
+            <Link to="/admin/roles" className="text-xs font-semibold text-brand-600 hover:underline">
               Configure Roles & Permissions →
             </Link>
           </Can>
@@ -926,7 +938,7 @@ export const AdminSettingsCenter: React.FC = () => {
                     <td className="px-4 py-3 font-bold text-slate-900">
                       {r.name}
                       {r.isSystem && (
-                        <span className="ml-2 text-[10px] font-semibold uppercase text-blue-700">
+                        <span className="ml-2 text-[10px] font-semibold uppercase text-brand-700">
                           System
                         </span>
                       )}
@@ -979,7 +991,7 @@ export const AdminSettingsCenter: React.FC = () => {
             <div key={log.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-bold text-slate-900">{log.actorName}</span> ·{' '}
-                <span className="font-mono text-[#2563EB]">{log.action}</span> · {log.targetName}
+                <span className="font-mono text-brand-600">{log.action}</span> · {log.targetName}
                 <div className="text-slate-500">{log.details}</div>
               </div>
               <span className="text-slate-500 tabular-nums">{formatDate(log.timestamp)}</span>
@@ -990,7 +1002,7 @@ export const AdminSettingsCenter: React.FC = () => {
 
       <ConfirmDialog
         open={resetOpen}
-        title="Reset all Voltora Power demo data?"
+        title="Reset all Bombay Batteries demo data?"
         description="This restores all products, orders, production jobs, WhatsApp inbox, CRM, RBAC roles/users, and cart items back to the initial demonstration seed."
         variant="danger"
         confirmLabel="Reset Demo Data"

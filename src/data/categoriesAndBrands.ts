@@ -241,7 +241,7 @@ export const ADMIN_ROLES: AdminRoleDefinition[] = [
   {
     key: 'super_admin',
     label: 'Super Admin',
-    organization: 'Voltora Power',
+    organization: 'Bombay Batteries',
     description: 'Full unrestricted demonstration access to storefront operations, catalogue, orders, reports, and system settings.',
     allowedModules: [
       'dashboard',
@@ -265,7 +265,7 @@ export const ADMIN_ROLES: AdminRoleDefinition[] = [
   {
     key: 'business_owner',
     label: 'Business Owner',
-    organization: 'Voltora Power',
+    organization: 'Bombay Batteries',
     description: 'Full access to business analytics, sales, orders, inventory, products, marketing, and business settings.',
     allowedModules: [
       'dashboard',
@@ -314,21 +314,21 @@ export const ADMIN_ROLES: AdminRoleDefinition[] = [
   {
     key: 'order_manager',
     label: 'Order Manager',
-    organization: 'Voltora Power',
+    organization: 'Bombay Batteries',
     description: 'Handles order confirmation, dispatch, delivery zones, returns, and technician installation scheduling.',
     allowedModules: ['dashboard', 'orders', 'installation', 'exchange', 'delivery'],
   },
   {
     key: 'inventory_manager',
     label: 'Inventory Manager',
-    organization: 'Voltora Power',
+    organization: 'Bombay Batteries',
     description: 'Controls stock levels, warehouse transfers, low-stock alerts, and stock adjustment history.',
     allowedModules: ['dashboard', 'products', 'inventory', 'reports'],
   },
   {
     key: 'support_executive',
     label: 'Support Executive',
-    organization: 'Voltora Power',
+    organization: 'Bombay Batteries',
     description: 'Assists customers with order tracking, warranty queries, tickets, and exchange eligibility.',
     allowedModules: ['dashboard', 'orders', 'customers', 'exchange', 'installation'],
   },

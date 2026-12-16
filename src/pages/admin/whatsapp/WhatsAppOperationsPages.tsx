@@ -1,3 +1,4 @@
+import Papa from 'papaparse';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -61,7 +62,7 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <div className="text-xs text-slate-500">Cart Recovery Rate</div>
-          <div className="text-2xl font-extrabold text-blue-600 tabular-nums mt-1">{rate}%</div>
+          <div className="text-2xl font-extrabold text-brand-600 tabular-nums mt-1">{rate}%</div>
         </div>
       </div>
 
@@ -101,6 +102,7 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
                   <td className="px-4 py-3">
                     <select
                       value={c.recoveryStatus}
+                      disabled={c.recoveryStatus==='recovered'}
                       onChange={(e) =>
                         updateCartRecoveryStatus(
                           c.id,
@@ -112,20 +114,23 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
                       <option value="not_contacted">Not Contacted</option>
                       <option value="reminder_sent">Reminder Sent</option>
                       <option value="customer_replied">Customer Replied</option>
-                      <option value="recovered">Recovered</option>
+                      <option value="recovered" disabled>Recovered</option>
                       <option value="expired">Expired</option>
                       <option value="opted_out">Opted Out</option>
                     </select>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1.5">
-                      {c.recoveryStatus !== 'recovered' && (
+                      {['not_contacted','reminder_sent','customer_replied'].includes(c.recoveryStatus) && (
                         <>
                           <button
+                            disabled={c.recoveryStatus==='customer_replied'||c.sequenceStage==='completed'}
                             type="button"
                             onClick={() => {
                               sendAbandonedCartReminder(c.id);
-                              toast.success(`Dispatched WhatsApp recovery nudge to ${c.customerName}`);
+                              const next=useEcosystemStore.getState().abandonedCarts.find(x=>x.id===c.id);
+                              if(next?.lastReminderAt===c.lastReminderAt)toast.info('Skipped. Check consent, sequence and active automation rules.');
+                              else toast.success('Recovery sequence advanced. See automation logs for delivery status.');
                             }}
                             className="px-2.5 py-1 rounded-lg border border-slate-300 font-semibold hover:bg-slate-50"
                           >
@@ -137,7 +142,7 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
                               const ord = markCartRecovered(c.id);
                               if (ord) {
                                 toast.success(
-                                  `Recovered cart into Order ${ord.orderNumber}!`
+                                  `Created ${ord.orderNumber}. Payment pending. Confirm the delivery address.`
                                 );
                               }
                             }}
@@ -167,6 +172,14 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
 /* 2. WhatsApp Analytics Overview */
 export const WhatsAppAnalyticsPage: React.FC = () => {
   const waTemplates = useEcosystemStore((s) => s.waTemplates);
+  const campaigns=useEcosystemStore(s=>s.broadcasts);
+  const rows=campaigns.map(b=>({Campaign:b.name,Status:b.status,Sent:b.sentCount,Delivered:b.deliveredCount,
+    Opens:b.readCount,OpenRate:b.deliveredCount?(100*b.readCount/b.deliveredCount).toFixed(1)+'%':'—',
+    Clicks:b.clickCount??0,Replies:b.repliedCount,Conversions:b.convertedCount,Revenue:b.revenueGenerated}));
+  const download=()=>{
+    const url=URL.createObjectURL(new Blob([Papa.unparse(rows,{escapeFormulae:true})],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='campaigns.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
 
   const templatePerf = waTemplates.slice(0, 7).map((t) => ({
     name: t.name.slice(0, 14),
@@ -186,22 +199,26 @@ export const WhatsAppAnalyticsPage: React.FC = () => {
         </div>
         <Link
           to="/admin/reports"
-          className="px-4 py-2 rounded-xl bg-[#0B1220] text-white text-xs font-bold"
+          className="px-4 py-2 rounded-xl bg-brand-dark text-white text-xs font-bold"
         >
           Open Full 9-Tab Executive Reports →
         </Link>
       </div>
-
+      <div className="p-5 rounded-2xl border bg-white overflow-auto text-xs space-y-3">
+        <button className="bg-brand-700 text-white rounded-lg px-4 py-2" onClick={download}>Export campaign CSV</button>
+        <table className="w-full text-left whitespace-nowrap"><thead><tr>{Object.keys(rows[0]||{}).map(k=><th key={k} className="p-2">{k}</th>)}</tr></thead>
+        <tbody>{rows.map((row,i)=><tr key={i} className="border-t">{Object.values(row).map((v,j)=><td key={j} className="p-2">{v}</td>)}</tr>)}</tbody></table>
+      </div>
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Top Template Usage Frequency</h2>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={templatePerf}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="usage" fill="#2563EB" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="usage" fill="#12843D" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -267,7 +284,7 @@ export const WhatsAppWabaSettingsPage: React.FC = () => {
                 <div className="font-mono text-slate-600 mt-0.5">{waba.phoneNumber}</div>
               </div>
               {waba.isDefault && (
-                <span className="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-brand-600 text-white text-[10px] font-bold">
                   DEFAULT
                 </span>
               )}
@@ -293,7 +310,7 @@ export const WhatsAppWabaSettingsPage: React.FC = () => {
                     setDefaultWaba(waba.id);
                     toast.success(`Set ${waba.displayName} as default sender`);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold"
+                  className="px-2.5 py-1.5 rounded-lg bg-brand-dark text-white font-semibold"
                 >
                   Set Default
                 </button>
@@ -335,7 +352,7 @@ export const WhatsAppWabaSettingsPage: React.FC = () => {
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Business Display Name (e.g. Voltora West Regional)"
+              placeholder="Business Display Name (e.g. Bombay Batteries West Regional)"
               required
               className="w-full px-3 py-2 border border-slate-300 rounded-lg"
             />
@@ -348,7 +365,7 @@ export const WhatsAppWabaSettingsPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white font-bold"
             >
               <Plus className="w-3.5 h-3.5" /> Add WABA Number
             </button>
@@ -398,6 +415,9 @@ export const WhatsAppWabaSettingsPage: React.FC = () => {
             />
             Show Floating WhatsApp Support Widget across public storefront pages
           </label>
+          <label className="block">Display number<input className="w-full border p-2 rounded-lg" value={widgetConfig.supportPhoneDisplay} onChange={e=>updateWidgetConfig({supportPhoneDisplay:e.target.value})}/></label>
+          <label className="block">Open after seconds (0 disables)<input className="w-full border p-2 rounded-lg" type="number" min={0} value={widgetConfig.autoOpenAfterSec} onChange={e=>updateWidgetConfig({autoOpenAfterSec:Math.max(0,+e.target.value)})}/></label>
+          <label><input type="checkbox" checked={widgetConfig.showQuickActions} onChange={e=>updateWidgetConfig({showQuickActions:e.target.checked})}/> Show quick topics</label>
         </section>
       </div>
     </div>

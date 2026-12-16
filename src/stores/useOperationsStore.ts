@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { onOrderCreated } from '@/src/services/fulfillment';
 import { persist } from 'zustand/middleware';
 import {
   BlogPost,
@@ -35,6 +36,7 @@ interface OperationsState {
   exchangeRequests: ExchangeRequest[];
   serviceCities: ServiceCity[];
   coupons: Coupon[];
+  homepage?: {headline:string; description:string; action:string};
   blogs: BlogPost[];
   faqs: FAQItem[];
   reviews: ProductReview[];
@@ -50,6 +52,7 @@ interface OperationsState {
     email: string;
     phone: string;
     whatsappNumber?: string;
+    whatsappOptIn?: boolean;
     city: string;
     state: string;
     orderAmount: number;
@@ -95,11 +98,15 @@ export const useOperationsStore = create<OperationsState>()(
 
       placeOrder: (input) => {
         const now = new Date().toISOString();
-        const orderNum = `VLT-2026-${1070 + get().orders.length}`;
+        let serial = 1070 + get().orders.length;
+        const prefix = 'VLT-' + now.slice(0,4) + '-';
+        while (get().orders.some(o=>o.orderNumber===prefix+serial)) serial++;
+        const orderNum = prefix+serial;
         const newOrder: Order = {
           ...input,
           source: input.source || 'website',
           shippingStatus: input.shippingStatus || 'pending',
+          productionStage: input.productionStage ?? 'order_placed',
           id: generateId('ord').toLowerCase(),
           orderNumber: orderNum,
           createdAt: now,
@@ -163,6 +170,7 @@ export const useOperationsStore = create<OperationsState>()(
           exchangeRequests: [...newExchanges, ...state.exchangeRequests],
         }));
 
+        onOrderCreated(newOrder);
         return newOrder;
       },
 
@@ -187,15 +195,16 @@ export const useOperationsStore = create<OperationsState>()(
       upsertCustomerFromOrder: (input) => {
         const existing = get().customers.find(
           (c) =>
-            (input.id && c.id === input.id) ||
-            c.email.toLowerCase() === input.email.toLowerCase() ||
-            c.phone === input.phone
+            input.id ? c.id === input.id :
+              (!!input.email && c.email.toLowerCase() === input.email.toLowerCase()) ||
+              (!!input.phone && c.phone === input.phone)
         );
         if (existing) {
           const updated: Customer = {
             ...existing,
             totalOrders: existing.totalOrders + 1,
             totalSpent: existing.totalSpent + input.orderAmount,
+            whatsappOptIn:input.whatsappOptIn??existing.whatsappOptIn,
             whatsappNumber: input.whatsappNumber || existing.whatsappNumber || input.phone,
           };
           set((state) => ({
@@ -209,9 +218,9 @@ export const useOperationsStore = create<OperationsState>()(
           email: input.email,
           phone: input.phone,
           whatsappNumber: input.whatsappNumber || input.phone,
-          whatsappOptIn: true,
-          emailOptIn: true,
-          smsOptIn: true,
+          whatsappOptIn: input.whatsappOptIn??false,
+          emailOptIn: false,
+          smsOptIn: false,
           city: input.city,
           state: input.state,
           joinedAt: new Date().toISOString(),
@@ -303,7 +312,7 @@ export const useOperationsStore = create<OperationsState>()(
           return { ok: false, message: 'Enter a valid email address.' };
         }
         if (get().newsletterSubscribers.some((s) => s.email === clean)) {
-          return { ok: true, message: 'Email is already subscribed to Voltora updates (Demo).' };
+          return { ok: true, message: 'Email is already subscribed to Bombay Batteries updates (Demo).' };
         }
         set((state) => ({
           newsletterSubscribers: [
@@ -316,6 +325,7 @@ export const useOperationsStore = create<OperationsState>()(
 
       resetOperations: () => {
         set({
+          homepage: undefined,
           orders: MOCK_ORDERS,
           customers: MOCK_CUSTOMERS,
           installationRequests: MOCK_INSTALLATION_REQUESTS,

@@ -1,22 +1,21 @@
+import { BrandLogo } from '@/src/components/common/BrandLogo';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BatteryCharging,
+  BadgePercent,
   ChevronDown,
   GitCompare,
   Heart,
-  HelpCircle,
+  PhoneCall,
   Home,
   LayoutGrid,
   MapPin,
   Menu,
   PackageSearch,
-  Phone,
   Search,
   ShieldCheck,
   ShoppingCart,
   User,
-  Wrench,
   X,
 } from 'lucide-react';
 import { BRAND_CONFIG } from '@/src/config/brand.config';
@@ -72,6 +71,32 @@ export const StorefrontHeader: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const route = useLocation();
+  useEffect(() => {
+    setSearchFocused(false);
+    setMobileSearchOpen(false);
+    setMegaMenuOpen(false);
+    setMobileMenuOpen(false);
+    setLocationModalOpen(false);
+  }, [route]);
+
+  useEffect(() => {
+    function dismiss(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setSearchFocused(false);
+      setMegaMenuOpen(false);
+      setMobileMenuOpen(false);
+      setMobileSearchOpen(false);
+      setLocationModalOpen(false);
+    }
+    document.addEventListener('keydown', dismiss);
+    return () => document.removeEventListener('keydown', dismiss);
+  }, []);
+
+  useEffect(() => {
+    if (mobileSearchOpen) searchRef.current?.querySelector("input")?.focus();
+  }, [mobileSearchOpen]);
+
   const searchSuggestions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -117,119 +142,66 @@ export const StorefrontHeader: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-        {/* Top Utility Bar */}
-        <div className="bg-[#0B1220] text-slate-200 text-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
-              <a
-                href={`tel:${BRAND_CONFIG.contact.supportPhone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 hover:text-white whitespace-nowrap shrink-0"
-              >
-                <Phone className="w-3.5 h-3.5 text-[#B9F227]" />
-                <span>{BRAND_CONFIG.contact.supportPhone}</span>
-              </a>
-              <span className="hidden md:inline text-slate-500" aria-hidden="true">|</span>
-              <Link
-                to="/installation-services"
-                className="hidden md:inline-flex items-center gap-1.5 hover:text-white whitespace-nowrap shrink-0"
-              >
-                <Wrench className="w-3.5 h-3.5 text-blue-400" />
-                <span>Doorstep Installation & Old Battery Exchange</span>
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-4 shrink-0">
-              <button
-                type="button"
-                onClick={() => setLocationModalOpen(true)}
-                className="inline-flex items-center gap-1 hover:text-white whitespace-nowrap shrink-0"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#B9F227]" />
-                <span>
-                  {selectedCity} · {selectedPincode}
-                </span>
-              </button>
-              <Link
-                to="/track-order"
-                className="hidden sm:inline-flex items-center gap-1 hover:text-white whitespace-nowrap shrink-0"
-              >
-                <PackageSearch className="w-3.5 h-3.5" />
-                <span>Track Order</span>
-              </Link>
-              <Link
-                to="/help-center"
-                className="hidden sm:inline-flex items-center gap-1 hover:text-white whitespace-nowrap shrink-0"
-              >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>Help</span>
-              </Link>
-              <Link
-                to="/editor/login"
-                className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium whitespace-nowrap shrink-0"
-              >
-                <span>Editor Portal</span>
-              </Link>
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 text-[#B9F227] hover:bg-slate-700 font-medium whitespace-nowrap shrink-0"
-              >
-                <span>Admin Panel</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Header Bar */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
-            >
-              <span className="w-9 h-9 rounded-lg bg-[#0B1220] text-[#B9F227] flex items-center justify-center">
-                <BatteryCharging className="w-5 h-5" />
-              </span>
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1220]">
-                {BRAND_CONFIG.brandName}
-              </span>
-            </Link>
-          </div>
-
-          {/* Desktop Global Search with Autocomplete */}
-          <div ref={searchRef} className="hidden md:block flex-1 max-w-xl relative">
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <header
+        className="store-header sticky top-0 z-40 text-white"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMegaMenuOpen(false);
+        }}
+      >
+        <div className="header-main frame">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="lg:hidden p-2 -ml-2"
+          >
+            <Menu size={23} />
+          </button>
+          <Link to="/" className="header-logo">
+            <BrandLogo />
+          </Link>
+          <button
+            title={selectedCity + ' · ' + selectedPincode}
+            className="delivery-button hidden lg:flex"
+            type="button"
+            onClick={() => setLocationModalOpen(true)}
+          >
+            <MapPin size={19} />
+            <span>
+              <small>Deliver to</small>
+              {selectedCity}
+            </span>
+            <ChevronDown size={14} />
+          </button>
+          <div
+            ref={searchRef}
+            className={'global-search ' + (mobileSearchOpen ? 'is-open' : '')}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setSearchFocused(false);
+            }}
+          >
+            <form onSubmit={handleSearchSubmit} role="search">
               <input
                 type="search"
                 value={searchQuery}
-                onFocus={() => setSearchFocused(true)}
+                onFocus={() => {
+                  setSearchFocused(true);
+                  setMegaMenuOpen(false);
+                }}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setSearchFocused(true);
                 }}
-                placeholder="Search by battery name, Ah, brand, SKU, or car model..."
+                placeholder="Search by battery, brand, Ah or SKU"
                 aria-label="Search batteries"
-                className="w-full pl-10 pr-20 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-600 transition-colors"
               />
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 rounded-md bg-[#0B1220] text-white text-xs font-medium hover:bg-slate-800"
-              >
-                Search
+              <button type="submit" aria-label="Submit search">
+                <Search size={21} />
               </button>
             </form>
 
             {searchFocused && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
+              <div className="search-results text-ink absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden">
                 {searchQuery.trim() ? (
                   <div className="p-2">
                     <div className="px-3 py-1.5 text-xs font-semibold text-slate-500">
@@ -265,7 +237,7 @@ export const StorefrontHeader: React.FC = () => {
                         <Link
                           to="/battery-finder"
                           onClick={() => setSearchFocused(false)}
-                          className="text-blue-600 font-medium underline"
+                          className="text-brand-600 font-medium underline"
                         >
                           Battery Finder
                         </Link>
@@ -287,7 +259,7 @@ export const StorefrontHeader: React.FC = () => {
                                 setSearchFocused(false);
                                 navigate(`/shop?q=${encodeURIComponent(term)}`);
                               }}
-                              className="text-xs text-slate-700 hover:text-blue-600 py-1 block text-left"
+                              className="text-xs text-slate-700 hover:text-brand-600 py-1 block text-left"
                             >
                               {term}
                             </button>
@@ -307,7 +279,7 @@ export const StorefrontHeader: React.FC = () => {
                                 setSearchFocused(false);
                                 navigate(`/shop?q=${encodeURIComponent(term)}`);
                               }}
-                              className="text-xs text-slate-700 hover:text-blue-600 py-1 block text-left"
+                              className="text-xs text-slate-700 hover:text-brand-600 py-1 block text-left"
                             >
                               {term}
                             </button>
@@ -321,159 +293,92 @@ export const StorefrontHeader: React.FC = () => {
             )}
           </div>
 
-          {/* Right Header Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="store-tools">
             <button
               type="button"
               onClick={() => setMobileSearchOpen((v) => !v)}
               aria-label="Toggle search"
-              className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+              className="md:hidden"
             >
-              <Search className="w-5 h-5" />
+              <Search />
             </button>
-
             <Link
               to="/compare"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-medium whitespace-nowrap"
-              title="Compare Batteries"
+              className="hidden sm:flex"
+              title="Compare batteries"
+              aria-label="Compare batteries"
             >
-              <GitCompare className="w-4 h-4" />
-              <span className="hidden lg:inline">Compare</span>
-              {compareIds.length > 0 && (
-                <span className="font-mono text-[11px] font-semibold text-blue-600">({compareIds.length})</span>
-              )}
+              <GitCompare />
+              {compareIds.length > 0 && <b>{compareIds.length}</b>}
             </Link>
-
-            <Link
-              to="/account/wishlist"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-medium whitespace-nowrap"
-              title="Wishlist"
-            >
-              <Heart className="w-4 h-4" />
-              <span className="hidden lg:inline">Wishlist</span>
-              {wishlistIds.length > 0 && (
-                <span className="font-mono text-[11px] font-semibold text-slate-900">({wishlistIds.length})</span>
-              )}
+            <Link to="/account/wishlist" className="hidden sm:flex" title="Wishlist" aria-label="Wishlist">
+              <Heart />
+              {wishlistIds.length > 0 && <b>{wishlistIds.length}</b>}
             </Link>
-
-            <Link
-              to="/account"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-slate-700 hover:bg-slate-100 text-xs font-medium whitespace-nowrap"
-            >
-              <User className="w-4 h-4" />
-              <span className="hidden lg:inline">Account</span>
+            <Link to="/account" aria-label="Account">
+              <User />
+              <span className="hidden xl:inline">Account</span>
             </Link>
-
-            <button
-              type="button"
-              onClick={openDrawer}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-            >
-              <ShoppingCart className="w-4 h-4 text-[#B9F227]" />
-              <span>Cart</span>
-              <span className="font-mono tabular-nums">({cartCount})</span>
+            <button type="button" onClick={openDrawer} aria-label={'Cart (' + cartCount + ')'}>
+              <ShoppingCart />
+              <b>{cartCount}</b>
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        {mobileSearchOpen && (
-          <div className="md:hidden px-4 pb-3 border-t border-slate-100 pt-2.5 bg-white">
-            <form onSubmit={handleSearchSubmit} className="flex gap-2">
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search batteries, Ah, brand..."
-                className="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-50"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
-              >
-                Go
-              </button>
-            </form>
-          </div>
-        )}
-
-        {/* Secondary Category Navigation Bar with Mega Menu */}
         <nav
           aria-label="Primary categories"
-          className="hidden lg:block border-t border-slate-100 bg-white relative"
+          className="hidden lg:block store-navigation relative"
           onMouseLeave={() => setMegaMenuOpen(false)}
         >
-          <div className="max-w-7xl mx-auto px-6 h-11 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-5 text-[13px] font-medium text-slate-700 overflow-x-auto no-scrollbar">
-              <Link to="/" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Home
-              </Link>
-              <button
-                type="button"
-                onMouseEnter={() => setMegaMenuOpen(true)}
-                onClick={() => setMegaMenuOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-slate-900 font-semibold hover:text-blue-600 whitespace-nowrap shrink-0"
-              >
-                <span>Shop Batteries</span>
-                <ChevronDown className="w-3.5 h-3.5" />
-              </button>
-              <Link to="/batteries/car-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Car Batteries
-              </Link>
-              <Link to="/batteries/bike-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Bike Batteries
-              </Link>
-              <Link to="/batteries/inverter-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Inverter
-              </Link>
-              <Link to="/batteries/ups-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                UPS
-              </Link>
-              <Link to="/batteries/truck-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Commercial
-              </Link>
-              <Link to="/batteries/solar-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Solar
-              </Link>
-              <Link to="/batteries/ev-batteries" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                EV
-              </Link>
-              <Link to="/brands" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Brands
-              </Link>
-              <Link to="/offers" className="hover:text-blue-600 whitespace-nowrap shrink-0">
-                Offers
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-4 text-[13px] font-medium shrink-0">
-              <Link
-                to="/custom-order"
-                className="text-slate-900 font-semibold hover:text-blue-600 whitespace-nowrap"
-              >
-                Custom Order
-              </Link>
-              <Link
-                to="/battery-finder"
-                className="text-blue-600 font-semibold hover:text-blue-700 whitespace-nowrap"
-              >
-                Battery Finder
-              </Link>
-              <Link to="/battery-exchange" className="text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                Exchange
-              </Link>
-              <Link to="/about" className="text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                About
-              </Link>
-              <Link to="/contact" className="text-slate-600 hover:text-slate-900 whitespace-nowrap">
-                Contact
-              </Link>
-            </div>
+          <div
+            className="frame nav-row"
+            onPointerOver={(e) => {
+              if ((e.target as Element).closest('a')) setMegaMenuOpen(false);
+            }}
+          >
+            <NavLink to="/">Home</NavLink>
+            <button
+              type="button"
+              className={
+                route.pathname === '/shop' || route.pathname.startsWith('/batteries/')
+                  ? 'text-brand-lime'
+                  : ''
+              }
+              aria-expanded={megaMenuOpen}
+              onMouseEnter={() => {
+                if (matchMedia('(hover: hover)').matches) setMegaMenuOpen(true);
+              }}
+              onClick={(e) =>
+                setMegaMenuOpen((v) => (e.detail === 0 || matchMedia('(hover: none)').matches ? !v : true))
+              }
+            >
+              Shop Batteries <ChevronDown size={15} />
+            </button>
+            <NavLink to="/brands">Brands</NavLink>
+            <NavLink to="/battery-finder">Battery Finder</NavLink>
+            <NavLink to="/battery-exchange">Exchange</NavLink>
+            <NavLink to="/custom-order">Custom Order</NavLink>
+            <NavLink to="/offers">
+              <BadgePercent size={17} />
+              Offers
+            </NavLink>
+            <NavLink to="/track-order" className="ml-auto">
+              <PackageSearch size={17} />
+              Track Order
+            </NavLink>
+            <a className="call-store" href={'tel:' + BRAND_CONFIG.contact.supportPhone.replace(/\s+/g, '')}>
+              <PhoneCall size={16} />
+              {BRAND_CONFIG.contact.supportPhone}
+            </a>
           </div>
-
           {/* Mega Menu Dropdown */}
           {megaMenuOpen && (
-            <div className="absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-xl z-40">
+            <div className="mega-menu text-ink absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-xl z-40">
+              <div className="frame pt-5 flex gap-6 text-sm font-semibold text-brand-600">
+                <Link to="/shop">Shop all batteries →</Link>
+                <Link to="/categories">All categories →</Link>
+              </div>
               <div className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-12 gap-6">
                 <div className="col-span-6 grid grid-cols-2 gap-4">
                   {categories.map((cat) => (
@@ -481,7 +386,7 @@ export const StorefrontHeader: React.FC = () => {
                       key={cat.id}
                       to={`/batteries/${cat.slug}`}
                       onClick={() => setMegaMenuOpen(false)}
-                      className="p-3 rounded-xl border border-slate-100 hover:border-blue-200 hover:bg-slate-50 transition-colors"
+                      className="p-3 rounded-xl border border-slate-100 hover:border-brand-200 hover:bg-slate-50 transition-colors"
                     >
                       <div className="text-sm font-semibold text-slate-900">{cat.name}</div>
                       <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">
@@ -499,7 +404,7 @@ export const StorefrontHeader: React.FC = () => {
                         key={brand.id}
                         to={`/brands/${brand.slug}`}
                         onClick={() => setMegaMenuOpen(false)}
-                        className="text-xs font-medium text-slate-700 hover:text-blue-600 py-1"
+                        className="text-xs font-medium text-slate-700 hover:text-brand-600 py-1"
                       >
                         {brand.name}
                       </Link>
@@ -507,9 +412,9 @@ export const StorefrontHeader: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="col-span-3 bg-[#0B1220] text-white rounded-xl p-5 flex flex-col justify-between">
+                <div className="col-span-3 bg-brand-dark text-white rounded-xl p-5 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <span className="text-xs font-semibold text-[#B9F227]">Smart Compatibility</span>
+                    <span className="text-xs font-semibold text-brand-lime">Smart Compatibility</span>
                     <h4 className="text-base font-bold leading-snug">
                       Not sure which Ah or DIN size fits your vehicle?
                     </h4>
@@ -520,7 +425,7 @@ export const StorefrontHeader: React.FC = () => {
                   <Link
                     to="/battery-finder"
                     onClick={() => setMegaMenuOpen(false)}
-                    className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#B9F227] text-[#0B1220] text-xs font-bold hover:brightness-95"
+                    className="mt-4 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-bold hover:brightness-95"
                   >
                     Launch Battery Finder
                   </Link>
@@ -533,15 +438,15 @@ export const StorefrontHeader: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div role="dialog" aria-modal="true" aria-label="Mobile menu" className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-slate-950/60" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-[#0B1220] text-white">
-              <span className="font-bold text-base">{BRAND_CONFIG.brandName}</span>
+          <div className="mobile-panel relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col overflow-y-auto">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-brand-dark text-white">
+              <BrandLogo />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close mobile menu"
+                autoFocus aria-label="Close mobile menu"
                 className="p-1.5 text-slate-300 hover:text-white"
               >
                 <X className="w-5 h-5" />
@@ -549,13 +454,21 @@ export const StorefrontHeader: React.FC = () => {
             </div>
 
             <div className="p-4 space-y-5 flex-1">
+              <button
+                className="flex items-center gap-2 text-sm font-semibold p-2 text-brand-600"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setLocationModalOpen(true);
+                }}
+              >
+                <MapPin size={17} />
+                {selectedCity} · {selectedPincode}
+                <ChevronDown size={15} />
+              </button>
               <div className="space-y-1">
                 <div className="px-2 text-xs font-semibold text-slate-500 mb-1">Explore</div>
                 {[
-                  [
-                    'Home',
-                    '/',
-                  ],
+                  ['Home', '/'],
                   ['Shop All Batteries', '/shop'],
                   ['Custom Battery Order', '/custom-order'],
                   ['Advanced Battery Finder', '/battery-finder'],
@@ -564,6 +477,10 @@ export const StorefrontHeader: React.FC = () => {
                   ['Compare Batteries', '/compare'],
                   ['Offers & Coupons', '/offers'],
                   ['Track Order', '/track-order'],
+                  ['All Brands', '/brands'],
+                  ['About us', '/about'],
+                  ['Contact us', '/contact'],
+                  ['Help Center', '/help-center'],
                 ].map(([label, to]) => (
                   <Link
                     key={to}
@@ -608,7 +525,7 @@ export const StorefrontHeader: React.FC = () => {
                 <Link
                   to="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-brand-700 hover:bg-brand-50"
                 >
                   Admin & Genmax Portal
                 </Link>
@@ -626,7 +543,7 @@ export const StorefrontHeader: React.FC = () => {
           aria-modal="true"
           aria-label="Select delivery city and pincode"
         >
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+          <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-5">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Select Delivery Location</h3>
@@ -636,6 +553,7 @@ export const StorefrontHeader: React.FC = () => {
               </div>
               <button
                 type="button"
+                aria-label="Close location selector"
                 onClick={() => setLocationModalOpen(false)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900"
               >
@@ -646,6 +564,10 @@ export const StorefrontHeader: React.FC = () => {
             <form onSubmit={handlePincodeLookup} className="flex gap-2">
               <input
                 type="text"
+                aria-label="Delivery pincode"
+                inputMode="numeric"
+                required
+                pattern="[0-9]{6}"
                 maxLength={6}
                 value={pincodeInput}
                 onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, ''))}
@@ -654,7 +576,7 @@ export const StorefrontHeader: React.FC = () => {
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-sm font-semibold hover:bg-slate-800"
+                className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold hover:bg-lime-hover"
               >
                 Apply
               </button>
@@ -670,7 +592,7 @@ export const StorefrontHeader: React.FC = () => {
                     onClick={() => handleSelectPincode(city.city, city.pincodes[0])}
                     className={`p-2.5 rounded-lg border text-left transition-colors ${
                       selectedCity === city.city
-                        ? 'border-blue-600 bg-blue-50 text-blue-800'
+                        ? 'border-brand-600 bg-brand-50 text-brand-800'
                         : 'border-slate-200 hover:bg-slate-50 text-slate-800'
                     }`}
                   >
@@ -687,29 +609,38 @@ export const StorefrontHeader: React.FC = () => {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-5 h-14 text-[11px] font-medium text-slate-600"
+        className="mobile-quick lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 grid grid-cols-5 h-14 text-[11px] font-medium text-slate-600"
       >
-        <Link to="/" className="flex flex-col items-center justify-center gap-0.5 hover:text-blue-600">
+        <Link to="/" className="flex flex-col items-center justify-center gap-0.5 hover:text-brand-600">
           <Home className="w-4 h-4" />
           <span>Home</span>
         </Link>
-        <Link to="/categories" className="flex flex-col items-center justify-center gap-0.5 hover:text-blue-600">
+        <Link
+          to="/categories"
+          className="flex flex-col items-center justify-center gap-0.5 hover:text-brand-600"
+        >
           <LayoutGrid className="w-4 h-4" />
           <span>Categories</span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileSearchOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 hover:text-blue-600"
+          className="flex flex-col items-center justify-center gap-0.5 hover:text-brand-600"
         >
           <Search className="w-4 h-4" />
           <span>Search</span>
         </button>
-        <Link to="/account/wishlist" className="flex flex-col items-center justify-center gap-0.5 hover:text-blue-600">
+        <Link
+          to="/account/wishlist"
+          className="flex flex-col items-center justify-center gap-0.5 hover:text-brand-600"
+        >
           <Heart className="w-4 h-4" />
-          <span>Wishlist ({wishlistIds.length})</span>
+          <span>Wishlist{wishlistIds.length ? ' (' + wishlistIds.length + ')' : ''}</span>
         </Link>
-        <Link to="/account" className="flex flex-col items-center justify-center gap-0.5 hover:text-blue-600">
+        <Link
+          to="/account"
+          className="flex flex-col items-center justify-center gap-0.5 hover:text-brand-600"
+        >
           <ShieldCheck className="w-4 h-4" />
           <span>Account</span>
         </Link>

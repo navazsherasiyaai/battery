@@ -138,7 +138,7 @@ export function AdminDataTable<T extends { id: string }>({
                   setPage(1);
                 }}
                 placeholder={searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600"
               />
             </div>
             {filterSlot}
@@ -189,8 +189,8 @@ export function AdminDataTable<T extends { id: string }>({
         </div>
 
         {selectedIds.length > 0 && bulkActions && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="font-semibold text-blue-900">{selectedIds.length} selected</span>
+          <div className="bg-brand-50 border border-brand-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-semibold text-brand-900">{selectedIds.length} selected</span>
             <div className="flex flex-wrap gap-2">
               {bulkActions(selectedIds, () => setSelectedIds([]))}
             </div>

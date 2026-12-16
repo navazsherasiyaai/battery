@@ -34,7 +34,7 @@ import { toast } from 'sonner';
 import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
 import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
 import { useOperationsStore } from '@/src/stores/useOperationsStore';
-import { useAuth } from '@/src/rbac/hooks';
+import { useAuth, usePermissions } from '@/src/rbac/hooks';
 import { PaymentMethod } from '@/src/types';
 import { formatDate, formatINR } from '@/src/utils/formatters';
 
@@ -119,7 +119,7 @@ export const WhatsAppDashboardPage: React.FC = () => {
     { name: 'Bot Guided', value: 20 },
     { name: 'Agent Support', value: 12 },
   ];
-  const pieColors = ['#2563EB', '#0B1220', '#10B981', '#F59E0B'];
+  const pieColors = ['#12843D', '#061C13', '#10B981', '#F59E0B'];
 
   return (
     <div className="space-y-6">
@@ -149,12 +149,12 @@ export const WhatsAppDashboardPage: React.FC = () => {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Area type="monotone" dataKey="outbound" stroke="#2563EB" fill="#DBEAFE" />
-                <Area type="monotone" dataKey="inbound" stroke="#0B1220" fill="#E2E8F0" />
+                <Area type="monotone" dataKey="outbound" stroke="#12843D" fill="#EAF2E9" />
+                <Area type="monotone" dataKey="inbound" stroke="#061C13" fill="#DCE8DC" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -165,11 +165,11 @@ export const WhatsAppDashboardPage: React.FC = () => {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={funnelData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="stage" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#12843D" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -180,7 +180,7 @@ export const WhatsAppDashboardPage: React.FC = () => {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
@@ -195,12 +195,12 @@ export const WhatsAppDashboardPage: React.FC = () => {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={campaignConvData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="read" name="Read" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="converted" name="Converted" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="read" name="Read" fill="#80998A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="converted" name="Converted" fill="#12843D" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -211,11 +211,11 @@ export const WhatsAppDashboardPage: React.FC = () => {
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={agentPerfData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="agent" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="resolved" name="Chats Resolved" fill="#0B1220" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="resolved" name="Chats Resolved" fill="#061C13" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -244,6 +244,10 @@ export const WhatsAppDashboardPage: React.FC = () => {
 /* 2. WhatsApp 3-Panel Shared Multi-Agent Inbox */
 export const WhatsAppInboxPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const {hasPermission:can}=usePermissions();
+  const sendAllowed=can('whatsapp.inbox.create');
+  const assignAllowed=can('whatsapp.inbox.assign');
+  const editAllowed=can('whatsapp.inbox.update_status');
   const conversations = useEcosystemStore((s) => s.conversations);
   const waMessages = useEcosystemStore((s) => s.waMessages);
   const waAgents = useEcosystemStore((s) => s.waAgents);
@@ -266,6 +270,8 @@ export const WhatsAppInboxPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState(conversations[0]?.id || '');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const senders = useEcosystemStore(s=>s.wabaAccounts);
+  const [sender,chooseSender]=useState('');
   const [composer, setComposer] = useState('');
   const [noteInput, setNoteInput] = useState('');
   const [simCustomerText, setSimCustomerText] = useState('');
@@ -274,11 +280,12 @@ export const WhatsAppInboxPage: React.FC = () => {
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [payAmount, setPayAmount] = useState(4999);
-  const [payDesc, setPayDesc] = useState('Voltora Battery Order Deposit');
+  const [payDesc, setPayDesc] = useState('Bombay Batteries Battery Order Deposit');
 
   const filteredConversations = useMemo(() => {
     const q = search.trim().toLowerCase();
     return conversations
+      .filter(c=>!sender||c.wabaId===sender)
       .filter((c) => (statusFilter === 'all' ? true : c.status === statusFilter))
       .filter((c) =>
         q
@@ -287,10 +294,10 @@ export const WhatsAppInboxPage: React.FC = () => {
             c.lastMessagePreview.toLowerCase().includes(q)
           : true
       );
-  }, [conversations, statusFilter, search]);
+  }, [conversations, statusFilter, search, sender]);
 
   const activeConv =
-    conversations.find((c) => c.id === selectedId) || filteredConversations[0] || conversations[0];
+    filteredConversations.find(c=>c.id===selectedId) || filteredConversations[0];
 
   const activeMessages = useMemo(
     () => waMessages.filter((m) => m.conversationId === activeConv?.id),
@@ -343,6 +350,7 @@ export const WhatsAppInboxPage: React.FC = () => {
             <button
               key={ag.id}
               type="button"
+                  disabled={!assignAllowed}
               onClick={() => toggleAgentOnline(ag.id)}
               className={`px-2.5 py-1 rounded-lg border font-semibold ${
                 ag.isOnline
@@ -362,6 +370,10 @@ export const WhatsAppInboxPage: React.FC = () => {
         {/* Panel 1: Conversation List */}
         <section className="lg:col-span-3 bg-white border border-slate-200 rounded-2xl flex flex-col h-[680px]">
           <div className="p-3 border-b border-slate-100 space-y-2 text-xs">
+            <select aria-label="Inbox number" value={sender} onChange={e=>chooseSender(e.target.value)} className="w-full p-2 border rounded-lg">
+              <option value="">All WhatsApp numbers</option>
+              {senders.map(w=><option key={w.id} value={w.id}>{w.displayName} · {w.phoneNumber}</option>)}
+            </select>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -375,7 +387,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                   type="button"
                   onClick={() => setStatusFilter(st)}
                   className={`px-2 py-1 rounded text-[11px] font-semibold capitalize ${
-                    statusFilter === st ? 'bg-[#0B1220] text-white' : 'bg-slate-100 text-slate-600'
+                    statusFilter === st ? 'bg-brand-dark text-white' : 'bg-slate-100 text-slate-600'
                   }`}
                 >
                   {st.replace('_', ' ')}
@@ -396,13 +408,13 @@ export const WhatsAppInboxPage: React.FC = () => {
                     markConversationRead(c.id);
                   }}
                   className={`w-full text-left p-3.5 space-y-1 transition-colors ${
-                    selected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                    selected ? 'bg-brand-50/70' : 'hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-slate-900 truncate">{c.customerName}</span>
                     {c.unreadCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[10px] font-bold">
                         {c.unreadCount}
                       </span>
                     )}
@@ -437,6 +449,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                   </div>
                 </div>
                 <select
+                  disabled={!editAllowed}
                   value={activeConv.status}
                   onChange={(e) =>
                     updateConversationStatus(
@@ -465,7 +478,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                       <div
                         className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-xs space-y-1 border ${
                           isOutbound
-                            ? 'bg-[#0B1220] text-white border-[#0B1220]'
+                            ? 'bg-brand-dark text-white border-brand-dark'
                             : 'bg-white text-slate-900 border-slate-200'
                         }`}
                       >
@@ -478,7 +491,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                           {isOutbound && (
                             <span>
                               {msg.status === 'read' ? (
-                                <CheckCheck className="w-3.5 h-3.5 text-[#B9F227]" />
+                                <CheckCheck className="w-3.5 h-3.5 text-brand-lime" />
                               ) : msg.status === 'delivered' ? (
                                 <CheckCheck className="w-3.5 h-3.5" />
                               ) : (
@@ -494,7 +507,7 @@ export const WhatsAppInboxPage: React.FC = () => {
               </div>
 
               {/* Action Toolbar + Composer */}
-              <div className="p-3 border-t border-slate-200 space-y-2.5 bg-white">
+              <fieldset disabled={!sendAllowed} className="min-w-0 w-full p-3 border-t border-slate-200 space-y-2.5 bg-white">
                 <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                   <button
                     type="button"
@@ -513,7 +526,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowPaymentModal(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700"
                   >
                     <CreditCard className="w-3 h-3" /> Payment Link
                   </button>
@@ -581,7 +594,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                           }}
                           className="w-full text-left px-2.5 py-1.5 rounded hover:bg-white"
                         >
-                          <div className="font-mono font-bold text-blue-700">{tpl.name}</div>
+                          <div className="font-mono font-bold text-brand-700">{tpl.name}</div>
                           <div className="text-[11px] text-slate-500 truncate">{tpl.body}</div>
                         </button>
                       ))}
@@ -597,7 +610,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
                   >
                     <Send className="w-3.5 h-3.5" /> Send
                   </button>
@@ -625,7 +638,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                     Simulate Reply
                   </button>
                 </div>
-              </div>
+              </fieldset>
             </>
           ) : (
             <div className="p-10 text-center text-xs text-slate-500">Select a conversation</div>
@@ -639,6 +652,7 @@ export const WhatsAppInboxPage: React.FC = () => {
               <div className="space-y-2 pb-3 border-b border-slate-100">
                 <div className="font-bold text-slate-900">Agent Routing</div>
                 <select
+                  disabled={!assignAllowed}
                   value={activeConv.assignedAgentId || ''}
                   onChange={(e) => {
                     assignConversationAgent(activeConv.id, e.target.value);
@@ -654,6 +668,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                   ))}
                 </select>
                 <button
+                  disabled={!assignAllowed}
                   type="button"
                   onClick={() => {
                     const picked = autoAssignConversation(activeConv.id);
@@ -675,10 +690,11 @@ export const WhatsAppInboxPage: React.FC = () => {
                       <button
                         key={lbl}
                         type="button"
+                  disabled={!editAllowed}
                         onClick={() => toggleConversationLabel(activeConv.id, lbl)}
                         className={`px-2 py-1 rounded text-[11px] font-semibold border ${
                           active
-                            ? 'bg-blue-600 text-white border-blue-600'
+                            ? 'bg-brand-600 text-white border-brand-600'
                             : 'bg-slate-50 text-slate-600 border-slate-200'
                         }`}
                       >
@@ -739,6 +755,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                     className="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg"
                   />
                   <button
+                  disabled={!sendAllowed}
                     type="button"
                     onClick={() => {
                       if (!noteInput.trim()) return;
@@ -796,6 +813,7 @@ export const WhatsAppInboxPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const link = createPaymentLink({
+                    wabaId:activeConv.wabaId,
                     customerId: activeConv.customerId,
                     customerName: activeConv.customerName,
                     customerPhone: activeConv.phone,
@@ -804,18 +822,10 @@ export const WhatsAppInboxPage: React.FC = () => {
                     expiresAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString().slice(0, 10),
                     sendViaWhatsapp: true,
                   });
-                  sendInboxMessage({
-                    conversationId: activeConv.id,
-                    senderName: currentUser?.fullName || 'Agent',
-                    senderType: 'agent',
-                    messageType: 'payment_link',
-                    paymentLinkId: link.id,
-                    body: `💳 Demo Payment Link (${link.linkCode}) for ${formatINR(link.amount)}: ${link.url} (GPay / PhonePe / Paytm / WhatsApp Pay / UPI)`,
-                  });
                   setShowPaymentModal(false);
                   toast.success(`Created & sent payment link ${link.linkCode}`);
                 }}
-                className="px-4 py-2 rounded-lg bg-blue-600 text-white"
+                className="px-4 py-2 rounded-lg bg-brand-600 text-white"
               >
                 Send Payment Link
               </button>
@@ -831,12 +841,14 @@ export const WhatsAppInboxPage: React.FC = () => {
 export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'orders' }> = ({
   defaultTab = 'catalog',
 }) => {
-  const products = useCatalogueStore((s) => s.products);
+  const products=useCatalogueStore(s=>s.products).filter(p=>p.status==='published' && p.stock>0);
+  const {hasPermission:can}=usePermissions();
   const orders = useOperationsStore((s) => s.orders);
   const createChannelOrder = useEcosystemStore((s) => s.createChannelOrder);
   const conversations = useEcosystemStore((s) => s.conversations);
 
   const [tab, setTab] = useState<'catalog' | 'orders'>(defaultTab);
+  const [recipient,to]=useState(conversations[0]?.id||'');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [cartProductId, setCartProductId] = useState(products[0]?.id || '');
   const [qty, setQty] = useState(1);
@@ -852,7 +864,8 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
 
   const handlePlaceWaOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedProduct) return;
+    if(!can('whatsapp.catalog.create'))return toast.error('Order permission required.');
+    if(!selectedProduct || qty>selectedProduct.stock || qty<1 || !Number.isInteger(qty)) return toast.error('Check stock and quantity.');
     const { order, paymentLink } = createChannelOrder({
       source: 'whatsapp',
       customerName,
@@ -887,7 +900,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
             WhatsApp Product Catalog & Conversational Orders
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Synced with Voltora Power SKU Catalog. Build carousel cards and convert WhatsApp chats directly into orders.
+            Synced with Bombay Batteries SKU Catalog. Build carousel cards and convert WhatsApp chats directly into orders.
           </p>
         </div>
 
@@ -896,7 +909,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
             type="button"
             onClick={() => setTab('catalog')}
             className={`px-3.5 py-1.5 rounded-lg ${
-              tab === 'catalog' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              tab === 'catalog' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             Interactive Catalog & Cart Builder
@@ -905,7 +918,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
             type="button"
             onClick={() => setTab('orders')}
             className={`px-3.5 py-1.5 rounded-lg ${
-              tab === 'orders' ? 'bg-[#0B1220] text-white' : 'text-slate-600'
+              tab === 'orders' ? 'bg-brand-dark text-white' : 'text-slate-600'
             }`}
           >
             WhatsApp Orders ({waOrders.length})
@@ -916,18 +929,20 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
       {tab === 'catalog' ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <section className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <select aria-label="Carousel recipient" value={recipient} onChange={e=>to(e.target.value)} className="w-full text-sm p-2 rounded-lg border">{conversations.map(c=><option key={c.id} value={c.id}>{c.customerName} · {c.phone} · {c.wabaId}</option>)}</select>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">
                 Meta Catalog Synced SKUs ({products.length})
               </h2>
               <button
                 type="button"
-                disabled={selectedIds.length === 0}
+                disabled={!recipient || !can('whatsapp.catalog.create') || selectedIds.length===0}
                 onClick={() => {
+                  useEcosystemStore.getState().sendInboxMessage({conversationId:recipient,senderName:'Catalogue team',senderType:'agent',messageType:'product_carousel',body:'Explore these models',productIds:selectedIds});
                   toast.success(`Shared ${selectedIds.length}-product WhatsApp Carousel (Demo)`);
                   setSelectedIds([]);
                 }}
-                className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold disabled:opacity-40"
+                className="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold disabled:opacity-40"
               >
                 Send Carousel ({selectedIds.length})
               </button>
@@ -939,7 +954,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
                   <div
                     key={p.id}
                     className={`p-3.5 rounded-xl border space-y-2 ${
-                      checked ? 'border-blue-600 bg-blue-50/40' : 'border-slate-200'
+                      checked ? 'border-brand-600 bg-brand-50/40' : 'border-slate-200'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -966,7 +981,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
                       <button
                         type="button"
                         onClick={() => setCartProductId(p.id)}
-                        className="text-blue-600 font-semibold hover:underline"
+                        className="text-brand-600 font-semibold hover:underline"
                       >
                         Add to WA Order →
                       </button>
@@ -1059,7 +1074,7 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
             </label>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#0B1220] text-white font-bold hover:bg-slate-800"
+              className="w-full py-2.5 rounded-xl bg-brand-dark text-white font-bold hover:bg-slate-800"
             >
               Create WhatsApp Order ({formatINR((selectedProduct?.sellingPrice || 0) * qty)})
             </button>

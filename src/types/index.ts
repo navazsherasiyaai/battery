@@ -84,7 +84,9 @@ export interface Product {
   shortDescription: string;
   fullDescription: string;
 
-  // Pricing
+  // Configurations share the model's physical inventory.
+  options?: { label: string; price: number }[];
+  selectedOption?: string;
   mrp: number;
   sellingPrice: number;
   costPrice: number;
@@ -173,6 +175,7 @@ export interface CartItem {
   withExchange: boolean;
   includeInstallation: boolean;
   installationDate?: string;
+  deliveryMethod?: 'standard'|'express'|'store_pickup';
   installationSlot?: string;
 }
 
@@ -246,6 +249,8 @@ export interface Order {
   items: OrderItem[];
   shippingAddress: OrderAddress;
   deliveryMethod: 'standard' | 'express' | 'store_pickup';
+  pickupHub?: string;
+  campaignId?: string;
   preferredDate?: string;
   preferredSlot?: string;
   specialInstructions?: string;
@@ -485,7 +490,7 @@ export type AdminRoleKey =
 export interface AdminRoleDefinition {
   key: AdminRoleKey;
   label: string;
-  organization: 'Voltora Power' | 'Genmax IT Solution';
+  organization: 'Bombay Batteries' | 'Genmax IT Solution';
   description: string;
   allowedModules: string[];
 }

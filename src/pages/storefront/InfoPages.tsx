@@ -1,3 +1,4 @@
+import { BrandLogo } from '@/src/components/common/BrandLogo';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Building2, CheckCircle2, ChevronDown, MapPin, Phone, ShieldAlert, Wrench } from 'lucide-react';
@@ -28,13 +29,13 @@ export const BrandsDirectoryPage: React.FC = () => {
             <Link
               key={b.id}
               to={`/brands/${b.slug}`}
-              className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition-colors space-y-3"
+              className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-brand-500 transition-colors space-y-3"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-extrabold text-slate-900">{b.name}</h2>
                 <span className="text-xs font-mono text-slate-500">{count} SKUs</span>
               </div>
-              <p className="text-xs font-semibold text-blue-700">{b.tagline} · {b.warrantyHighlight}</p>
+              <p className="text-xs font-semibold text-brand-700">{b.tagline} · {b.warrantyHighlight}</p>
               <p className="text-sm text-slate-600">{b.description}</p>
             </Link>
           );
@@ -61,9 +62,9 @@ export const CategoriesDirectoryPage: React.FC = () => {
             <Link
               key={cat.id}
               to={`/batteries/${cat.slug}`}
-              className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-500 transition-colors space-y-3"
+              className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-brand-500 transition-colors space-y-3"
             >
-              <BatteryArtwork brandName="Exide" categorySlug={cat.slug} className="h-36" compact />
+              <BatteryArtwork brandName="" categorySlug={cat.slug} className="h-36" compact />
               <div className="flex justify-between items-center">
                 <h2 className="text-base font-bold text-slate-900">{cat.name}</h2>
                 <span className="text-xs font-mono text-slate-500">{count}</span>
@@ -112,15 +113,15 @@ export const BatteryExchangePage: React.FC = () => (
 export const InstallationServicesPage: React.FC = () => (
   <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
     <SEOHead title="Doorstep Battery Installation Services" canonical="/installation-services" />
-    <div className="bg-[#0B1220] text-white rounded-2xl p-8 space-y-4">
-      <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#B9F227]">
+    <div className="bg-brand-dark text-white rounded-2xl p-8 space-y-4">
+      <div className="inline-flex items-center gap-2 text-xs font-semibold text-brand-lime">
         <Wrench className="w-4 h-4" /> Professional Fitment (Demo Workflow)
       </div>
       <h1 className="text-3xl font-extrabold">Doorstep Battery Delivery & Installation</h1>
       <p className="text-sm text-slate-300 max-w-2xl">
         Trained technicians deliver your battery, remove the old unit safely, clean terminal clamps, and run a load/alternator charging check.
       </p>
-      <Link to="/shop" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B9F227] text-[#0B1220] text-sm font-bold">
+      <Link to="/shop" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
         Shop & Book Installation <ArrowRight className="w-4 h-4" />
       </Link>
     </div>
@@ -175,7 +176,7 @@ export const LocationsAndStoresPage: React.FC<{ mode: 'locations' | 'stores' }> 
           <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2.5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-blue-600" /> {c.city}, {c.state}
+                <MapPin className="w-4 h-4 text-brand-600" /> {c.city}, {c.state}
               </h2>
               <span className="text-xs font-semibold text-emerald-700">{c.standardDeliveryEta}</span>
             </div>
@@ -202,7 +203,7 @@ export const OffersPage: React.FC = () => {
         {coupons.map((c) => (
           <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="text-xs font-mono font-bold text-blue-700">{c.code}</div>
+              <div className="text-xs font-mono font-bold text-brand-700">{c.code}</div>
               <h2 className="text-base font-bold text-slate-900">{c.title}</h2>
               <p className="text-xs text-slate-600">{c.description}</p>
             </div>
@@ -212,7 +213,7 @@ export const OffersPage: React.FC = () => {
                 navigator.clipboard?.writeText(c.code);
                 toast.success(`Copied coupon ${c.code}`);
               }}
-              className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold shrink-0"
+              className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold shrink-0"
             >
               Copy Code
             </button>
@@ -234,7 +235,7 @@ export const BlogListPage: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {blogs.map((b) => (
-          <Link key={b.id} to={`/blog/${b.slug}`} className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition-colors space-y-3">
+          <Link key={b.id} to={`/blog/${b.slug}`} className="bg-white border border-slate-200 rounded-2xl p-6 hover:border-brand-500 transition-colors space-y-3">
             <div className="text-xs text-slate-500">{b.category} · {b.readTime} · {formatDate(b.publishedAt)}</div>
             <h2 className="text-lg font-bold text-slate-900">{b.title}</h2>
             <p className="text-sm text-slate-600">{b.excerpt}</p>
@@ -252,7 +253,7 @@ export const BlogDetailPage: React.FC = () => {
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <SEOHead title={post.title} description={post.excerpt} canonical={`/blog/${post.slug}`} />
-      <Link to="/blog" className="text-xs font-semibold text-blue-600 hover:underline">← Back to Knowledge Center</Link>
+      <Link to="/blog" className="text-xs font-semibold text-brand-600 hover:underline">← Back to Knowledge Center</Link>
       <div className="space-y-3">
         <div className="text-xs text-slate-500">{post.category} · {post.readTime} · {formatDate(post.publishedAt)} · {post.author}</div>
         <h1 className="text-3xl font-extrabold text-slate-900 leading-tight">{post.title}</h1>
@@ -278,7 +279,7 @@ export const FAQsAndHelpPage: React.FC<{ isHelpCenter?: boolean }> = ({ isHelpCe
       <SEOHead title={isHelpCenter ? 'Help Center' : 'Frequently Asked Questions'} />
       <div className="space-y-2">
         <h1 className="text-3xl font-extrabold text-slate-900">
-          {isHelpCenter ? 'Voltora Power Help Center' : 'Frequently Asked Questions'}
+          {isHelpCenter ? 'Bombay Batteries Help Center' : 'Frequently Asked Questions'}
         </h1>
         <p className="text-sm text-slate-600">
           Support hours: {BRAND_CONFIG.contact.workingHours} · {BRAND_CONFIG.contact.supportPhone}
@@ -292,7 +293,7 @@ export const FAQsAndHelpPage: React.FC<{ isHelpCenter?: boolean }> = ({ isHelpCe
             type="button"
             onClick={() => setCat(c)}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold ${
-              cat === c ? 'bg-[#0B1220] text-white' : 'bg-white border border-slate-200 text-slate-700'
+              cat === c ? 'bg-brand-dark text-white' : 'bg-white border border-slate-200 text-slate-700'
             }`}
           >
             {c}
@@ -325,6 +326,7 @@ export const AboutPage: React.FC = () => (
   <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
     <SEOHead title={`About ${BRAND_CONFIG.brandName}`} canonical="/about" />
     <div className="bg-white border border-slate-200 rounded-2xl p-8 space-y-4">
+      <div className="about-brand rounded-xl p-6 flex justify-center"><BrandLogo /></div>
       <h1 className="text-3xl font-extrabold text-slate-900">About {BRAND_CONFIG.brandName}</h1>
       <p className="text-slate-600 leading-relaxed">
         {BRAND_CONFIG.brandName} is a modern battery discovery, retail, and energy-service demonstration platform designed to simplify how vehicle owners, households, and commercial fleets buy, exchange, and install batteries across India.
@@ -350,7 +352,7 @@ export const InquiryFormPage: React.FC<{ variant: 'contact' | 'bulk' | 'b2b' | '
       <SEOHead title={titles[variant]} />
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
-          <Building2 className="w-6 h-6 text-blue-600 shrink-0 mt-1" />
+          <Building2 className="w-6 h-6 text-brand-600 shrink-0 mt-1" />
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">{titles[variant]}</h1>
             <p className="text-xs text-slate-500 mt-1">
@@ -363,7 +365,7 @@ export const InquiryFormPage: React.FC<{ variant: 'contact' | 'bulk' | 'b2b' | '
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-center space-y-2">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
             <h2 className="font-bold text-slate-900">Inquiry Logged (Demonstration)</h2>
-            <p className="text-xs text-slate-600">No email was sent externally; this confirms frontend form validation and UX flow.</p>
+            <p className="text-xs text-slate-600">This demo saved your inquiry on screen. No email was sent.</p>
           </div>
         ) : (
           <form
@@ -372,17 +374,17 @@ export const InquiryFormPage: React.FC<{ variant: 'contact' | 'bulk' | 'b2b' | '
               setSubmitted(true);
               toast.success('Inquiry submitted (Demo)');
             }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="inquiry-form grid grid-cols-1 sm:grid-cols-2 gap-4"
           >
-            <input type="text" required placeholder="Full Name / Contact Person" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
-            <input type="email" required placeholder="Business or Personal Email" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
-            <input type="tel" required placeholder="10-Digit Mobile Number" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
-            <input type="text" required placeholder="City & State" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+            <input type="text" required aria-label="Full Name / Contact Person" placeholder="Full Name / Contact Person" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+            <input type="email" required aria-label="Business or Personal Email" placeholder="Business or Personal Email" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+            <input type="tel" required aria-label="10-Digit Mobile Number" placeholder="10-Digit Mobile Number" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+            <input type="text" required aria-label="City & State" placeholder="City & State" className="px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
             {variant !== 'contact' && (
-              <input type="number" min={5} placeholder="Estimated Quantity (Units)" className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+              <input type="number" min={5} aria-label="Estimated Quantity (Units)" placeholder="Estimated Quantity (Units)" className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
             )}
-            <textarea rows={4} required placeholder="Share battery requirements, vehicle fleet size, or message..." className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
-            <button type="submit" className="sm:col-span-2 py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+            <textarea rows={4} required aria-label="Share battery requirements, vehicle fleet size, or message..." placeholder="Share battery requirements, vehicle fleet size, or message..." className="sm:col-span-2 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg" />
+            <button type="submit" className="sm:col-span-2 py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
               Submit Inquiry
             </button>
           </form>
@@ -463,7 +465,7 @@ export const NotFoundPage: React.FC = () => (
     <h1 className="text-2xl font-bold text-slate-900">Page Not Found</h1>
     <p className="text-sm text-slate-600">The requested route does not exist on {BRAND_CONFIG.brandName}.</p>
     <div className="flex justify-center gap-3 pt-2">
-      <Link to="/" className="px-5 py-2.5 rounded-xl bg-[#0B1220] text-white text-sm font-semibold">Go Home</Link>
+      <Link to="/" className="px-5 py-2.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-semibold">Go Home</Link>
       <Link to="/shop" className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold">Browse Shop</Link>
     </div>
   </div>

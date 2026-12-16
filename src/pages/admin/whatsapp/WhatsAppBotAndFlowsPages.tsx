@@ -84,7 +84,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
           query: q,
           intent: 'human_escalation',
           confidence: 0.96,
-          reply: 'Connecting you to a live Voltora Battery Specialist in the Shared Inbox right away.',
+          reply: 'Connecting you to a live Bombay Batteries Battery Specialist in the Shared Inbox right away.',
           handoff: true,
         },
         ...prev,
@@ -243,7 +243,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
                 <div key={r.id} className="py-3 flex items-start justify-between gap-3">
                   <div>
                     <div className="font-bold text-slate-900">{r.name}</div>
-                    <div className="font-mono text-[11px] text-blue-600 mt-0.5">
+                    <div className="font-mono text-[11px] text-brand-600 mt-0.5">
                       Keywords: {r.keywords.join(', ')}
                     </div>
                     <div className="text-slate-600 mt-1">{r.responseText}</div>
@@ -300,7 +300,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
                     setRuleReply('');
                     toast.success('Added chatbot intent rule');
                   }}
-                  className="px-3 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+                  className="px-3 py-2 rounded-lg bg-brand-dark text-white font-bold"
                 >
                   Add
                 </button>
@@ -357,7 +357,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
                     setKbA('');
                     toast.success('Added FAQ KB entry');
                   }}
-                  className="px-3 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+                  className="px-3 py-2 rounded-lg bg-brand-dark text-white font-bold"
                 >
                   Add
                 </button>
@@ -369,7 +369,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
         {/* Right: Interactive Chatbot Test Playground */}
         <section className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 space-y-4 h-fit sticky top-24">
           <div className="flex items-center gap-2">
-            <Bot className="w-5 h-5 text-blue-600" />
+            <Bot className="w-5 h-5 text-brand-600" />
             <h2 className="text-base font-bold text-slate-900">Chatbot Test Playground (Demo)</h2>
           </div>
           <form onSubmit={handleTestPrompt} className="flex gap-2 text-xs">
@@ -381,7 +381,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700"
+              className="px-4 py-2 rounded-xl bg-brand-600 text-white font-bold hover:bg-brand-700"
             >
               Simulate
             </button>
@@ -418,7 +418,7 @@ export const WhatsAppChatbotPage: React.FC = () => {
                 >
                   <div className="font-semibold text-slate-900">Customer: &ldquo;{item.query}&rdquo;</div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                    <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                    <span className="px-2 py-0.5 rounded bg-brand-100 text-brand-800">
                       Intent: {item.intent}
                     </span>
                     <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700">
@@ -516,9 +516,11 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
   const [redoStack, setRedoStack] = useState<{ nodes: Node<BuilderNodeData>[]; edges: Edge[] }[]>([]);
   const [testExecutionLogs, setTestExecutionLogs] = useState<string[]>([]);
   const [newFlowName, setNewFlowName] = useState('');
+  const [keyword,setKeyword]=useState(activeFlow?.triggerKeyword||'');
 
   const switchFlow = (flow: VisualFlowDefinition) => {
     setSelectedFlowId(flow.id);
+    setKeyword(flow.triggerKeyword);
     setNodes(flow.nodes.map((n) => ({ id: n.id, position: n.position, data: { ...n.data } })));
     setEdges(flow.edges);
     setSelectedNodeId(null);
@@ -559,7 +561,7 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
         nodeType: item.nodeType,
         configSummary: item.summary,
         messageBody: item.nodeType.startsWith('action_')
-          ? 'Sample automated WhatsApp message from Voltora Flow.'
+          ? 'Sample automated WhatsApp message from Bombay Batteries Flow.'
           : undefined,
       },
     };
@@ -577,6 +579,7 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
     if (!activeFlow) return;
     saveVisualFlow({
       ...activeFlow,
+      triggerKeyword:keyword.trim()||activeFlow.triggerKeyword,
       nodes: nodes.map((n) => ({
         id: n.id,
         type: n.type,
@@ -712,7 +715,7 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
               switchFlow(created);
               toast.success(`Created flow "${created.name}"`);
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B1220] text-white font-semibold"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-dark text-white font-semibold"
           >
             <Plus className="w-3.5 h-3.5" /> New Flow
           </button>
@@ -736,9 +739,8 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-slate-500 hidden xl:inline">
-            Trigger: <span className="font-mono">{activeFlow?.triggerKeyword}</span>
-          </span>
+          <label>Trigger keyword <input className="border p-2 rounded-lg" value={keyword} onChange={e=>setKeyword(e.target.value)}/></label>
+          {activeFlow && <label><input type="checkbox" checked={activeFlow.isActive} onChange={e=>saveVisualFlow({...activeFlow,isActive:e.target.checked})}/> Active</label>}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 font-semibold">
@@ -813,7 +815,7 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#0B1220] text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-brand-dark text-white hover:bg-slate-800"
           >
             <Save className="w-3.5 h-3.5" /> Save Flow
           </button>
@@ -835,7 +837,7 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
                     key={item.nodeType}
                     type="button"
                     onClick={() => addNodeFromPalette(item)}
-                    className="w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 flex items-center justify-between"
                   >
                     <span className="font-semibold text-slate-800">{item.label}</span>
                     <Plus className="w-3.5 h-3.5 text-slate-400" />
@@ -924,6 +926,10 @@ export const WhatsAppFlowBuilderPage: React.FC = () => {
                   className="w-full p-2.5 border border-slate-300 rounded-lg"
                 />
               </div>
+              <p className="text-slate-500">Separate button labels with |. For a condition, enter a phrase to match. Connect the yes branch first and no branch second. Delays use seconds.</p>
+              {edges.filter(e=>e.source===selectedNode.id).map(edge=><label className="block" key={edge.id}>Branch to {nodes.find(n=>n.id===edge.target)?.data.label}
+                <input className="block border rounded-lg p-2 w-full" placeholder="yes / no or response" value={String(edge.label||'')} onChange={e=>setEdges(old=>old.map(x=>x.id===edge.id?{...x,label:e.target.value}:x))}/>
+              </label>)}
               <button
                 type="button"
                 onClick={() => {

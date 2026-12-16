@@ -1,7 +1,8 @@
+import { BrandLogo } from '@/src/components/common/BrandLogo';
+import { Navigate } from 'react-router-dom';
 import React, { useMemo, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  BatteryCharging,
   Bell,
   CheckSquare,
   ClipboardList,
@@ -59,17 +60,13 @@ export const EditorLayout: React.FC = () => {
     return 'Editor Workspace';
   }, [location.pathname]);
 
+  if (!activeEditor || sessionStorage.getItem('editorSession') !== activeEditor.id) return <Navigate to="/editor/login" replace />;
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#0B1220] text-slate-300">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-slate-800 shrink-0">
+    <div className="workspace-menu flex flex-col h-full bg-brand-dark text-slate-300">
+      <div className="px-5 h-20 flex items-center justify-between border-b border-slate-800 shrink-0">
         <Link to="/editor/dashboard" className="flex items-center gap-2.5 text-white">
-          <span className="w-8 h-8 rounded-lg bg-slate-800 text-[#B9F227] flex items-center justify-center">
-            <BatteryCharging className="w-4 h-4" />
-          </span>
-          <div className="leading-tight">
-            <div className="text-sm font-extrabold">{BRAND_CONFIG.shortName} Editor</div>
-            <div className="text-[10px] text-slate-400">Production Workspace</div>
-          </div>
+          <BrandLogo />
+          <span className="sr-only">Editor workspace</span>
         </Link>
         <button
           type="button"
@@ -85,21 +82,7 @@ export const EditorLayout: React.FC = () => {
         <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
           Active Editor Session (Demo)
         </label>
-        <select
-          value={activeEditor?.id || ''}
-          onChange={(e) => {
-            const target = editors.find((ed) => ed.id === e.target.value);
-            setActiveEditor(e.target.value);
-            if (target) toast.info(`Switched Editor session to ${target.name}`);
-          }}
-          className="w-full px-2.5 py-2 text-xs rounded-lg bg-slate-950 border border-slate-700 text-white font-medium"
-        >
-          {editors.map((ed) => (
-            <option key={ed.id} value={ed.id}>
-              {ed.name} ({ed.city})
-            </option>
-          ))}
-        </select>
+        <p className="font-semibold text-white">{activeEditor.name} · {activeEditor.city}</p>
         <p className="text-[10px] text-slate-400 leading-snug">
           Scoped to assigned production orders only. No financial or admin controls exposed.
         </p>
@@ -118,7 +101,7 @@ export const EditorLayout: React.FC = () => {
               onClick={() => setSidebarOpen(false)}
               className={`flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors ${
                 active
-                  ? 'bg-[#2563EB] text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
               }`}
             >
@@ -130,7 +113,7 @@ export const EditorLayout: React.FC = () => {
                 <span className="text-[11px] font-mono tabular-nums opacity-80">{assignedCount}</span>
               )}
               {item.to === '/editor/notifications' && unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-[#B9F227] text-[#0B1220] text-[10px] font-bold tabular-nums">
+                <span className="px-1.5 py-0.5 rounded bg-brand-lime text-brand-dark text-[10px] font-bold tabular-nums">
                   {unreadCount}
                 </span>
               )}
@@ -142,6 +125,7 @@ export const EditorLayout: React.FC = () => {
       <div className="p-3 border-t border-slate-800 space-y-2 text-xs">
         <Link
           to="/editor/login"
+          onClick={()=>sessionStorage.removeItem('editorSession')}
           className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white"
         >
           <span>Switch Editor / Login</span>
@@ -152,14 +136,14 @@ export const EditorLayout: React.FC = () => {
           className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-800/80 text-white hover:bg-slate-800"
         >
           <span>Storefront</span>
-          <ExternalLink className="w-3.5 h-3.5 text-[#B9F227]" />
+          <ExternalLink className="w-3.5 h-3.5 text-brand-lime" />
         </Link>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC] flex">
+    <div className="workspace min-h-screen bg-canvas flex">
       <SEOHead title={`Editor Portal — ${currentLabel}`} noindex />
 
       <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200 sticky top-0 h-screen">
@@ -201,7 +185,7 @@ export const EditorLayout: React.FC = () => {
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}

@@ -284,7 +284,7 @@ export const ShopPage: React.FC = () => {
               setPage(1);
             }}
             className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium ${
-              selectedCategory === 'all' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
+              selectedCategory === 'all' ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
             }`}
           >
             All Categories
@@ -301,7 +301,7 @@ export const ShopPage: React.FC = () => {
               }}
               className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium ${
                 selectedCategory === cat.slug
-                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                  ? 'bg-brand-50 text-brand-700 font-semibold'
                   : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -343,7 +343,7 @@ export const ShopPage: React.FC = () => {
                 type="checkbox"
                 checked={selectedBrands.includes(brand.id)}
                 onChange={() => toggleBrand(brand.id)}
-                className="rounded border-slate-300 text-blue-600"
+                className="rounded border-slate-300 text-brand-600"
               />
               <span>{brand.name}</span>
             </label>
@@ -355,7 +355,7 @@ export const ShopPage: React.FC = () => {
       <div className="pt-4 border-t border-slate-200 space-y-2">
         <div className="flex justify-between text-xs">
           <span className="font-bold text-slate-900 uppercase tracking-wider">Max Price</span>
-          <span className="font-mono font-semibold text-blue-700">{formatINR(maxPrice)}</span>
+          <span className="font-mono font-semibold text-brand-700">{formatINR(maxPrice)}</span>
         </div>
         <input
           type="range"
@@ -367,7 +367,7 @@ export const ShopPage: React.FC = () => {
             setMaxPrice(Number(e.target.value));
             setPage(1);
           }}
-          className="w-full accent-blue-600"
+          className="w-full accent-brand-600"
         />
       </div>
 
@@ -514,7 +514,7 @@ export const ShopPage: React.FC = () => {
               type="checkbox"
               checked={inStockOnly}
               onChange={(e) => setInStockOnly(e.target.checked)}
-              className="rounded border-slate-300 text-blue-600"
+              className="rounded border-slate-300 text-brand-600"
             />
             In Stock Only
           </label>
@@ -523,7 +523,7 @@ export const ShopPage: React.FC = () => {
               type="checkbox"
               checked={exchangeOnly}
               onChange={(e) => setExchangeOnly(e.target.checked)}
-              className="rounded border-slate-300 text-blue-600"
+              className="rounded border-slate-300 text-brand-600"
             />
             Old Battery Exchange Available
           </label>
@@ -532,7 +532,7 @@ export const ShopPage: React.FC = () => {
               type="checkbox"
               checked={installationOnly}
               onChange={(e) => setInstallationOnly(e.target.checked)}
-              className="rounded border-slate-300 text-blue-600"
+              className="rounded border-slate-300 text-brand-600"
             />
             Doorstep Installation Eligible
           </label>
@@ -550,7 +550,7 @@ export const ShopPage: React.FC = () => {
       />
 
       {/* Page Header */}
-      <div className="mb-6 pb-5 border-b border-slate-200 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="shop-intro mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{pageTitle}</h1>
           <p className="text-sm text-slate-600 mt-1 max-w-2xl">
@@ -567,7 +567,7 @@ export const ShopPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:col-span-3">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 sticky top-28">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 sticky top-28 max-h-[calc(100dvh-165px)] overflow-y-auto">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
                 <SlidersHorizontal className="w-4 h-4" /> Filters
@@ -575,7 +575,7 @@ export const ShopPage: React.FC = () => {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="text-xs font-semibold text-brand-600 hover:underline"
               >
                 Clear All
               </button>
@@ -606,7 +606,7 @@ export const ShopPage: React.FC = () => {
                     setSearchText(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search within results..."
+                  aria-label="Search within results" placeholder="Search within results..."
                   className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50"
                 />
               </div>
@@ -671,7 +671,7 @@ export const ShopPage: React.FC = () => {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="text-xs font-semibold text-blue-600 hover:underline ml-1"
+                className="text-xs font-semibold text-brand-600 hover:underline ml-1"
               >
                 Reset all
               </button>
@@ -698,7 +698,7 @@ export const ShopPage: React.FC = () => {
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="px-5 py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold"
+                className="px-5 py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold"
               >
                 Clear All Filters
               </button>
@@ -770,7 +770,7 @@ export const ShopPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(false)}
-              className="w-full py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold"
+              className="w-full py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold"
             >
               Show {filteredProducts.length} Results
             </button>

@@ -54,7 +54,7 @@ export const ComparePage: React.FC = () => {
             type="checkbox"
             checked={highlightDiff}
             onChange={(e) => setHighlightDiff(e.target.checked)}
-            className="rounded border-slate-300 text-blue-600"
+            className="rounded border-slate-300 text-brand-600"
           />
           Highlight Differences
         </label>
@@ -64,7 +64,7 @@ export const ComparePage: React.FC = () => {
         <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-4">
           <h2 className="text-lg font-bold text-slate-900">No batteries selected for comparison</h2>
           <p className="text-sm text-slate-600">Select up to 4 batteries from our catalogue to compare technical specifications.</p>
-          <Link to="/shop" className="inline-block px-5 py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold">
+          <Link to="/shop" className="inline-block px-5 py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold">
             Browse Batteries
           </Link>
         </div>
@@ -81,7 +81,7 @@ export const ComparePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setReplaceTargetIdx(replaceTargetIdx === idx ? null : idx)}
-                          className="text-[11px] font-semibold text-blue-600 hover:underline"
+                          className="text-[11px] font-semibold text-brand-600 hover:underline"
                         >
                           Replace
                         </button>
@@ -120,6 +120,7 @@ export const ComparePage: React.FC = () => {
 
                       <Link to={`/product/${prod.slug}`} className="block">
                         <BatteryArtwork
+                          product={prod}
                           brandName={prod.brandName}
                           categorySlug={prod.categorySlug}
                           capacityAh={prod.capacityAh}
@@ -129,7 +130,7 @@ export const ComparePage: React.FC = () => {
                         />
                       </Link>
 
-                      <Link to={`/product/${prod.slug}`} className="block text-sm font-bold text-slate-900 hover:text-blue-600 line-clamp-2 min-h-[2.5rem]">
+                      <Link to={`/product/${prod.slug}`} className="block text-sm font-bold text-slate-900 hover:text-brand-600 line-clamp-2 min-h-[2.5rem]">
                         {prod.name}
                       </Link>
 
@@ -140,9 +141,9 @@ export const ComparePage: React.FC = () => {
                           addToCart(prod, { withExchange: prod.exchangeAvailable, includeInstallation: prod.installationAvailable });
                           toast.success(`${prod.name} added to cart`);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
                       >
-                        <ShoppingCart className="w-3.5 h-3.5 text-[#B9F227]" />
+                        <ShoppingCart className="w-3.5 h-3.5 text-brand-lime" />
                         Add to Cart
                       </button>
                     </div>
@@ -183,7 +184,7 @@ export const ComparePage: React.FC = () => {
                 const allSame = values.every((v) => v === values[0]);
                 const shouldHighlight = highlightDiff && comparedProducts.length > 1 && !allSame;
                 return (
-                  <tr key={row.label} className={shouldHighlight ? 'bg-blue-50/40' : ''}>
+                  <tr key={row.label} className={shouldHighlight ? 'bg-brand-50/40' : ''}>
                     <td className="p-4 font-semibold text-slate-700">{row.label}</td>
                     {values.map((val, i) => (
                       <td key={i} className="p-4 border-l border-slate-100 text-slate-900 font-medium">

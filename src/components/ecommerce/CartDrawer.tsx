@@ -19,6 +19,13 @@ export const CartDrawer: React.FC = () => {
   const selectedCity = useCartStore((s) => s.selectedCity);
   const getSummary = useCartStore((s) => s.getSummary);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const dismiss = (event: KeyboardEvent) => { if (event.key === 'Escape') closeDrawer(); };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [isOpen, closeDrawer]);
+
   if (!isOpen) return null;
 
   const summary = getSummary('standard');
@@ -59,7 +66,7 @@ export const CartDrawer: React.FC = () => {
                 <Link
                   to="/battery-finder"
                   onClick={closeDrawer}
-                  className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-sm font-medium hover:bg-slate-800"
+                  className="px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-sm font-medium hover:bg-lime-hover"
                 >
                   Battery Finder
                 </Link>
@@ -86,6 +93,7 @@ export const CartDrawer: React.FC = () => {
                       className="w-20 h-20 shrink-0"
                     >
                       <BatteryArtwork
+                        product={item.product}
                         brandName={item.product.brandName}
                         categorySlug={item.product.categorySlug}
                         capacityAh={item.product.capacityAh}
@@ -100,7 +108,7 @@ export const CartDrawer: React.FC = () => {
                         <Link
                           to={`/product/${item.product.slug}`}
                           onClick={closeDrawer}
-                          className="text-sm font-semibold text-slate-900 hover:text-blue-600 line-clamp-2"
+                          className="text-sm font-semibold text-slate-900 hover:text-brand-600 line-clamp-2"
                         >
                           {item.product.name}
                         </Link>
@@ -144,7 +152,7 @@ export const CartDrawer: React.FC = () => {
                             {formatINR(unitNet * item.quantity)}
                           </div>
                           {item.withExchange && item.product.exchangeAvailable && (
-                            <div className="text-[11px] text-blue-700">
+                            <div className="text-[11px] text-brand-700">
                               Saved {formatINR(item.product.exchangeDiscount * item.quantity)} (Exchange)
                             </div>
                           )}
@@ -160,7 +168,7 @@ export const CartDrawer: React.FC = () => {
                           type="checkbox"
                           checked={item.withExchange}
                           onChange={(e) => toggleItemExchange(item.id, e.target.checked)}
-                          className="rounded border-slate-300 text-blue-600"
+                          className="rounded border-slate-300 text-brand-600"
                         />
                         Old Battery Exchange
                       </label>
@@ -171,7 +179,7 @@ export const CartDrawer: React.FC = () => {
                           type="checkbox"
                           checked={item.includeInstallation}
                           onChange={(e) => toggleItemInstallation(item.id, e.target.checked)}
-                          className="rounded border-slate-300 text-blue-600"
+                          className="rounded border-slate-300 text-brand-600"
                         />
                         Install (+{formatINR(item.product.installationCharge)})
                       </label>
@@ -201,7 +209,7 @@ export const CartDrawer: React.FC = () => {
                 <span className="font-medium text-slate-900">{formatINR(summary.subtotal)}</span>
               </div>
               {summary.exchangeDiscountTotal > 0 && (
-                <div className="flex justify-between text-blue-700">
+                <div className="flex justify-between text-brand-700">
                   <span>Old Battery Exchange Rebate</span>
                   <span>−{formatINR(summary.exchangeDiscountTotal)}</span>
                 </div>
@@ -236,7 +244,7 @@ export const CartDrawer: React.FC = () => {
                   closeDrawer();
                   navigate('/checkout');
                 }}
-                className="px-4 py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold hover:bg-slate-800 inline-flex items-center justify-center gap-1.5"
+                className="px-4 py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold hover:bg-lime-hover inline-flex items-center justify-center gap-1.5"
               >
                 Checkout
                 <ArrowRight className="w-4 h-4" />

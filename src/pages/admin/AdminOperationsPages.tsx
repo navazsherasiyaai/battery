@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ContentEditor } from '@/src/components/admin/StoreEditors';
 import {
   BarChart,
   Bar,
@@ -72,7 +73,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
       tagline: newBrandTagline || 'Trusted Energy Partner',
       description: `${newBrandName} high-reliability automotive and backup batteries.`,
       warrantyHighlight: newBrandWarranty,
-      accentColor: '#2563EB',
+      accentColor: '#12843D',
       isFeatured: true,
     });
     toast.success(`Added brand ${newBrandName}`);
@@ -139,7 +140,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Category
                 </button>
@@ -190,7 +191,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Brand
                 </button>
@@ -307,7 +308,7 @@ export const AdminVehiclesPage: React.FC = () => {
                   });
                   toast.success(`Mapped ${makerName} ${modelName} to ${selectedProduct.sku}`);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Compatibility Mapping
               </button>
@@ -392,7 +393,7 @@ export const AdminVehiclesPage: React.FC = () => {
                   toast.success(`Added ${mk.name} ${newModelName}`);
                   setNewModelName('');
                 }}
-                className="px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold"
+                className="px-3.5 py-2 rounded-lg bg-brand-600 text-white text-xs font-semibold"
               >
                 Add Model
               </button>
@@ -440,7 +441,7 @@ export const AdminInventoryPage: React.FC = () => {
           <div key={w.id} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-1">
             <div className="text-sm font-bold text-slate-900">{w.name}</div>
             <div className="text-xs text-slate-500">{w.city}, {w.state} · Mgr: {w.manager}</div>
-            <div className="text-xs font-semibold text-[#2563EB] pt-2">
+            <div className="text-xs font-semibold text-brand-600 pt-2">
               {w.activeSkus} active SKUs · {w.capacityUnits} capacity
             </div>
           </div>
@@ -457,7 +458,7 @@ export const AdminInventoryPage: React.FC = () => {
                 type="button"
                 onClick={() => setFilter(k)}
                 className={`px-3 py-1.5 rounded-lg font-semibold ${
-                  filter === k ? 'bg-[#0B1220] text-white' : 'bg-slate-100 text-slate-700'
+                  filter === k ? 'bg-brand-dark text-white' : 'bg-slate-100 text-slate-700'
                 }`}
               >
                 {k.replace(/_/g, ' ').toUpperCase()}
@@ -516,7 +517,7 @@ export const AdminInventoryPage: React.FC = () => {
                             adjustStock(p.id, d, 'Manual Warehouse Replenishment', actorLabel);
                             toast.success(`Adjusted ${p.sku} by ${d > 0 ? '+' : ''}${d}`);
                           }}
-                          className="px-2.5 py-1 rounded bg-[#0B1220] text-white font-semibold"
+                          className="px-2.5 py-1 rounded bg-brand-dark text-white font-semibold"
                         >
                           Apply
                         </button>
@@ -540,7 +541,7 @@ export const AdminInventoryPage: React.FC = () => {
                   <span className="font-mono font-bold">{a.sku}</span> · {a.productName} ({a.reason})
                 </div>
                 <div className="font-semibold">
-                  {a.previousStock} → <span className="text-[#2563EB]">{a.newStock}</span> ({a.delta >= 0 ? `+${a.delta}` : a.delta})
+                  {a.previousStock} → <span className="text-brand-600">{a.newStock}</span> ({a.delta >= 0 ? `+${a.delta}` : a.delta})
                 </div>
               </div>
             ))}
@@ -816,7 +817,7 @@ export const AdminCustomersPage: React.FC = () => {
               <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                 <div>
                   <div className="font-bold text-slate-900">
-                    <span className="font-mono text-[#2563EB] mr-2">{t.ticketNumber}</span>
+                    <span className="font-mono text-brand-600 mr-2">{t.ticketNumber}</span>
                     {t.subject}
                   </div>
                   <div className="text-slate-500 mt-0.5">
@@ -908,7 +909,7 @@ export const AdminMarketingPage: React.FC = () => {
             <label className="block text-xs font-semibold text-slate-700 mb-1">Flat Discount (₹)</label>
             <input type="number" value={discountValue} onChange={(e) => setDiscountValue(Number(e.target.value))} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg tabular-nums" />
           </div>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold">
+          <button type="submit" className="px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold">
             Create Coupon
           </button>
         </form>
@@ -990,6 +991,7 @@ export const AdminContentPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-extrabold text-slate-900">Content, Guides & Storefront SEO</h1>
+      <ContentEditor/>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {canViewBlogs && (
           <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useOperationsStore } from '@/src/stores/useOperationsStore';
+import { checkDemoPassword, saveDemoPassword } from '@/src/utils/demoPassword';
 import { KeyRound, MailCheck, ShieldAlert, Smartphone, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/src/stores/useAuthStore';
@@ -13,7 +15,8 @@ export const CustomerAuthPage: React.FC = () => {
   const loginDemoCustomer = useAuthStore((s) => s.loginDemoCustomer);
   const triggerAutomationEvent = useEcosystemStore((s) => s.triggerAutomationEvent);
 
-  const [mode, setMode] = useState<AuthMode>('login');
+  const {pathname} = useLocation();
+  const [mode, setMode] = useState<AuthMode>(({ '/register':'register', '/forgot-password':'forgot', '/reset-password':'reset', '/verify-email':'verify_email' } as Record<string,AuthMode>)[pathname] || 'login');
   const [identifier, setIdentifier] = useState('aarav.mehta@demo.voltorapower.in');
   const [name, setName] = useState('Aarav Mehta');
   const [mobile, setMobile] = useState('9811000000');
@@ -21,16 +24,21 @@ export const CustomerAuthPage: React.FC = () => {
   const [otpInput, setOtpInput] = useState('');
   const [password, setPassword] = useState('Demo@1234');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const account = useOperationsStore.getState().customers.find(c=>c.email.toLowerCase()===identifier.trim().toLowerCase() || c.phone===identifier.trim());
     if (mode === 'login') {
-      loginDemoCustomer(identifier);
+      if (!account || !(await checkDemoPassword(account.id,password)) || !loginDemoCustomer(identifier)) return toast.error('Check your account and demo password.');
       toast.success('Signed in to demonstration customer account');
       navigate('/account');
     } else if (mode === 'register') {
-      loginDemoCustomer(identifier, name);
+      if (!name.trim() || !/^[6-9]\d{9}$/.test(mobile) || !password.trim()) return toast.error('Check your name, phone and demo password.');
+      if (!loginDemoCustomer(identifier,name,mobile)) return toast.error('Email or phone already registered.');
+      const profile = useAuthStore.getState().customerProfile;
+      await saveDemoPassword(profile.id,password);
       triggerAutomationEvent('customer_registered', {
         eventSignature: `customer_registered:${identifier}`,
+        customerId:profile.id,
         customerName: name,
         phone: mobile,
         vars: { customer_name: name, order_number: 'NEW-ACCOUNT', amount: '₹0' },
@@ -46,14 +54,17 @@ export const CustomerAuthPage: React.FC = () => {
           toast.error('Use demonstration OTP 123456');
           return;
         }
-        loginDemoCustomer(mobile);
+        if (!loginDemoCustomer(mobile)) return toast.error('Register this mobile number first.');
         toast.success('Mobile OTP verified (Demo)');
         navigate('/account');
       }
     } else if (mode === 'forgot') {
+      if (!account) return toast.error('Account not found.');
       toast.success('Demo password reset flow initiated');
       setMode('reset');
     } else if (mode === 'reset') {
+      if (!account || otpInput!=='123456') return toast.error('Enter the demo reset code 123456.');
+      await saveDemoPassword(account.id,password);
       toast.success('Demo password updated! You can now sign in.');
       setMode('login');
     } else if (mode === 'verify_email') {
@@ -66,9 +77,9 @@ export const CustomerAuthPage: React.FC = () => {
     <div className="max-w-lg mx-auto px-4 py-12 space-y-4">
       <SEOHead title="Customer Sign In (Demo)" noindex />
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
-          <ShieldAlert className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+      <div className="auth-card bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-brand-50 border border-brand-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-brand-900">
+          <ShieldAlert className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
           <span>
             Frontend demonstration authentication only. No real SMS OTPs, emails, or server sessions are created.
           </span>
@@ -89,7 +100,7 @@ export const CustomerAuthPage: React.FC = () => {
                 setOtpSent(false);
               }}
               className={`px-3 py-1.5 rounded-lg ${
-                mode === key ? 'bg-[#0B1220] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                mode === key ? 'bg-brand-dark text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
               {label}
@@ -100,7 +111,7 @@ export const CustomerAuthPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'login' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900">Customer Sign In</h1>
+              <h1 className="text-2xl font-bold text-slate-900">Customer Sign In</h1>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Email or Mobile</label>
                 <input
@@ -111,6 +122,9 @@ export const CustomerAuthPage: React.FC = () => {
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
+              <label className="block text-xs font-semibold">WhatsApp number
+                <input type="tel" required pattern="[6-9][0-9]{9}" value={mobile} onChange={e=>setMobile(e.target.value)} className="mt-1 w-full p-3 border rounded-lg" />
+              </label>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Demo Password</label>
                 <input
@@ -121,7 +135,7 @@ export const CustomerAuthPage: React.FC = () => {
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
-              <button type="submit" className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+              <button type="submit" className="w-full py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
                 Sign In to Demo Account
               </button>
             </>
@@ -129,8 +143,8 @@ export const CustomerAuthPage: React.FC = () => {
 
           {mode === 'register' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-blue-600" /> Create Demo Account
+              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-brand-600" /> Create Demo Account
               </h1>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
@@ -162,7 +176,7 @@ export const CustomerAuthPage: React.FC = () => {
                   className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
                 />
               </div>
-              <button type="submit" className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+              <button type="submit" className="w-full py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
                 Register Account (Demo)
               </button>
             </>
@@ -170,8 +184,8 @@ export const CustomerAuthPage: React.FC = () => {
 
           {mode === 'otp' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-blue-600" /> Mobile OTP Login (Demo)
+              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <Smartphone className="w-5 h-5 text-brand-600" /> Mobile OTP Login (Demo)
               </h1>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">10-Digit Mobile</label>
@@ -200,7 +214,7 @@ export const CustomerAuthPage: React.FC = () => {
                   />
                 </div>
               )}
-              <button type="submit" className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+              <button type="submit" className="w-full py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
                 {otpSent ? 'Verify Demo OTP' : 'Generate Demo OTP'}
               </button>
             </>
@@ -208,8 +222,8 @@ export const CustomerAuthPage: React.FC = () => {
 
           {mode === 'forgot' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-blue-600" /> Forgot Password (Demo)
+              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-brand-600" /> Forgot Password (Demo)
               </h1>
               <input
                 type="email"
@@ -218,7 +232,7 @@ export const CustomerAuthPage: React.FC = () => {
                 onChange={(e) => setIdentifier(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
               />
-              <button type="submit" className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+              <button type="submit" className="w-full py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
                 Continue to Reset Screen
               </button>
             </>
@@ -226,7 +240,8 @@ export const CustomerAuthPage: React.FC = () => {
 
           {mode === 'reset' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900">Set New Demo Password</h1>
+              <input aria-label="Reset code" placeholder="Demo reset code 123456" value={otpInput} onChange={e=>setOtpInput(e.target.value)} className="w-full p-3 border rounded-lg" />
+              <h1 className="text-2xl font-bold text-slate-900">Set New Demo Password</h1>
               <input
                 type="password"
                 required
@@ -234,7 +249,7 @@ export const CustomerAuthPage: React.FC = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg"
               />
-              <button type="submit" className="w-full py-3 rounded-xl bg-[#0B1220] text-white text-sm font-bold">
+              <button type="submit" className="w-full py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold">
                 Update Password (Demo)
               </button>
             </>
@@ -242,7 +257,7 @@ export const CustomerAuthPage: React.FC = () => {
 
           {mode === 'verify_email' && (
             <>
-              <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
                 <MailCheck className="w-5 h-5 text-emerald-600" /> Email Verification (Demo)
               </h1>
               <p className="text-sm text-slate-600">
@@ -278,7 +293,7 @@ export const CustomerAuthPage: React.FC = () => {
               toast.success('Switched to Aarav Mehta (VIP Customer)');
               navigate('/account');
             }}
-            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40"
+            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40"
           >
             <div className="font-bold text-slate-900">Aarav Mehta</div>
             <div className="text-[11px] text-slate-500">New Delhi · Custom Order Proofs</div>
@@ -286,11 +301,11 @@ export const CustomerAuthPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              loginDemoCustomer('priya.d@demo.voltorapower.in', 'Priya Deshmukh');
+              loginDemoCustomer('priya.deshmukh@demo.voltorapower.in', 'Priya Deshmukh');
               toast.success('Switched to Priya Deshmukh');
               navigate('/account');
             }}
-            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40"
+            className="text-left px-3 py-2.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40"
           >
             <div className="font-bold text-slate-900">Priya Deshmukh</div>
             <div className="text-[11px] text-slate-500">Pune · Solar & Inverter Account</div>

@@ -96,7 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
     [products]
   );
 
-  const COLORS = ['#0B1220', '#2563EB', '#16A34A', '#D97706', '#0284C7', '#4F46E5', '#DC2626'];
+  const COLORS = ['#061C13', '#12843D', '#16A34A', '#D97706', '#92D414', '#397575', '#DC2626'];
 
   return (
     <div className="space-y-6">
@@ -120,7 +120,7 @@ export const AdminDashboardPage: React.FC = () => {
               type="button"
               onClick={() => setDateRange(key as '7d' | '30d' | '90d' | 'all')}
               className={`px-3 py-1.5 rounded-lg transition-colors ${
-                dateRange === key ? 'bg-[#0B1220] text-white' : 'text-slate-600 hover:text-slate-900'
+                dateRange === key ? 'bg-brand-dark text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {label}
@@ -130,12 +130,12 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 tabular-nums">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 tabular-nums">
         {canViewRevenue && (
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
             <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Demo Revenue</span>
-              <ShoppingBag className="w-4 h-4 text-blue-600" />
+              <ShoppingBag className="w-4 h-4 text-brand-600" />
             </div>
             <div className="text-xl font-extrabold text-slate-900">{formatINR(stats.revenue)}</div>
             <div className="text-[11px] text-emerald-700 font-medium">{stats.totalOrders} total orders</div>
@@ -159,7 +159,7 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
             <div className="text-xs text-slate-500 flex items-center justify-between">
               <span>Pending / Active Orders</span>
-              <Users className="w-4 h-4 text-blue-600" />
+              <Users className="w-4 h-4 text-brand-600" />
             </div>
             <div className="text-xl font-extrabold text-slate-900">{stats.pendingOrders}</div>
             <div className="text-[11px] text-slate-500">{stats.totalCustomers} demo customers</div>
@@ -203,11 +203,11 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={revenueChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                   <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip formatter={(val) => formatINR(Number(val ?? 0))} />
-                  <Bar dataKey="revenue" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="revenue" fill="#12843D" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -247,7 +247,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Top-Selling Batteries</h2>
               <Can permission="products.view">
-                <Link to="/admin/products" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link to="/admin/products" className="text-xs font-semibold text-brand-600 hover:underline">
                   Manage Products →
                 </Link>
               </Can>
@@ -276,7 +276,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <AlertTriangle className="w-4 h-4 text-amber-600" /> Low & Out-of-Stock Alerts
               </h2>
               <Can permission="inventory.view">
-                <Link to="/admin/inventory" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link to="/admin/inventory" className="text-xs font-semibold text-brand-600 hover:underline">
                   Adjust Stock →
                 </Link>
               </Can>
@@ -302,7 +302,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Recent Orders</h2>
               <Can permission="orders.view">
-                <Link to="/admin/orders" className="text-xs font-semibold text-blue-600 hover:underline">
+                <Link to="/admin/orders" className="text-xs font-semibold text-brand-600 hover:underline">
                   All Orders →
                 </Link>
               </Can>
@@ -316,7 +316,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                   <div className="text-right">
                     <div className="font-bold text-slate-900">{formatINR(o.totalAmount)}</div>
-                    <div className="text-[11px] uppercase font-semibold text-blue-700">{o.orderStatus.replace(/_/g, ' ')}</div>
+                    <div className="text-[11px] uppercase font-semibold text-brand-700">{o.orderStatus.replace(/_/g, ' ')}</div>
                   </div>
                 </div>
               ))}

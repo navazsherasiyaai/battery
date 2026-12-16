@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { configureProduct, today, quoteShipping } from '@/src/utils/commerce';
+import { useEcosystemStore } from '@/src/stores/useEcosystemStore';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -11,6 +13,7 @@ import {
   PhoneCall,
   Plus,
   RefreshCw,
+  Ruler,
   ShieldCheck,
   ShoppingCart,
   Star,
@@ -25,7 +28,7 @@ import { useCatalogueStore } from '@/src/stores/useCatalogueStore';
 import { useCartStore } from '@/src/stores/useCartStore';
 import { useOperationsStore } from '@/src/stores/useOperationsStore';
 import { SEOHead } from '@/src/components/common/SEOHead';
-import { BatteryArtwork } from '@/src/components/common/BatteryArtwork';
+import { BatteryArtwork, isProductImage } from '@/src/components/common/BatteryArtwork';
 import { ProductCard } from '@/src/components/ecommerce/ProductCard';
 import { ExchangeCalculatorWidget } from '@/src/components/ecommerce/ExchangeCalculatorWidget';
 import { calculateDiscountPct, formatDate, formatINR } from '@/src/utils/formatters';
@@ -58,13 +61,14 @@ export const ProductDetailPage: React.FC = () => {
   const selectedPincode = useCartStore((s) => s.selectedPincode);
 
   const serviceCities = useOperationsStore((s) => s.serviceCities);
+  const zones=useEcosystemStore(s=>s.deliveryZones);
+  const city=useCartStore(s=>s.selectedCity);
   const reviews = useOperationsStore((s) => s.reviews);
   const faqs = useOperationsStore((s) => s.faqs);
 
-  const product = useMemo(
-    () => products.find((p) => p.slug === slug) || products[0],
-    [products, slug]
-  );
+  const base = products.find(p => p.slug === slug && p.status === 'published');
+  const [option, setOption] = useState('');
+  const product = base && configureProduct(base, option);
 
   const [selectedThumb, setSelectedThumb] = useState(0);
   const [zoomed, setZoomed] = useState(false);
@@ -73,7 +77,7 @@ export const ProductDetailPage: React.FC = () => {
   const [includeInstallation, setIncludeInstallation] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [deliveryMethod, setDeliveryMethod] = useState<'standard' | 'express' | 'store_pickup'>('standard');
-  const [installDate, setInstallDate] = useState('2026-12-03');
+  const [installDate, setInstallDate] = useState(today(1));
   const [installSlot, setInstallSlot] = useState('10:00 AM – 01:00 PM');
   const [pincodeInput, setPincodeInput] = useState(selectedPincode);
   const [pincodeResult, setPincodeResult] = useState<string>('');
@@ -88,6 +92,7 @@ export const ProductDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (product?.id) {
+      setOption('');
       recordRecentlyViewed(product.id);
       setWithExchange(product.exchangeAvailable);
       setIncludeInstallation(product.installationAvailable);
@@ -100,7 +105,7 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900">Battery Not Found</h1>
-        <Link to="/shop" className="inline-block px-5 py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold">
+        <Link to="/shop" className="inline-block px-5 py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold">
           Back to Shop
         </Link>
       </div>
@@ -110,11 +115,13 @@ export const ProductDetailPage: React.FC = () => {
   const effectiveExchange = product.exchangeAvailable && withExchange;
   const effectiveInstall = product.installationAvailable && includeInstallation;
   const activeUnitPrice = effectiveExchange ? product.priceWithExchange : product.sellingPrice;
+  const gallery = Array.from(new Set([product.featuredImage,...(product.galleryImages ?? [])].filter(isProductImage)));
   const discountPct = calculateDiscountPct(product.mrp, product.sellingPrice);
   const isWishlisted = wishlistIds.includes(product.id);
   const isCompared = compareIds.includes(product.id);
 
   const matchedCity = serviceCities.find((c) => c.pincodes.includes(pincodeInput.trim()));
+  const shipping = quoteShipping(matchedCity?.city||city,activeUnitPrice*quantity,zones,serviceCities);
 
   const handlePincodeCheck = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,13 +129,14 @@ export const ProductDetailPage: React.FC = () => {
       setPincodeResult('Enter a valid 6-digit Indian pincode.');
       return;
     }
-    if (matchedCity) {
+    if (matchedCity && shipping.available) {
+      useCartStore.getState().setLocation(matchedCity.city,pincodeInput.trim());
       setPincodeResult(
         `Demo Delivery Available in ${matchedCity.city}, ${matchedCity.state}: ${matchedCity.standardDeliveryEta} · Installation Available.`
       );
     } else {
       setPincodeResult(
-        `Standard courier dispatch estimated in 2–4 days for ${pincodeInput} (Demo availability data).`
+        'Delivery coverage unconfirmed. Check your city at checkout or select pickup.'
       );
     }
   };
@@ -212,15 +220,18 @@ export const ProductDetailPage: React.FC = () => {
           <div className="relative bg-white border border-slate-200 rounded-2xl p-4 overflow-hidden">
             <div className={`transition-transform duration-300 ${zoomed ? 'scale-125 cursor-zoom-out' : 'cursor-zoom-in'}`} onClick={() => setZoomed((z) => !z)}>
               <BatteryArtwork
+                product={product}
+                src={gallery[selectedThumb]}
                 brandName={product.brandName}
                 categorySlug={product.categorySlug}
                 capacityAh={product.capacityAh}
                 voltage={product.voltage}
-                modelNumber={selectedThumb === 1 ? `${product.capacityAh}Ah · ${product.dimensions.length}mm` : product.modelNumber}
+                modelNumber={product.modelNumber}
                 className="h-80 sm:h-96"
               />
             </div>
 
+            {!gallery.length && selectedThumb > 0 && <p className="text-sm text-center font-semibold bg-slate-100 rounded-lg p-3 relative">{selectedThumb===1 ? [product.dimensions.length, product.dimensions.width, product.dimensions.height].join(" × ")+" mm" : product.totalWarrantyMonths+" months · "+product.batteryTechnology}</p>}
             <div className="absolute top-4 right-4 flex gap-2">
               <button
                 type="button"
@@ -242,23 +253,30 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-            {['Front Chassis', 'Dimensions View', 'Warranty & Tech'].map((label, idx) => (
+            {(gallery.length ? gallery.map((_,i)=>'Photo '+(i+1)) : ['Overview', 'Dimensions', 'Warranty & Tech']).map((label, idx) => (
               <button
                 key={label}
                 type="button"
-                onClick={() => setSelectedThumb(idx)}
+                aria-pressed={selectedThumb === idx}
+                onClick={() => { setSelectedThumb(idx); setZoomed(false); }}
                 className={`p-2 rounded-xl border text-center transition-colors ${
-                  selectedThumb === idx ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'
+                  selectedThumb === idx ? 'border-brand-600 bg-brand-50/50' : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
-                <BatteryArtwork
+                {!gallery.length && idx > 0 ? (
+                  <div className="h-16 mb-1 grid place-items-center text-brand-600">
+                    {idx === 1 ? <Ruler size={30} /> : <ShieldCheck size={30} />}
+                  </div>
+                ) : <BatteryArtwork
+                  product={product}
+                  src={gallery[idx]}
                   brandName={product.brandName}
                   categorySlug={product.categorySlug}
                   capacityAh={product.capacityAh}
                   voltage={product.voltage}
                   compact
                   className="h-16 mb-1"
-                />
+                />}
                 <span className="text-[11px] font-medium text-slate-700">{label}</span>
               </button>
             ))}
@@ -283,6 +301,12 @@ export const ProductDetailPage: React.FC = () => {
             </h1>
 
             <p className="text-sm text-slate-600">{product.shortDescription}</p>
+            {!!base?.options?.length && <label className="block text-xs font-semibold">Configuration
+              <select value={option} onChange={e=>setOption(e.target.value)} className="block w-full p-3 mt-2 rounded-xl bg-white border border-slate-300 text-sm">
+                <option value="">Standard · {formatINR(base.sellingPrice)}</option>
+                {base.options.map(o=><option key={o.label} value={o.label}>{o.label} · {formatINR(o.price)}</option>)}
+              </select>
+            </label>}
 
             <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
               <span className={product.stock > 0 ? 'text-emerald-700 font-semibold' : 'text-red-600 font-semibold'}>
@@ -316,15 +340,15 @@ export const ProductDetailPage: React.FC = () => {
                     type="button"
                     onClick={() => setWithExchange(true)}
                     className={`p-4 rounded-xl border text-left transition-colors ${
-                      withExchange ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50'
+                      withExchange ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                        <RefreshCw className="w-4 h-4 text-blue-600" />
+                        <RefreshCw className="w-4 h-4 text-brand-600" />
                         With Old Battery Exchange
                       </span>
-                      <span className="text-sm font-extrabold text-blue-700 tabular-nums">
+                      <span className="text-sm font-extrabold text-brand-700 tabular-nums">
                         {formatINR(product.priceWithExchange)}
                       </span>
                     </div>
@@ -337,7 +361,7 @@ export const ProductDetailPage: React.FC = () => {
                     type="button"
                     onClick={() => setWithExchange(false)}
                     className={`p-4 rounded-xl border text-left transition-colors ${
-                      !withExchange ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:bg-slate-50'
+                      !withExchange ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -381,7 +405,7 @@ export const ProductDetailPage: React.FC = () => {
           <div className="border border-slate-200 rounded-xl p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <MapPin className="w-4 h-4 text-blue-600" />
+                <MapPin className="w-4 h-4 text-brand-600" />
                 Delivery & Doorstep Installation Check (Demo)
               </div>
               <form onSubmit={handlePincodeCheck} className="flex gap-2">
@@ -401,12 +425,12 @@ export const ProductDetailPage: React.FC = () => {
                 </button>
               </form>
             </div>
-            {pincodeResult && <p className="text-xs text-blue-700 font-medium">{pincodeResult}</p>}
+            {pincodeResult && <p className="text-xs text-brand-700 font-medium">{pincodeResult}</p>}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
               {[
-                ['standard', 'Standard Delivery', product.deliveryCharge === 0 ? 'Free' : formatINR(product.deliveryCharge)],
-                ['express', 'Express Delivery', '₹199'],
+                ['standard', 'Standard Delivery',formatINR(shipping.standard)],
+                ['express', 'Express Delivery',formatINR(shipping.express)],
                 ['store_pickup', 'Store Pickup', 'Free'],
               ].map(([key, title, price]) => (
                 <button
@@ -414,7 +438,7 @@ export const ProductDetailPage: React.FC = () => {
                   type="button"
                   onClick={() => setDeliveryMethod(key as 'standard' | 'express' | 'store_pickup')}
                   className={`p-2.5 rounded-lg border text-left ${
-                    deliveryMethod === key ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200'
+                    deliveryMethod === key ? 'border-brand-600 bg-brand-50/50' : 'border-slate-200'
                   }`}
                 >
                   <div className="font-semibold text-slate-900">{title}</div>
@@ -427,7 +451,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="pt-2 border-t border-slate-100 space-y-3">
                 <label className="flex items-center justify-between cursor-pointer">
                   <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                    <Wrench className="w-4 h-4 text-blue-600" />
+                    <Wrench className="w-4 h-4 text-brand-600" />
                     Include Doorstep Installation & Alternator Voltage Check
                   </span>
                   <span className="flex items-center gap-2">
@@ -436,7 +460,7 @@ export const ProductDetailPage: React.FC = () => {
                       type="checkbox"
                       checked={includeInstallation}
                       onChange={(e) => setIncludeInstallation(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600"
+                      className="rounded border-slate-300 text-brand-600"
                     />
                   </span>
                 </label>
@@ -507,13 +531,14 @@ export const ProductDetailPage: React.FC = () => {
                     withExchange: effectiveExchange,
                     includeInstallation: effectiveInstall,
                     installationDate: installDate,
+                    deliveryMethod,
                     installationSlot: installSlot,
                   });
                   toast.success(`Added ${quantity} × ${product.name} to cart`);
                 }}
-                className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0B1220] text-white text-sm font-bold hover:bg-slate-800 disabled:opacity-50"
+                className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-brand-dark text-white text-sm font-bold hover:bg-slate-800 disabled:opacity-50"
               >
-                <ShoppingCart className="w-4 h-4 text-[#B9F227]" />
+                <ShoppingCart className="w-4 h-4 text-brand-lime" />
                 Add to Cart
               </button>
 
@@ -526,12 +551,13 @@ export const ProductDetailPage: React.FC = () => {
                     withExchange: effectiveExchange,
                     includeInstallation: effectiveInstall,
                     installationDate: installDate,
+                    deliveryMethod,
                     installationSlot: installSlot,
                     openDrawer: false,
                   });
                   navigate('/checkout');
                 }}
-                className="flex-1 min-w-[140px] px-6 py-3.5 rounded-xl bg-[#2563EB] text-white text-sm font-bold hover:bg-blue-700 disabled:opacity-50"
+                className="flex-1 min-w-[140px] px-6 py-3.5 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold hover:bg-lime-hover disabled:opacity-50"
               >
                 Buy Now
               </button>
@@ -560,7 +586,7 @@ export const ProductDetailPage: React.FC = () => {
                   else toast.success(res.message);
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border ${
-                  isCompared ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-700'
+                  isCompared ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-700'
                 }`}
               >
                 <GitCompare className="w-3.5 h-3.5" />
@@ -572,7 +598,7 @@ export const ProductDetailPage: React.FC = () => {
                 onClick={() => setExpertModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
               >
-                <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
+                <PhoneCall className="w-3.5 h-3.5 text-brand-600" />
                 Request Expert Assistance
               </button>
 
@@ -629,7 +655,7 @@ export const ProductDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCheckCompatibility}
-                  className="px-4 py-1.5 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="px-4 py-1.5 rounded-lg bg-brand-lime text-brand-dark text-xs font-semibold"
                 >
                   Verify Fitment
                 </button>
@@ -669,7 +695,7 @@ export const ProductDetailPage: React.FC = () => {
               onClick={() => setActiveTab(key as TabKey)}
               className={`px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
                 activeTab === key
-                  ? 'border-blue-600 text-blue-700'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -766,11 +792,11 @@ export const ProductDetailPage: React.FC = () => {
           {activeTab === 'delivery' && (
             <div className="space-y-3 max-w-2xl">
               <div className="flex items-center gap-2 font-bold text-slate-900">
-                <Truck className="w-5 h-5 text-blue-600" />
+                <Truck className="w-5 h-5 text-brand-600" />
                 Same-Day / Scheduled Delivery & Fitment (Demo)
               </div>
               <p>
-                Standard delivery charge: {product.deliveryCharge === 0 ? 'Free' : formatINR(product.deliveryCharge)}. Doorstep installation fee: {product.installationAvailable ? formatINR(product.installationCharge) : 'Not applicable'}.
+                Standard delivery charge: {formatINR(shipping.standard)}. Doorstep installation fee: {product.installationAvailable ? formatINR(product.installationCharge) : 'Not applicable'}.
               </p>
             </div>
           )}
@@ -778,7 +804,7 @@ export const ProductDetailPage: React.FC = () => {
           {activeTab === 'returns' && (
             <div className="space-y-2 max-w-2xl">
               <p>
-                Sealed, uninstalled batteries can be returned or exchanged within 7 days of delivery if an incorrect model was shipped. Refer to our <Link to="/return-policy" className="text-blue-600 underline">Return & Refund Policy</Link> (Draft).
+                Sealed, uninstalled batteries can be returned or exchanged within 7 days of delivery if an incorrect model was shipped. Refer to our <Link to="/return-policy" className="text-brand-600 underline">Return & Refund Policy</Link> (Draft).
               </p>
             </div>
           )}
@@ -851,6 +877,8 @@ export const ProductDetailPage: React.FC = () => {
           </button>
           <div className="bg-white rounded-2xl p-8 max-w-2xl w-full">
             <BatteryArtwork
+              product={product}
+              src={gallery[selectedThumb]}
               brandName={product.brandName}
               categorySlug={product.categorySlug}
               capacityAh={product.capacityAh}
@@ -894,7 +922,7 @@ export const ProductDetailPage: React.FC = () => {
               />
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-lg bg-[#0B1220] text-white text-sm font-semibold"
+                className="w-full py-2.5 rounded-lg bg-brand-lime text-brand-dark text-sm font-semibold"
               >
                 Request Callback
               </button>

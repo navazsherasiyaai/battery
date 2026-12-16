@@ -7,9 +7,9 @@ import { WhatsAppChatWidget } from '@/src/components/storefront/WhatsAppChatWidg
 
 export const StorefrontLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC]">
+    <div className="storefront min-h-screen flex flex-col bg-canvas">
       <StorefrontHeader />
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         <Outlet />
       </main>
       <StorefrontFooter />

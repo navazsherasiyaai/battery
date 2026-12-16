@@ -2,10 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
   CheckCircle2,
   ChevronDown,
-  CreditCard,
   MapPin,
   RefreshCw,
   Search,
@@ -13,6 +11,7 @@ import {
   Star,
   Truck,
   Wrench,
+  ScanSearch,
   Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -35,6 +34,7 @@ export const HomePage: React.FC = () => {
   const brands = useCatalogueStore((s) => s.brands);
   const serviceCities = useOperationsStore((s) => s.serviceCities);
   const blogs = useOperationsStore((s) => s.blogs);
+  const homepage = useOperationsStore((s) => s.homepage);
   const faqs = useOperationsStore((s) => s.faqs);
   const reviews = useOperationsStore((s) => s.reviews);
   const subscribeNewsletter = useOperationsStore((s) => s.subscribeNewsletter);
@@ -45,10 +45,7 @@ export const HomePage: React.FC = () => {
   const [openFaqId, setOpenFaqId] = useState<string>(faqs[0]?.id || '');
   const [newsletterEmail, setNewsletterEmail] = useState('');
 
-  const publishedProducts = useMemo(
-    () => products.filter((p) => p.status === 'published'),
-    [products]
-  );
+  const publishedProducts = useMemo(() => products.filter((p) => p.status === 'published'), [products]);
 
   const bestSellers = useMemo(
     () =>
@@ -81,7 +78,7 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div>
+    <div className="home">
       <SEOHead
         title={`${BRAND_CONFIG.brandName} — Genuine Automotive, Inverter, Solar & EV Batteries`}
         description={BRAND_CONFIG.description}
@@ -90,6 +87,7 @@ export const HomePage: React.FC = () => {
           '@context': 'https://schema.org',
           '@type': 'Organization',
           name: BRAND_CONFIG.brandName,
+          logo: BRAND_CONFIG.domain + '/brand/original.png',
           url: BRAND_CONFIG.domain,
           contactPoint: {
             '@type': 'ContactPoint',
@@ -99,144 +97,110 @@ export const HomePage: React.FC = () => {
         }}
       />
 
-      {/* Section 1: Premium Split-Layout Hero */}
-      <section className="bg-[#0B1220] text-white border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="text-xs font-semibold text-[#B9F227] tracking-wide">
-              Automotive · Home Inverter · Solar · EV Power Solutions
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-layout frame">
+          <div className="hero-copy">
+            <div className="hero-kicker">
+              <Zap size={16} fill="currentColor" aria-hidden="true" />
+              Premium battery solutions
             </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold leading-[1.08] tracking-tight text-balance">
-              Power Every Journey.
+            <h1 id="hero-title">
+              {homepage?.headline && homepage.headline !== 'Power You Can Trust.' ? (
+                homepage.headline
+              ) : (
+                <>
+                  Power You <em>Can Trust.</em>
+                </>
+              )}
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              Discover OEM-matched batteries for cars, two-wheelers, commercial fleets, home inverters, and solar setups—complete with upfront old battery exchange rebates and scheduled doorstep installation.
+            <p>
+              {homepage?.description ||
+                'Genuine batteries for your car, bike and home, with doorstep installation and instant old battery exchange.'}
             </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#B9F227] text-[#0B1220] text-sm font-bold hover:brightness-95 transition-all whitespace-nowrap"
-              >
-                Shop Batteries
-                <ArrowRight className="w-4 h-4" />
+            <div className="hero-actions">
+              <Link to="/shop">
+                {homepage?.action || 'Shop Batteries'} <ArrowRight size={19} />
               </Link>
-              <a
-                href="#battery-finder"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 transition-colors whitespace-nowrap"
-              >
-                <Zap className="w-4 h-4 text-[#B9F227]" />
-                Find My Battery
+              <a href="#battery-finder">
+                <ScanSearch size={19} /> Find My Battery
               </a>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800/80 max-w-lg text-xs">
-              <div>
-                <div className="font-bold text-white text-sm">100% Genuine</div>
-                <div className="text-slate-400 mt-0.5">Factory-sealed OEM units</div>
-              </div>
-              <div>
-                <div className="font-bold text-white text-sm">Official Warranty</div>
-                <div className="text-slate-400 mt-0.5">Free + pro-rata coverage</div>
-              </div>
-              <div>
-                <div className="font-bold text-white text-sm">Doorstep Fitment</div>
-                <div className="text-slate-400 mt-0.5">Old battery exchange</div>
-              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="grid grid-cols-2 gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
-              <div className="bg-white rounded-xl p-3 text-slate-900 space-y-2">
-                <BatteryArtwork
-                  brandName="Amaron"
-                  categorySlug="car-batteries"
-                  capacityAh={45}
-                  voltage={12}
-                  modelNumber="PRO 55B24LS"
-                  className="h-36"
-                  compact
-                />
-                <div className="text-xs font-bold text-slate-900 truncate">Car & SUV Start-Stop</div>
-                <div className="text-[11px] text-slate-500">35Ah – 80Ah DIN/JIS</div>
-              </div>
-
-              <div className="bg-white rounded-xl p-3 text-slate-900 space-y-2">
-                <BatteryArtwork
-                  brandName="Luminous"
-                  categorySlug="inverter-batteries"
-                  capacityAh={150}
-                  voltage={12}
-                  modelNumber="RC 18000"
-                  className="h-36"
-                  compact
-                />
-                <div className="text-xs font-bold text-slate-900 truncate">Tall Tubular Backup</div>
-                <div className="text-[11px] text-slate-500">120Ah – 220Ah Deep Cycle</div>
-              </div>
-
-              <div className="bg-white rounded-xl p-3 text-slate-900 space-y-2">
-                <BatteryArtwork
-                  brandName="Exide"
-                  categorySlug="bike-batteries"
-                  capacityAh={6}
-                  voltage={12}
-                  modelNumber="XPLORE XLTZ7"
-                  className="h-32"
-                  compact
-                />
-                <div className="text-xs font-bold text-slate-900 truncate">Two-Wheeler VRLA</div>
-                <div className="text-[11px] text-slate-500">Factory-Charged AGM</div>
-              </div>
-
-              <div className="bg-white rounded-xl p-3 text-slate-900 space-y-2">
-                <BatteryArtwork
-                  brandName="Okaya"
-                  categorySlug="ev-batteries"
-                  capacityAh={100}
-                  voltage={48}
-                  modelNumber="SOLAR & EV LFP"
-                  className="h-32"
-                  compact
-                />
-                <div className="text-xs font-bold text-slate-900 truncate">Solar & EV Lithium</div>
-                <div className="text-[11px] text-slate-500">Smart BMS · C10 Rated</div>
-              </div>
+          <div className="hero-scene">
+            <img
+              className="hero-car"
+              src="/brand/mumbai-drive.webp"
+              srcSet="/brand/mumbai-drive-small.webp 1120w, /brand/mumbai-drive.webp 1774w"
+              sizes="(max-width: 767px) 148vw, (max-width: 1023px) 100vw, 88vw"
+              width={1774}
+              height={887}
+              alt=""
+              fetchPriority="high"
+            />
+            <div className="hero-products">
+              {[
+                { photo: 'hiway', slug: 'truck', label: 'Commercial batteries', width: 698, height: 349 },
+                { photo: 'pro', slug: 'car', label: 'Car batteries', width: 587, height: 680 },
+                { photo: 'rider', slug: 'bike', label: 'Bike batteries', width: 637, height: 680 },
+              ].map(({ photo, slug, label, width, height }) => (
+                <Link
+                  key={photo}
+                  to={'/batteries/' + slug + '-batteries'}
+                  className={'hero-product hero-' + photo}
+                  aria-label={'Shop ' + label.toLowerCase()}
+                >
+                  <img
+                    src={'/batteries/' + photo + '.webp'}
+                    alt=""
+                    width={width}
+                    height={height}
+                    fetchPriority="high"
+                  />
+                  <span aria-hidden="true">
+                    {label} <ArrowRight size={14} />
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 2: Advanced Battery Finder */}
-      <div id="battery-finder" className="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+      <div id="battery-finder" className="frame relative">
         <BatteryFinderWidget />
       </div>
 
-      {/* Section 3: Trust & Service Highlights */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { icon: Award, title: 'Genuine Branded', desc: 'Authorized distributor sourcing' },
-            { icon: ShieldCheck, title: 'Brand Warranty', desc: 'Digital GST & serial tracking' },
-            { icon: Truck, title: 'Fast Delivery', desc: 'Scheduled city hub dispatch' },
-            { icon: Wrench, title: 'Pro Installation', desc: 'Alternator & load check' },
-            { icon: CreditCard, title: 'Secure Checkout', desc: 'UPI, Cards, NetBanking & COD' },
-            { icon: RefreshCw, title: 'Battery Exchange', desc: 'Instant scrap trade-in rebate' },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-2"
-              >
-                <Icon className="w-5 h-5 text-blue-600" />
-                <div className="text-sm font-bold text-slate-900">{item.title}</div>
-                <div className="text-xs text-slate-500">{item.desc}</div>
-              </div>
-            );
-          })}
-        </div>
+      <section className="service-strip frame" aria-label="Our services">
+        {[
+          { icon: ShieldCheck, title: '100% Genuine', desc: 'Factory-sealed batteries', to: '/brands' },
+          {
+            icon: Truck,
+            title: 'Doorstep Delivery',
+            desc: 'Scheduled in your city',
+            to: '/serviceable-locations',
+          },
+          {
+            icon: Wrench,
+            title: 'Expert Installation',
+            desc: 'Fitment and load checks',
+            to: '/installation-services',
+          },
+          {
+            icon: RefreshCw,
+            title: 'Old Battery Exchange',
+            desc: 'Instant trade-in savings',
+            to: '/battery-exchange',
+          },
+        ].map(({ icon: Icon, title, desc, to }) => (
+          <Link key={to} to={to}>
+            <Icon strokeWidth={1.7} />
+            <div>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </div>
+          </Link>
+        ))}
       </section>
 
       {/* Section 4: Shop by Category */}
@@ -245,10 +209,14 @@ export const HomePage: React.FC = () => {
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Shop by Category</h2>
             <p className="text-sm text-slate-600 mt-1">
-              Purpose-built power solutions across automotive, home backup, solar, and industrial applications.
+              Purpose-built power solutions across automotive, home backup, solar, and industrial
+              applications.
             </p>
           </div>
-          <Link to="/categories" className="text-sm font-semibold text-blue-600 hover:underline whitespace-nowrap">
+          <Link
+            to="/categories"
+            className="text-sm font-semibold text-brand-600 hover:underline whitespace-nowrap"
+          >
             View All Categories →
           </Link>
         </div>
@@ -260,28 +228,15 @@ export const HomePage: React.FC = () => {
               <Link
                 key={cat.id}
                 to={`/batteries/${cat.slug}`}
-                className="group bg-white border border-slate-200 rounded-xl p-4 hover:border-blue-400 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+                className="category-card group bg-white border border-slate-200 rounded-xl p-4 hover:border-brand-400 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
               >
-                <BatteryArtwork
-                  brandName={
-                    cat.slug === 'inverter-batteries' || cat.slug === 'solar-batteries'
-                      ? 'Luminous'
-                      : cat.slug === 'ev-batteries'
-                        ? 'Okaya'
-                        : cat.slug === 'car-batteries'
-                          ? 'Amaron'
-                          : 'Exide'
-                  }
-                  categorySlug={cat.slug}
-                  className="h-36"
-                  compact
-                />
+                <BatteryArtwork brandName="" categorySlug={cat.slug} className="h-40" compact />
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
                       {cat.name}
                     </h3>
-                    <span className="text-xs font-mono text-slate-500">{count} SKUs</span>
+                    <span className="text-xs font-mono text-slate-500">{count} models</span>
                   </div>
                   <p className="text-xs text-slate-500 mt-1 line-clamp-2">{cat.description}</p>
                 </div>
@@ -300,12 +255,15 @@ export const HomePage: React.FC = () => {
               10 leading automotive and energy storage manufacturers in one unified catalogue.
             </p>
           </div>
-          <Link to="/brands" className="text-sm font-semibold text-blue-600 hover:underline whitespace-nowrap">
+          <Link
+            to="/brands"
+            className="text-sm font-semibold text-brand-600 hover:underline whitespace-nowrap"
+          >
             Explore All Brands →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="brand-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {brands.map((brand) => (
             <Link
               key={brand.id}
@@ -313,16 +271,14 @@ export const HomePage: React.FC = () => {
               className="bg-white border border-slate-200 rounded-xl p-4 hover:border-slate-400 transition-colors flex flex-col justify-between gap-2"
             >
               <div className="flex items-center justify-between">
-                <span className="text-base font-extrabold tracking-tight text-slate-900">
-                  {brand.name}
-                </span>
+                <span className="text-base font-extrabold tracking-tight text-slate-900">{brand.name}</span>
                 <span
                   className="w-2.5 h-2.5 rounded-sm shrink-0"
                   style={{ backgroundColor: brand.accentColor }}
                 />
               </div>
               <p className="text-xs text-slate-500 line-clamp-1">{brand.tagline}</p>
-              <span className="text-[11px] font-medium text-blue-700">{brand.warrantyHighlight}</span>
+              <span className="text-[11px] font-medium text-brand-700">{brand.warrantyHighlight}</span>
             </Link>
           ))}
         </div>
@@ -334,10 +290,11 @@ export const HomePage: React.FC = () => {
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Best-Selling Batteries</h2>
             <p className="text-sm text-slate-600 mt-1">
-              High-demand starter and tubular batteries with transparent MRP, selling price, and exchange savings.
+              High-demand starter and tubular batteries with transparent MRP, selling price, and exchange
+              savings.
             </p>
           </div>
-          <Link to="/shop" className="text-sm font-semibold text-blue-600 hover:underline whitespace-nowrap">
+          <Link to="/shop" className="text-sm font-semibold text-brand-600 hover:underline whitespace-nowrap">
             Shop Full Catalogue →
           </Link>
         </div>
@@ -351,33 +308,34 @@ export const HomePage: React.FC = () => {
 
       {/* Section 7: Old Battery Exchange */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900 text-white rounded-2xl p-6 sm:p-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center exchange-panel bg-slate-900 text-white rounded-2xl p-6 sm:p-10">
           <div className="lg:col-span-6 space-y-5">
-            <span className="text-xs font-semibold text-[#B9F227]">Eco-Compliant Trade-In</span>
+            <span className="text-xs font-semibold text-brand-lime">Eco-Compliant Trade-In</span>
             <h2 className="text-2xl sm:text-3xl font-bold text-balance">
               Save Up to 25% with Old Battery Exchange
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Do not leave dead lead-acid batteries idle. Trade in your old car, bike, or inverter battery at checkout and receive an instant discount upon delivery pickup.
+              Do not leave dead lead-acid batteries idle. Trade in your old car, bike, or inverter battery at
+              checkout and receive an instant discount upon delivery pickup.
             </p>
             <ol className="space-y-2.5 text-sm text-slate-200">
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#B9F227] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-lime shrink-0" />
                 1. Select your new battery and choose “With Old Battery Exchange”
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#B9F227] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-lime shrink-0" />
                 2. See your eligible trade-in discount applied upfront in cart
               </li>
               <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#B9F227] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand-lime shrink-0" />
                 3. Technician inspects capacity & casing during doorstep delivery
               </li>
             </ol>
             <div className="pt-1">
               <Link
                 to="/battery-exchange"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#B9F227] text-[#0B1220] text-sm font-bold hover:brightness-95"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold hover:brightness-95"
               >
                 Calculate Exchange Value
                 <ArrowRight className="w-4 h-4" />
@@ -400,12 +358,15 @@ export const HomePage: React.FC = () => {
               Demonstration coupon codes you can apply directly in the cart and checkout.
             </p>
           </div>
-          <Link to="/offers" className="text-sm font-semibold text-blue-600 hover:underline whitespace-nowrap">
+          <Link
+            to="/offers"
+            className="text-sm font-semibold text-brand-600 hover:underline whitespace-nowrap"
+          >
             All Coupons & Deals →
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="offer-grid grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
             {
               title: 'Car & SUV Battery Upgrade',
@@ -431,13 +392,15 @@ export const HomePage: React.FC = () => {
               className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
-                <div className="text-xs font-mono font-bold text-blue-700">CODE: {offer.code}</div>
+                <div className="offer-code text-xs font-mono font-bold text-brand-700">
+                  CODE: {offer.code}
+                </div>
                 <h3 className="text-lg font-bold text-slate-900">{offer.title}</h3>
                 <p className="text-sm text-slate-600">{offer.desc}</p>
               </div>
               <Link
                 to={offer.to}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-blue-600"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:text-brand-600"
               >
                 Explore Eligible Batteries <ArrowRight className="w-4 h-4" />
               </Link>
@@ -458,7 +421,7 @@ export const HomePage: React.FC = () => {
               ['04', 'Delivery & Installation', 'Receive doorstep fitment, terminal check, and GST invoice.'],
             ].map(([num, title, desc]) => (
               <div key={num} className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-                <div className="text-sm font-mono font-bold text-blue-600">{num}.</div>
+                <div className="text-sm font-mono font-bold text-brand-600">{num}.</div>
                 <h3 className="text-base font-bold text-slate-900">{title}</h3>
                 <p className="text-sm text-slate-600">{desc}</p>
               </div>
@@ -468,10 +431,19 @@ export const HomePage: React.FC = () => {
 
         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            ['Authorized OEM Sourcing', 'Demonstration catalog modeled after verified factory-fresh stock standards.'],
-            ['Transparent Pricing', 'Upfront MRP, selling price, exchange rebate, and GST breakdown with zero hidden fees.'],
+            [
+              'Authorized OEM Sourcing',
+              'Demonstration catalog modeled after verified factory-fresh stock standards.',
+            ],
+            [
+              'Transparent Pricing',
+              'Upfront MRP, selling price, exchange rebate, and GST breakdown with zero hidden fees.',
+            ],
             ['Fitment Expertise', 'Vehicle compatibility verified across 15+ manufacturers and 50+ models.'],
-            ['Dedicated Support', 'Order tracking, warranty records, and ticket history in your customer portal.'],
+            [
+              'Dedicated Support',
+              'Order tracking, warranty records, and ticket history in your customer portal.',
+            ],
           ].map(([title, desc]) => (
             <div key={title} className="space-y-1.5">
               <h3 className="text-sm font-bold text-slate-900">{title}</h3>
@@ -519,7 +491,8 @@ export const HomePage: React.FC = () => {
             <div>
               <h2 className="text-2xl font-bold text-slate-900">Serviceable Cities & Pincodes (Demo)</h2>
               <p className="text-sm text-slate-600 mt-1">
-                Search demonstration service hubs across Gujarat, Maharashtra, Delhi, Karnataka, Telangana & Rajasthan.
+                Search demonstration service hubs across Gujarat, Maharashtra, Delhi, Karnataka, Telangana &
+                Rajasthan.
               </p>
             </div>
             <div className="relative w-full md:w-72">
@@ -543,10 +516,10 @@ export const HomePage: React.FC = () => {
                   setLocation(city.city, city.pincodes[0]);
                   toast.success(`Location set to ${city.city} (${city.pincodes[0]})`);
                 }}
-                className="p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 text-left transition-colors"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 text-left transition-colors"
               >
                 <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                  <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                  <MapPin className="w-3.5 h-3.5 text-brand-600" />
                   {city.city}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">{city.standardDeliveryEta}</div>
@@ -568,7 +541,7 @@ export const HomePage: React.FC = () => {
               Engineering guides on battery selection, warranty terms, and inverter backup math.
             </p>
           </div>
-          <Link to="/blog" className="text-sm font-semibold text-blue-600 hover:underline whitespace-nowrap">
+          <Link to="/blog" className="text-sm font-semibold text-brand-600 hover:underline whitespace-nowrap">
             Read All Articles →
           </Link>
         </div>
@@ -587,7 +560,7 @@ export const HomePage: React.FC = () => {
                 <h3 className="text-base font-bold text-slate-900 leading-snug">{post.title}</h3>
                 <p className="text-sm text-slate-600 line-clamp-2">{post.excerpt}</p>
               </div>
-              <span className="text-xs font-semibold text-blue-600">Read Guide →</span>
+              <span className="text-xs font-semibold text-brand-600">Read Guide →</span>
             </Link>
           ))}
         </div>
@@ -601,8 +574,8 @@ export const HomePage: React.FC = () => {
             <p className="text-sm text-slate-600">
               Clear answers on delivery timelines, exchange eligibility, installation, and warranty coverage.
             </p>
-            <Link to="/faqs" className="inline-block text-sm font-semibold text-blue-600 hover:underline">
-              View All 20 FAQs →
+            <Link to="/faqs" className="inline-block text-sm font-semibold text-brand-600 hover:underline">
+              View All FAQs →
             </Link>
           </div>
 
@@ -618,7 +591,7 @@ export const HomePage: React.FC = () => {
                     className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50"
                   >
                     <span className="text-sm font-semibold text-slate-900">
-                      <span className="text-blue-600 mr-2">{faq.category} ·</span>
+                      <span className="text-brand-600 mr-2">{faq.category} ·</span>
                       {faq.question}
                     </span>
                     <ChevronDown
@@ -641,7 +614,7 @@ export const HomePage: React.FC = () => {
 
       {/* Section 15: Newsletter */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-        <div className="bg-[#0B1220] text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="bg-brand-dark text-white rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="text-2xl font-bold">Stay Ahead of Battery Maintenance & Seasonal Offers</h2>
             <p className="text-sm text-slate-300">
@@ -655,11 +628,11 @@ export const HomePage: React.FC = () => {
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="you@example.com"
-              className="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder:text-slate-500 min-w-[260px]"
+              className="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder:text-slate-500 sm:min-w-[260px]"
             />
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-[#B9F227] text-[#0B1220] text-sm font-bold hover:brightness-95 whitespace-nowrap"
+              className="px-6 py-3 rounded-xl bg-brand-lime text-brand-dark text-sm font-bold hover:brightness-95 whitespace-nowrap"
             >
               Subscribe (Demo)
             </button>

@@ -77,7 +77,7 @@ export const CrmDashboardPage: React.FC = () => {
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-5">
           <div className="text-xs text-slate-500">Active Pipeline Deals</div>
-          <div className="text-2xl font-extrabold text-blue-600 tabular-nums mt-1">
+          <div className="text-2xl font-extrabold text-brand-600 tabular-nums mt-1">
             {crmLeads.length}
           </div>
         </div>
@@ -101,11 +101,11 @@ export const CrmDashboardPage: React.FC = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stageData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DCE8DC" />
                 <XAxis dataKey="stage" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="valueLakhs" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="valueLakhs" fill="#12843D" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -119,7 +119,7 @@ export const CrmDashboardPage: React.FC = () => {
             {crmSegments.slice(0, 7).map((seg) => (
               <div key={seg.id} className="py-2.5 flex justify-between">
                 <span className="font-semibold text-slate-900">{seg.name}</span>
-                <span className="font-mono font-bold text-blue-600">{seg.memberCount} contacts</span>
+                <span className="font-mono font-bold text-brand-600">{seg.memberCount} contacts</span>
               </div>
             ))}
           </div>
@@ -153,7 +153,7 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
   const [showCsvModal, setShowCsvModal] = useState(false);
 
   const [tagName, setTagName] = useState('');
-  const [tagColor, setTagColor] = useState('#2563EB');
+  const [tagColor, setTagColor] = useState('#12843D');
 
   const filteredContacts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -203,7 +203,7 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
             type="button"
             onClick={() => setTab('contacts')}
             className={`px-3.5 py-2 rounded-xl border ${
-              tab === 'contacts' ? 'bg-[#0B1220] text-white border-[#0B1220]' : 'bg-white border-slate-200'
+              tab === 'contacts' ? 'bg-brand-dark text-white border-brand-dark' : 'bg-white border-slate-200'
             }`}
           >
             Contacts Directory
@@ -212,7 +212,7 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
             type="button"
             onClick={() => setTab('tags')}
             className={`px-3.5 py-2 rounded-xl border ${
-              tab === 'tags' ? 'bg-[#0B1220] text-white border-[#0B1220]' : 'bg-white border-slate-200'
+              tab === 'tags' ? 'bg-brand-dark text-white border-brand-dark' : 'bg-white border-slate-200'
             }`}
           >
             Tags Manager
@@ -263,8 +263,8 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
                   lifetimeValue: 0,
                   totalOrders: 0,
                   assignedAgentName: 'Kiran Desai',
-                  whatsappOptIn: true,
-                  emailOptIn: true,
+                  whatsappOptIn: false,
+                  emailOptIn: false,
                   notes: 'Added via CRM Contacts desk',
                 });
                 setName('');
@@ -303,7 +303,7 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+                className="px-4 py-2 rounded-lg bg-brand-dark text-white font-bold"
               >
                 + Add Contact
               </button>
@@ -346,6 +346,12 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
                             </span>
                           ))}
                         </div>
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-brand-700">Manage tags</summary>
+                          {[...new Set([...c.tags,...crmTags.map(t=>t.name)])].map(tag=><label className="block my-1" key={tag}>
+                            <input type="checkbox" checked={c.tags.includes(tag)} onChange={e=>updateCrmContact(c.id,{tags:e.target.checked?[...c.tags,tag]:c.tags.filter(x=>x!==tag)})}/> {tag}
+                          </label>)}
+                        </details>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-bold text-slate-900">{formatINR(c.lifetimeValue)}</div>
@@ -402,7 +408,7 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
               onChange={(e) => setTagColor(e.target.value)}
               className="w-10 h-9 border border-slate-300 rounded"
             />
-            <button type="submit" className="px-4 py-2 rounded-lg bg-[#0B1220] text-white font-bold">
+            <button type="submit" className="px-4 py-2 rounded-lg bg-brand-dark text-white font-bold">
               + Create Tag
             </button>
           </form>
@@ -475,15 +481,15 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
                       lifetimeValue: 0,
                       totalOrders: 0,
                       assignedAgentName: 'Kiran Desai',
-                      whatsappOptIn: true,
-                      emailOptIn: true,
+                      whatsappOptIn: false,
+                      emailOptIn: false,
                       notes: 'Imported via CSV preview',
                     }))
                   );
                   setShowCsvModal(false);
                   toast.success(`Imported ${parsedCsvPreview.length} CRM contacts`);
                 }}
-                className="px-4 py-2 rounded-lg bg-[#0B1220] text-white"
+                className="px-4 py-2 rounded-lg bg-brand-dark text-white"
               >
                 Confirm Import
               </button>
@@ -559,7 +565,7 @@ export const CrmLeadsPipelinePage: React.FC = () => {
         />
         <button
           type="submit"
-          className="px-4 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+          className="px-4 py-2 rounded-lg bg-brand-dark text-white font-bold"
         >
           + Add Lead
         </button>
@@ -603,7 +609,7 @@ export const CrmLeadsPipelinePage: React.FC = () => {
                     <div className="text-[11px] text-slate-500">
                       {lead.source} · {lead.assignedAgentName}
                     </div>
-                    <div className="font-extrabold text-blue-700 tabular-nums">
+                    <div className="font-extrabold text-brand-700 tabular-nums">
                       {formatINR(lead.estimatedValue)}
                     </div>
                     <select
@@ -715,7 +721,7 @@ export const CrmSegmentsPage: React.FC = () => {
         </div>
         <button
           type="submit"
-          className="px-4 py-2 rounded-lg bg-[#0B1220] text-white font-bold"
+          className="px-4 py-2 rounded-lg bg-brand-dark text-white font-bold"
         >
           + Save Segment
         </button>
@@ -729,7 +735,7 @@ export const CrmSegmentsPage: React.FC = () => {
           >
             <div className="flex items-start justify-between gap-2">
               <div className="font-bold text-slate-900 text-sm">{seg.name}</div>
-              <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono font-bold">
+              <span className="px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-mono font-bold">
                 {seg.memberCount} contacts
               </span>
             </div>

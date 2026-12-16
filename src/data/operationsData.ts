@@ -28,7 +28,7 @@ export const MOCK_SERVICE_CITIES: ServiceCity[] = [
     deliveryCharge: 0,
     freeDeliveryAbove: 1500,
     installationAvailable: true,
-    storePickupAddress: 'Voltora Experience Center, SG Highway, Bodakdev, Ahmedabad',
+    storePickupAddress: 'Bombay Batteries Experience Center, SG Highway, Bodakdev, Ahmedabad',
     isActive: true,
   },
   {
@@ -667,7 +667,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Car Care',
     readTime: '5 min read',
     publishedAt: '2026-11-18',
-    author: 'Voltora Technical Desk',
+    author: 'Bombay Batteries Technical Desk',
     excerpt: 'Understand capacity (Ah), Cold Cranking Amps (CCA), terminal polarity, and DIN vs JIS footprints before ordering your next car battery.',
     content: [
       'Selecting a replacement car battery involves more than matching brand preference. Every vehicle electrical system is engineered around a specific Cold Cranking Amps (CCA) output, reserve capacity, and physical tray footprint (DIN or JIS standard).',
@@ -683,7 +683,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Diagnostics',
     readTime: '4 min read',
     publishedAt: '2026-11-12',
-    author: 'Voltora Service Engineering',
+    author: 'Bombay Batteries Service Engineering',
     excerpt: 'Slow morning cranking, dimming cabin lights, and swollen casings are early indicators before a complete no-start breakdown.',
     content: [
       'Most automotive lead-acid batteries deliver 3.5 to 5 years of reliable service in Indian heat conditions. Recognizing early decline prevents inconvenient roadside stalls.',
@@ -699,7 +699,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Home Backup',
     readTime: '6 min read',
     publishedAt: '2026-11-05',
-    author: 'Voltora Power Labs',
+    author: 'Bombay Batteries Labs',
     excerpt: 'Match your inverter VA rating and daily outage hours with the right 120Ah–220Ah tubular architecture.',
     content: [
       'Tall tubular batteries use thick gauntlet-armoured positive plates that handle frequent deep discharges and deliver 1,500+ cycles—ideal for areas with regular 3–6 hour outages.',
@@ -715,7 +715,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Maintenance',
     readTime: '4 min read',
     publishedAt: '2026-10-28',
-    author: 'Voltora Technical Desk',
+    author: 'Bombay Batteries Technical Desk',
     excerpt: 'Simple distilled water checks for tubular cells and terminal cleaning habits that add months to battery service life.',
     content: [
       'High ambient heat accelerates electrolyte evaporation in flooded tubular inverter batteries. Check float indicators every 45–60 days and top up strictly with distilled water—never tap or RO water.',
@@ -731,7 +731,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Warranty',
     readTime: '4 min read',
     publishedAt: '2026-10-20',
-    author: 'Voltora Customer Care',
+    author: 'Bombay Batteries Customer Care',
     excerpt: 'Know exactly what "36M Free + 24M Pro-Rata" means on your warranty card and how claims are calculated.',
     content: [
       'A 60-month warranty often consists of two phases: an initial Free Replacement period (e.g., 36 months) where a verified manufacturing defect entitles you to a new unit at zero cost.',
@@ -747,7 +747,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Sustainability',
     readTime: '3 min read',
     publishedAt: '2026-10-14',
-    author: 'Voltora Green Initiative',
+    author: 'Bombay Batteries Green Initiative',
     excerpt: 'Over 95% of lead and polypropylene in scrap batteries can be safely recovered through authorized smelters.',
     content: [
       'Trading in your dead battery cuts 15% to 25% off the price of a new battery right at checkout.',
@@ -763,7 +763,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Solar Storage',
     readTime: '6 min read',
     publishedAt: '2026-10-08',
-    author: 'Voltora Solar Engineering',
+    author: 'Bombay Batteries Solar Engineering',
     excerpt: 'Compare upfront cost, cycle life, charging speed, and space requirements for home solar energy storage.',
     content: [
       'C10-rated solar tubular batteries are built for slow, steady solar charge/discharge cycles and remain the most budget-friendly choice for 1kW–5kW hybrid systems.',
@@ -779,7 +779,7 @@ export const MOCK_BLOG_POSTS: BlogPost[] = [
     category: 'Electric Mobility',
     readTime: '5 min read',
     publishedAt: '2026-09-29',
-    author: 'Voltora EV Mobility Team',
+    author: 'Bombay Batteries EV Mobility Team',
     excerpt: 'How Battery Management Systems balance cell voltages, prevent thermal runaway, and extend 2W/3W EV range.',
     content: [
       'Modern 48V and 60V LFP packs pair thermally stable chemistry with an active Battery Management System (BMS) that monitors per-cell voltage, current draw, and temperature.',

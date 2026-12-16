@@ -169,7 +169,7 @@ export const AdminRoleFormPage: React.FC = () => {
                   if (nameError) setNameError('');
                 }}
                 placeholder="e.g. Regional Sales Manager"
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-brand-600"
               />
               {nameError && <p className="text-xs text-red-600 mt-1">{nameError}</p>}
             </div>
@@ -268,15 +268,15 @@ export const AdminRoleFormPage: React.FC = () => {
             </Link>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
             >
               {isEdit ? (
                 <>
-                  <Save className="w-4 h-4 text-[#B9F227]" /> Save Changes
+                  <Save className="w-4 h-4 text-brand-lime" /> Save Changes
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[#B9F227]" /> Save Role
+                  <CheckCircle2 className="w-4 h-4 text-brand-lime" /> Save Role
                 </>
               )}
             </button>

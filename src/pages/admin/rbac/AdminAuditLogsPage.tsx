@@ -92,8 +92,8 @@ export const AdminAuditLogsPage: React.FC = () => {
         </Can>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
-        <ShieldAlert className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+      <div className="bg-brand-50 border border-brand-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-brand-900">
+        <ShieldAlert className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
         <span>
           <strong>Demonstration Mode:</strong> These audit entries are stored in browser localStorage for preview. Production audit trails must be generated and tamper-protected on the backend server.
         </span>
@@ -112,7 +112,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                   setPage(1);
                 }}
                 placeholder="Search actor, target, or change details..."
-                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600"
+                className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-brand-600"
               />
             </div>
 
@@ -181,7 +181,7 @@ export const AdminAuditLogsPage: React.FC = () => {
                       {formatDateTime(log.timestamp)}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{log.performedBy}</td>
-                    <td className="px-4 py-3 font-mono text-[#2563EB]">
+                    <td className="px-4 py-3 font-mono text-brand-600">
                       {log.action.replace(/_/g, ' ')}
                     </td>
                     <td className="px-4 py-3">
@@ -243,7 +243,7 @@ export const AdminAuditLogsPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <div className="text-[11px] font-mono uppercase text-[#2563EB] font-bold">
+                <div className="text-[11px] font-mono uppercase text-brand-600 font-bold">
                   Audit Event Detail
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
@@ -271,8 +271,8 @@ export const AdminAuditLogsPage: React.FC = () => {
                 <div className="text-[11px] font-bold text-slate-500 uppercase">Previous Value</div>
                 <div className="text-slate-800">{selectedLog.previousValue}</div>
               </div>
-              <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-1">
-                <div className="text-[11px] font-bold text-blue-700 uppercase">New Value</div>
+              <div className="bg-brand-50/60 border border-brand-200 rounded-xl p-3 space-y-1">
+                <div className="text-[11px] font-bold text-brand-700 uppercase">New Value</div>
                 <div className="text-slate-900 font-medium">{selectedLog.newValue}</div>
               </div>
             </div>

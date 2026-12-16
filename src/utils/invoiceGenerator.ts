@@ -9,17 +9,17 @@ export function downloadDemoOrderInvoice(order: Order) {
 <meta charset="utf-8" />
 <title>Demonstration Invoice - ${order.orderNumber}</title>
 <style>
-  body { font-family: Arial, sans-serif; color: #111827; padding: 32px; max-width: 820px; margin: auto; }
-  .header { display: flex; justify-content: space-between; border-bottom: 2px solid #0B1220; padding-bottom: 16px; margin-bottom: 24px; }
-  .badge { font-size: 11px; color: #2563EB; font-weight: bold; }
+  body { font-family: Arial, sans-serif; color: #10291C; padding: 32px; max-width: 820px; margin: auto; }
+  .header { display: flex; justify-content: space-between; border-bottom: 2px solid #061C13; padding-bottom: 16px; margin-bottom: 24px; }
+  .badge { font-size: 11px; color: #12843D; font-weight: bold; }
   table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13px; }
-  th, td { border: 1px solid #E2E8F0; padding: 10px; text-align: left; }
+  th, td { border: 1px solid #DCE8DC; padding: 10px; text-align: left; }
   th { background: #F8FAFC; }
   .right { text-align: right; }
   .totals { width: 320px; margin-left: auto; font-size: 13px; }
   .totals td { border: none; padding: 5px 8px; }
-  .grand { font-size: 16px; font-weight: bold; border-top: 2px solid #0B1220 !important; }
-  .note { margin-top: 30px; font-size: 11px; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 12px; }
+  .grand { font-size: 16px; font-weight: bold; border-top: 2px solid #061C13 !important; }
+  .note { margin-top: 30px; font-size: 11px; color: #52645A; border-top: 1px solid #DCE8DC; padding-top: 12px; }
 </style>
 </head>
 <body>
@@ -27,7 +27,7 @@ export function downloadDemoOrderInvoice(order: Order) {
     <div>
       <div class="badge">DEMONSTRATION TAX INVOICE (NOT A REAL FISCAL DOCUMENT)</div>
       <h1 style="margin:4px 0 2px">${BRAND_CONFIG.brandName}</h1>
-      <div style="font-size:12px;color:#475569">${BRAND_CONFIG.legalName}<br/>${BRAND_CONFIG.contact.headquarters}</div>
+      <div style="font-size:12px;color:#40594C">${BRAND_CONFIG.legalName}<br/>${BRAND_CONFIG.contact.headquarters}</div>
     </div>
     <div style="text-align:right;font-size:13px">
       <strong>Order #:</strong> ${order.orderNumber}<br/>
@@ -68,7 +68,7 @@ export function downloadDemoOrderInvoice(order: Order) {
       ${order.items
         .map(
           (item) => `<tr>
-            <td><strong>${item.productName}</strong><br/><span style="color:#64748B;font-size:11px">SKU: ${item.sku}</span></td>
+            <td><strong>${item.productName}</strong><br/><span style="color:#52645A;font-size:11px">SKU: ${item.sku}</span></td>
             <td class="right">${item.quantity}</td>
             <td class="right">${formatINR(item.unitPrice)}</td>
             <td class="right">${item.withExchange ? '-' + formatINR(item.exchangeDiscountPerUnit * item.quantity) : '₹0'}</td>
@@ -112,7 +112,7 @@ export function downloadGenmaxServiceInvoice(wo: CatalogueWorkOrder) {
 <meta charset="utf-8" />
 <title>Genmax Catalogue Service Invoice - ${wo.workOrderNumber}</title>
 <style>
-  body { font-family: Arial, sans-serif; color: #0B1220; padding: 32px; max-width: 780px; margin: auto; }
+  body { font-family: Arial, sans-serif; color: #061C13; padding: 32px; max-width: 780px; margin: auto; }
   table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 13px; }
   th, td { border: 1px solid #CBD5E1; padding: 10px; text-align: left; }
   th { background: #F1F5F9; }
@@ -120,11 +120,11 @@ export function downloadGenmaxServiceInvoice(wo: CatalogueWorkOrder) {
 </style>
 </head>
 <body>
-  <div style="border-bottom:2px solid #0B1220;padding-bottom:14px;display:flex;justify-content:space-between">
+  <div style="border-bottom:2px solid #061C13;padding-bottom:14px;display:flex;justify-content:space-between">
     <div>
-      <div style="font-size:11px;color:#2563EB;font-weight:bold">DEMONSTRATION SERVICE BILLING STATEMENT</div>
+      <div style="font-size:11px;color:#12843D;font-weight:bold">DEMONSTRATION SERVICE BILLING STATEMENT</div>
       <h1 style="margin:4px 0">Genmax IT Solution</h1>
-      <div style="font-size:12px;color:#475569">Catalogue Operations & Data Entry Services<br/>https://genmaxitsolution.com/</div>
+      <div style="font-size:12px;color:#40594C">Catalogue Operations & Data Entry Services<br/>https://genmaxitsolution.com/</div>
     </div>
     <div style="text-align:right;font-size:13px">
       <strong>Work Order:</strong> ${wo.workOrderNumber}<br/>
@@ -142,7 +142,7 @@ export function downloadGenmaxServiceInvoice(wo: CatalogueWorkOrder) {
       <tr><td colspan="3" class="right"><strong>Total Catalogue Service Charges (Demo)</strong></td><td class="right"><strong>${formatINR(wo.totalServiceCharges)}</strong></td></tr>
     </tbody>
   </table>
-  <p style="font-size:11px;color:#64748B">Note: Separately chargeable catalogue entry service demonstration estimate/invoice. Excluded from storefront product revenue.</p>
+  <p style="font-size:11px;color:#52645A">Note: Separately chargeable catalogue entry service demonstration estimate/invoice. Excluded from storefront product revenue.</p>
 </body>
 </html>`;
 

@@ -75,13 +75,18 @@ import {
 import { deleteFileBlob } from '@/src/utils/fileBlobDb';
 import { formatINR, generateId } from '@/src/utils/formatters';
 import { useOperationsStore } from './useOperationsStore';
+import { ensureChat, incoming, runCampaign, matchedContacts, recordCampaign, normalizePhone } from '@/src/services/messaging';
+import { today } from '@/src/utils/commerce';
 
 function interpolateBody(body: string, vars: Record<string, string>): string {
   return body.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? `[${key}]`);
 }
 
 interface CustomOrderSubmissionInput {
+  whatsappOptIn?:boolean;
   customerId?: string;
+  pickupHub?:string;
+  preferredSlot?:string;
   fullName: string;
   email: string;
   phone: string;
@@ -114,7 +119,7 @@ interface CustomOrderSubmissionInput {
   }[];
 }
 
-interface EcosystemState {
+export interface EcosystemState {
   editors: DemoEditorDirectoryItem[];
   activeEditorId: string;
   productionJobs: ProductionJob[];
@@ -168,6 +173,7 @@ interface EcosystemState {
     paymentStatus: Order['paymentStatus'];
     conversationId?: string;
     sendPaymentLink?: boolean;
+    recovery?: AbandonedCartRecord;
   }) => { order: Order; paymentLink?: WhatsAppPaymentLink };
 
   // Production & Files
@@ -247,6 +253,8 @@ interface EcosystemState {
   markConversationRead: (conversationId: string) => void;
   sendInboxMessage: (input: {
     conversationId: string;
+    choices?:string[];
+    campaignId?:string;
     senderName: string;
     senderType: WhatsAppMessage['senderType'];
     messageType: WhatsAppMessage['messageType'];
@@ -266,6 +274,7 @@ interface EcosystemState {
 
   // Payments
   createPaymentLink: (input: {
+    wabaId?:string;
     customerId: string;
     customerName: string;
     customerPhone: string;
@@ -295,6 +304,7 @@ interface EcosystemState {
       orderNumber?: string;
       vars: Record<string, string>;
       forceAllowDuplicate?: boolean;
+      runRuleId?:string;
     }
   ) => AutomationExecutionLog[];
   retryAutomationLog: (logId: string) => void;
@@ -338,6 +348,7 @@ interface EcosystemState {
     email: string;
     city: string;
     items: AbandonedCartRecord['items'];
+    charges?: AbandonedCartRecord['charges'];
     cartValue: number;
   }) => AbandonedCartRecord;
   sendAbandonedCartReminder: (cartId: string) => void;
@@ -355,7 +366,7 @@ interface EcosystemState {
 }
 
 export const useEcosystemStore = create<EcosystemState>()(
-  persist(
+  persist<EcosystemState>(
     (set, get) => ({
       editors: SEED_EDITORS,
       activeEditorId: 'usr-editor-1',
@@ -399,6 +410,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           email: input.email,
           phone: input.phone,
           whatsappNumber: input.whatsappNumber,
+          whatsappOptIn: input.whatsappOptIn,
           city: input.address.city,
           state: input.address.state,
           orderAmount: input.grandTotal,
@@ -417,7 +429,7 @@ export const useEcosystemStore = create<EcosystemState>()(
               productId: input.productId,
               sku: `CUST-${input.productId.slice(-4).toUpperCase()}`,
               productName: `${input.productName} (${input.variant})`,
-              brandName: 'Voltora Custom Build',
+              brandName: 'Bombay Batteries Custom Build',
               quantity: input.quantity,
               unitPrice: input.unitPrice,
               withExchange: false,
@@ -430,7 +442,8 @@ export const useEcosystemStore = create<EcosystemState>()(
           shippingAddress: input.address,
           deliveryMethod: input.deliveryMethod,
           preferredDate: input.preferredDate,
-          preferredSlot: 'Custom Spec Dispatch Window',
+          pickupHub:input.pickupHub,
+          preferredSlot: input.preferredSlot || 'Custom Spec Dispatch Window',
           specialInstructions: input.deliveryInstructions || input.specialInstructions,
           paymentMethod: input.paymentMethod,
           paymentStatus: input.paymentMethod === 'cod' ? 'cod_due' : 'paid',
@@ -446,7 +459,7 @@ export const useEcosystemStore = create<EcosystemState>()(
             requirements: input.requirements,
             specialInstructions: input.specialInstructions,
             customizationCharge: input.customizationCharge,
-            gstRate: 18,
+            gstRate: get().globalSettings.defaultGstRate,
           },
           installationStatus: 'not_requested',
           exchangeStatus: 'none',
@@ -461,7 +474,7 @@ export const useEcosystemStore = create<EcosystemState>()(
         });
 
         const now = new Date().toISOString();
-        const due = new Date(Date.now() + 48 * 3600 * 1000).toISOString().slice(0, 10);
+        const due = new Date(Date.now() + get().globalSettings.defaultProductionDueHours * 3600 * 1000).toISOString().slice(0, 10);
 
         const job: ProductionJob = {
           id: generateId('job').toLowerCase(),
@@ -469,7 +482,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           orderNumber: newOrder.orderNumber,
           customerId: customer.id,
           customerName: input.fullName,
-          customerPhone: input.phone,
+          customerPhone: input.whatsappNumber || input.phone,
           customerEmail: input.email,
           productName: input.productName,
           variant: input.variant,
@@ -537,26 +550,6 @@ export const useEcosystemStore = create<EcosystemState>()(
           editorNotifications: [editorNotif, ...state.editorNotifications],
         }));
 
-        // Ensure CRM contact exists
-        if (!get().crmContacts.some((c) => c.phone === input.phone)) {
-          get().addCrmContact({
-            customerId: customer.id,
-            name: input.fullName,
-            phone: input.phone,
-            whatsappNumber: input.whatsappNumber,
-            email: input.email,
-            city: input.address.city,
-            tags: ['Custom Spec'],
-            leadSource: 'Custom Order',
-            lifetimeValue: input.grandTotal,
-            totalOrders: 1,
-            assignedAgentName: get().waAgents[0].name,
-            whatsappOptIn: true,
-            emailOptIn: true,
-            notes: `Custom order ${newOrder.orderNumber}: ${input.requirements.slice(0, 80)}`,
-          });
-        }
-
         get().triggerAutomationEvent('custom_order_submitted', {
           eventSignature: `custom_order_submitted:${newOrder.orderNumber}`,
           customerId: customer.id,
@@ -576,6 +569,17 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       createChannelOrder: (input) => {
         const opsStore = useOperationsStore.getState();
+        const recovery=input.recovery;
+        const recoveredLines=recovery?.items.map(i=>({
+          productId:i.productId,productName:i.productName,sku:i.sku||i.productId,brandName:i.brandName||'Bombay Batteries',
+          quantity:i.quantity,unitPrice:i.price,withExchange:!!i.exchange,exchangeDiscountPerUnit:i.exchange||0,
+          includeInstallation:!!i.installation,installationCharge:i.installation||0,
+          lineTotal:(i.price-(i.exchange||0)+(i.installation||0))*i.quantity,
+        }));
+        const subtotal = recoveredLines?.reduce((sum,i)=>sum+i.unitPrice*i.quantity,0) ?? input.unitPrice * input.quantity;
+        const total = recovery?.cartValue ?? subtotal;
+        const exchangeDiscountTotal=recoveredLines?.reduce((n,i)=>n+i.exchangeDiscountPerUnit*i.quantity,0)||0;
+        const installationCharges=recoveredLines?.reduce((n,i)=>n+i.installationCharge*i.quantity,0)||0;
         const customer = opsStore.upsertCustomerFromOrder({
           name: input.customerName,
           email: input.customerEmail,
@@ -583,10 +587,9 @@ export const useEcosystemStore = create<EcosystemState>()(
           whatsappNumber: input.customerPhone,
           city: input.city,
           state: input.state,
-          orderAmount: input.unitPrice * input.quantity,
+          orderAmount: total,
         });
-        const subtotal = input.unitPrice * input.quantity;
-        const gstAmount = Math.round(subtotal - subtotal / 1.28);
+        const gstAmount = recovery?.charges?.gstAmount ?? Math.round(subtotal - subtotal / 1.28);
 
         const newOrder = opsStore.placeOrder({
           source: input.source,
@@ -595,7 +598,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           customerEmail: input.customerEmail,
           customerPhone: input.customerPhone,
           whatsappNumber: input.customerPhone,
-          items: [
+          items: recoveredLines ?? [
             {
               productId: input.productId,
               sku: input.sku,
@@ -624,15 +627,15 @@ export const useEcosystemStore = create<EcosystemState>()(
           paymentStatus: input.paymentStatus,
           orderStatus: input.paymentStatus === 'paid' ? 'confirmed' : 'placed',
           shippingStatus: 'pending',
-          installationStatus: 'not_requested',
-          exchangeStatus: 'none',
+          installationStatus: installationCharges?'scheduled':'not_requested',
+          exchangeStatus: exchangeDiscountTotal?'pending_inspection':'none',
           subtotal,
-          exchangeDiscountTotal: 0,
-          couponDiscount: 0,
-          deliveryCharges: 0,
-          installationCharges: 0,
+          exchangeDiscountTotal,
+          couponDiscount: recovery?.charges?.couponDiscount ?? Math.max(0,subtotal-total),
+          deliveryCharges: recovery?.charges?.deliveryCharges ?? Math.max(0,total-subtotal),
+          installationCharges,
           gstAmount,
-          totalAmount: subtotal,
+          totalAmount: total,
         });
 
         let paymentLink: WhatsAppPaymentLink | undefined;
@@ -642,25 +645,12 @@ export const useEcosystemStore = create<EcosystemState>()(
             customerName: input.customerName,
             customerPhone: input.customerPhone,
             orderNumber: newOrder.orderNumber,
-            description: `${input.productName} × ${input.quantity}`,
-            amount: subtotal,
+            description: newOrder.items.map(i=>i.productName+' × '+i.quantity).join(', '),
+            amount: total,
             expiresAt: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
             sendViaWhatsapp: true,
           });
         }
-
-        get().triggerAutomationEvent('order_placed', {
-          eventSignature: `order_placed:${newOrder.orderNumber}`,
-          customerId: customer.id,
-          customerName: input.customerName,
-          phone: input.customerPhone,
-          orderNumber: newOrder.orderNumber,
-          vars: {
-            customer_name: input.customerName,
-            order_number: newOrder.orderNumber,
-            amount: formatINR(subtotal),
-          },
-        });
 
         return { order: newOrder, paymentLink };
       },
@@ -728,6 +718,10 @@ export const useEcosystemStore = create<EcosystemState>()(
       transitionProductionStage: (jobId, targetStage, actorName, actorRole, options) => {
         const job = get().productionJobs.find((j) => j.id === jobId);
         if (!job) return;
+        const next = {order_placed:'processing',processing:'review',review:'approved',approved:'dispatched',dispatched:''};
+        const revision = job.stage==='review' && targetStage==='processing' && options?.revisionReason;
+        if (!revision && next[job.stage]!==targetStage) return;
+        if (/editor|customer/i.test(actorRole) && ['approved','dispatched'].includes(targetStage)) return;
         const now = new Date().toISOString();
         const opsStore = useOperationsStore.getState();
 
@@ -786,11 +780,7 @@ export const useEcosystemStore = create<EcosystemState>()(
                         ? 'ready_for_dispatch'
                         : j.shippingStatus,
                   customerApprovalStatus:
-                    targetStage === 'approved'
-                      ? 'approved'
-                      : options?.revisionReason
-                        ? 'revision_requested'
-                        : j.customerApprovalStatus,
+                    targetStage==='review' ? 'pending' : options?.revisionReason ? 'revision_requested' : j.customerApprovalStatus,
                   timeline: [
                     ...j.timeline,
                     {
@@ -850,7 +840,7 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       updateJobShipping: (jobId, patch, actorName) => {
         const job = get().productionJobs.find((j) => j.id === jobId);
-        if (!job) return;
+        if (!job || job.stage!=='dispatched') return;
         const now = new Date().toISOString();
         useOperationsStore.getState().patchOrder(job.orderId, {
           shippingStatus: patch.shippingStatus,
@@ -861,7 +851,7 @@ export const useEcosystemStore = create<EcosystemState>()(
               ? 'delivered'
               : patch.shippingStatus === 'dispatched' || patch.shippingStatus === 'out_for_delivery'
                 ? 'out_for_delivery'
-                : undefined,
+                : useOperationsStore.getState().orders.find(o=>o.id===job.orderId)?.orderStatus,
         });
 
         set((state) => ({
@@ -924,7 +914,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           mimeType: input.mimeType,
           extension: input.extension,
           category: input.category,
-          version: existingSameCat.length + 1,
+          version: Math.max(0,...existingSameCat.map(f=>f.version)) + 1,
           uploadedBy: input.uploadedBy,
           uploadedByRole: input.uploadedByRole,
           uploadedAt: now,
@@ -963,6 +953,8 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       replaceOrderFile: (fileId, next) => {
+        const old = get().orderFiles.find(f=>f.id===fileId);
+        if(old && old.blobKey!==next.blobKey) void deleteFileBlob(old.blobKey);
         const now = new Date().toISOString();
         set((state) => ({
           orderFiles: state.orderFiles.map((f) =>
@@ -995,7 +987,7 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       customerRespondToOrderProof: (orderNumber, decision, customerName, comment) => {
         const job = get().productionJobs.find((j) => j.orderNumber === orderNumber);
-        if (!job) return;
+        if (!job || job.stage!=='review' || job.customerApprovalStatus==='approved') return;
         const now = new Date().toISOString();
 
         set((state) => ({
@@ -1034,9 +1026,10 @@ export const useEcosystemStore = create<EcosystemState>()(
           ],
         }));
 
+        if(decision==='approved') return;
         get().transitionProductionStage(
           job.id,
-          decision === 'approved' ? 'approved' : 'processing',
+          'processing',
           customerName,
           'Customer',
           {
@@ -1121,6 +1114,10 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       assignConversationAgent: (conversationId, agentId) => {
+        if(!agentId){
+          set(s=>({conversations:s.conversations.map(c=>c.id===conversationId?{...c,assignedAgentId:undefined,assignedAgentName:undefined}:c)}));
+          return;
+        }
         const agent = get().waAgents.find((a) => a.id === agentId);
         if (!agent) return;
         set((state) => ({
@@ -1140,9 +1137,9 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       autoAssignConversation: (conversationId) => {
         const online = get()
-          .waAgents.filter((a) => a.isOnline)
-          .sort((a, b) => a.activeChatsCount - b.activeChatsCount);
-        const chosen = online[0] || get().waAgents[0];
+          .waAgents.filter(a=>a.isOnline && a.activeChatsCount<a.maxChats)
+          .sort((a,b)=>a.activeChatsCount-b.activeChatsCount);
+        const chosen = online[0];
         if (!chosen) return null;
         get().assignConversationAgent(conversationId, chosen.id);
         return chosen;
@@ -1200,6 +1197,7 @@ export const useEcosystemStore = create<EcosystemState>()(
         const msg: WhatsAppMessage = {
           id: generateId('wamsg').toLowerCase(),
           conversationId: input.conversationId,
+          choices:input.choices, campaignId:input.campaignId,
           direction: 'outbound',
           senderName: input.senderName,
           senderType: input.senderType,
@@ -1220,7 +1218,7 @@ export const useEcosystemStore = create<EcosystemState>()(
                   ...c,
                   lastMessageAt: now,
                   lastMessagePreview: input.body.slice(0, 90),
-                  unreadCount: 0,
+                  unreadCount: input.senderType==='agent'?0:c.unreadCount,
                 }
               : c
           ),
@@ -1270,61 +1268,28 @@ export const useEcosystemStore = create<EcosystemState>()(
             ...state.webhookLogs,
           ],
         }));
+        if(conv) incoming(conv,text);
         return msg;
       },
 
       submitWidgetInquiry: (input) => {
-        const now = new Date().toISOString();
-        const cleanPhone = input.phone.replace(/\D/g, '').slice(-10) || '9811000099';
-        const existing = get().conversations.find((c) => c.phone.endsWith(cleanPhone));
-        const msgText = `[Website Widget · ${input.topic}] ${input.message}`;
-        if (existing) {
-          get().simulateIncomingCustomerMessage(existing.id, msgText);
-          return existing;
-        }
-        const agent = get().waAgents.find((a) => a.isOnline) || get().waAgents[0];
-        const newConv: WhatsAppConversation = {
-          id: generateId('conv').toLowerCase(),
-          customerId: generateId('cust').toLowerCase(),
-          customerName: input.name.trim() || 'Website Visitor',
-          phone: cleanPhone,
-          wabaId: get().wabaAccounts.find((w) => w.isDefault)?.id || 'waba-1',
-          assignedAgentId: agent.id,
-          assignedAgentName: agent.name,
-          status: 'open',
-          unreadCount: 1,
-          labels: ['Widget Inquiry', input.topic],
-          botHandoffRequested: input.topic === 'Talk to Human',
-          optIn: true,
-          lastMessageAt: now,
-          lastMessagePreview: msgText.slice(0, 90),
-          notes: [],
-        };
-        const msg: WhatsAppMessage = {
-          id: generateId('wamsg').toLowerCase(),
-          conversationId: newConv.id,
-          direction: 'inbound',
-          senderName: newConv.customerName,
-          senderType: 'customer',
-          messageType: 'text',
-          body: msgText,
-          status: 'read',
-          timestamp: now,
-        };
-        set((state) => ({
-          conversations: [newConv, ...state.conversations],
-          waMessages: [...state.waMessages, msg],
-        }));
-        return newConv;
+        const conv=ensureChat(input.name,input.phone);
+        if(!conv.labels.includes(input.topic)) get().toggleConversationLabel(conv.id,input.topic);
+        if(!get().crmLeads.some(l=>normalizePhone(l.phone)===conv.phone)) get().addCrmLead({
+          name:input.name,phone:conv.phone,email:'',source:'WhatsApp',stage:'new_lead',estimatedValue:0,
+          assignedAgentName:conv.assignedAgentName||'Bot',tags:['Widget',input.topic],notes:input.message,
+        });
+        get().simulateIncomingCustomerMessage(conv.id,(input.topic==='Talk to Human'?'Human agent: ':'')+input.message);
+        return conv;
       },
 
       createPaymentLink: (input) => {
         const now = new Date().toISOString();
-        const code = `VLT-PAY-${Math.floor(8830 + Math.random() * 900)}`;
+        const code = generateId('VLT-PAY');
         const link: WhatsAppPaymentLink = {
           id: generateId('plink').toLowerCase(),
           linkCode: code,
-          url: `https://demo-pay.voltorapower.in/l/${code}`,
+          url: location.origin+'/pay/'+code,
           customerId: input.customerId,
           customerName: input.customerName,
           customerPhone: input.customerPhone,
@@ -1340,13 +1305,11 @@ export const useEcosystemStore = create<EcosystemState>()(
         set((state) => ({ paymentLinks: [link, ...state.paymentLinks] }));
 
         if (input.sendViaWhatsapp) {
-          const conv = get().conversations.find(
-            (c) => c.customerId === input.customerId || c.phone === input.customerPhone
-          );
+          const conv = ensureChat(input.customerName,input.customerPhone,input.wabaId,input.customerId);
           if (conv) {
             get().sendInboxMessage({
               conversationId: conv.id,
-              senderName: 'Voltora Billing',
+              senderName: 'Bombay Batteries Billing',
               senderType: 'agent',
               messageType: 'payment_link',
               paymentLinkId: link.id,
@@ -1373,7 +1336,13 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       simulatePaymentStatus: (paymentLinkId, status) => {
         const link = get().paymentLinks.find((l) => l.id === paymentLinkId);
-        if (!link) return;
+        if (!link || link.status===status || link.status==='refunded' || link.status==='expired' ||
+          (link.status==='paid' && status!=='refunded') || (status==='refunded' && link.status!=='paid') ||
+          (status==='paid' && link.expiresAt.slice(0,10)<today())) return;
+        const linked = useOperationsStore.getState().orders.find(o=>o.orderNumber===link.orderNumber);
+        if(linked && (linked.totalAmount!==link.amount || linked.orderStatus==='cancelled' ||
+          (linked.paymentStatus==='paid' && status!=='refunded'))) return;
+        get().simulateWebhookEvent('payment.webhook',get().wabaAccounts.find(w=>w.isDefault)?.id||'waba-1',link.linkCode+' · '+status);
         const now = new Date().toISOString();
         const txnRef =
           status === 'paid' ? `DEMO-TXN-${Math.floor(100000 + Math.random() * 899999)}` : link.transactionRef;
@@ -1395,6 +1364,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           const opsStore = useOperationsStore.getState();
           const ord = opsStore.orders.find((o) => o.orderNumber === link.orderNumber);
           if (ord) {
+            if(status==='paid' && ord.campaignId) recordCampaign(ord.campaignId,link.customerPhone,'converted',ord);
             opsStore.patchOrder(ord.id, {
               paymentStatus: status === 'paid' ? 'paid' : status === 'refunded' ? 'refunded' : 'pending',
               orderStatus: status === 'paid' && ord.orderStatus === 'placed' ? 'confirmed' : ord.orderStatus,
@@ -1494,7 +1464,7 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       triggerAutomationEvent: (eventKey, payload) => {
         const matchingRules = get().automationRules.filter(
-          (r) => r.eventKey === eventKey && r.isActive
+          (r) => r.eventKey === eventKey && r.isActive && (!payload.runRuleId || payload.runRuleId===r.id)
         );
         if (!matchingRules.length) return [];
 
@@ -1502,10 +1472,10 @@ export const useEcosystemStore = create<EcosystemState>()(
         const createdLogs: AutomationExecutionLog[] = [];
         const contact = get().crmContacts.find(
           (c) =>
-            c.phone === payload.phone ||
+            normalizePhone(c.whatsappNumber||c.phone) === normalizePhone(payload.phone) ||
             (payload.customerId && c.customerId === payload.customerId)
         );
-        const optedOut = contact ? !contact.whatsappOptIn : false;
+        const optedOut = contact ? !contact.whatsappOptIn : eventKey==='abandoned_cart_detected';
 
         for (const rule of matchingRules) {
           const isDuplicate =
@@ -1518,11 +1488,17 @@ export const useEcosystemStore = create<EcosystemState>()(
             );
 
           const template = get().waTemplates.find((t) => t.id === rule.templateId);
-          const renderedBody = template
-            ? interpolateBody(template.body, payload.vars)
-            : `Automated notification for ${eventKey} (${payload.orderNumber || payload.customerName})`;
+          const unavailable=template?.status!=='approved'||!get().wabaAccounts.some(w=>w.id===rule.wabaId && w.status==='connected');
+          const renderedBody = rule.id==='auto-8' ? 'Your order '+payload.orderNumber+' was approved for dispatch.' :
+            rule.id==='auto-3' ? 'Order '+payload.orderNumber+' · '+payload.vars.status :
+            rule.id==='auto-15' ? 'Welcome to Bombay Batteries, '+payload.customerName+'!' :
+            interpolateBody(template?.body||'', payload.vars);
 
+          // Cart timers are managed by the recovery sequence itself.
+          const delay = eventKey==='abandoned_cart_detected'||payload.runRuleId||payload.forceAllowDuplicate ? 0 : rule.delayMinutes;
           const log: AutomationExecutionLog = {
+            variables:payload.vars,customerId:payload.customerId,
+            dueAt:delay?Date.now()+delay*60000:undefined,
             id: generateId('alog').toLowerCase(),
             ruleId: rule.id,
             ruleName: rule.name,
@@ -1536,13 +1512,13 @@ export const useEcosystemStore = create<EcosystemState>()(
               ? 'skipped_duplicate'
               : optedOut
                 ? 'skipped_opt_out'
-                : 'delivered',
+                : delay ? 'queued' : unavailable ? 'failed' : 'delivered',
             retryCount: 0,
             failureReason: optedOut
               ? 'Contact opted out of WhatsApp messages.'
               : isDuplicate
                 ? 'Duplicate event signature blocked.'
-                : undefined,
+                : unavailable && !delay ? 'Template not approved or sender disconnected.' : undefined,
             timestamp: now,
           };
 
@@ -1550,15 +1526,11 @@ export const useEcosystemStore = create<EcosystemState>()(
 
           if (log.status === 'delivered') {
             // Sync message into matching conversation & customer notification history
-            const conv = get().conversations.find(
-              (c) =>
-                c.phone === payload.phone ||
-                (payload.customerId && c.customerId === payload.customerId)
-            );
+            const conv=ensureChat(payload.customerName,payload.phone,rule.wabaId,payload.customerId);
             if (conv) {
               get().sendInboxMessage({
                 conversationId: conv.id,
-                senderName: 'Voltora Automation',
+                senderName: 'Bombay Batteries Automation',
                 senderType: 'bot',
                 messageType: 'template',
                 templateName: rule.templateName,
@@ -1599,19 +1571,18 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       retryAutomationLog: (logId) => {
-        set((state) => ({
-          automationLogs: state.automationLogs.map((l) =>
-            l.id === logId
-              ? {
-                  ...l,
-                  status: 'delivered',
-                  retryCount: l.retryCount + 1,
-                  failureReason: undefined,
-                  timestamp: new Date().toISOString(),
-                }
-              : l
-          ),
-        }));
+        const log=get().automationLogs.find(l=>l.id===logId);
+        if(!log || !['queued','failed'].includes(log.status))return;
+        const order=useOperationsStore.getState().orders.find(o=>o.orderNumber===log.orderNumber);
+        const obsolete=log.eventKey==='payment_failed' && (order?.paymentStatus==='paid' ||
+          get().paymentLinks.some(link=>log.eventSignature==='payment_failed:'+link.linkCode && link.status==='paid'));
+        const [result]=obsolete?[]:get().triggerAutomationEvent(log.eventKey,{
+          customerName:log.customerName,phone:log.phone,orderNumber:log.orderNumber,customerId:log.customerId,
+          eventSignature:log.eventSignature,runRuleId:log.ruleId,forceAllowDuplicate:true,
+          vars:log.variables||{customer_name:log.customerName,order_number:log.orderNumber||'—',amount:formatINR(order?.totalAmount||0)}
+        });
+        set(s=>({automationLogs:s.automationLogs.filter(l=>l.id!==result?.id).map(l=>l.id===logId?
+          {...(result??log),id:logId,status:result?.status??'cancelled',dueAt:undefined,retryCount:l.retryCount+Number(log.status==='failed')}:l)}));
       },
 
       simulateWebhookEvent: (eventType, wabaId, payloadSummary) => {
@@ -1644,9 +1615,18 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       updateCrmContact: (id, patch) => {
+        const contact=get().crmContacts.find(c=>c.id===id);
         set((state) => ({
           crmContacts: state.crmContacts.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+          ...(contact && patch.whatsappOptIn!==undefined ? {
+            conversations:state.conversations.map(c=>normalizePhone(c.phone)===normalizePhone(contact.whatsappNumber||contact.phone)?{...c,optIn:!!patch.whatsappOptIn}:c)
+          }:{}),
         }));
+        if(contact?.customerId && patch.whatsappOptIn!==undefined){
+          const ops=useOperationsStore.getState();
+          const linked=ops.customers.find(c=>c.id===contact.customerId);
+          if(linked && linked.whatsappOptIn!==patch.whatsappOptIn)ops.updateCustomerPreferences(linked.id,{whatsappOptIn:patch.whatsappOptIn});
+        }
       },
 
       importCrmContactsBatch: (contacts) => {
@@ -1678,35 +1658,7 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       createCrmSegment: (seg) => {
-        const contacts = get().crmContacts;
-        const matched = contacts.filter((c) => {
-          if (!seg.conditions.length) return true;
-          const checks = seg.conditions.map((cond) => {
-            if (cond.field === 'lifetimeValue') {
-              const num = Number(cond.value) || 0;
-              return cond.operator === 'gt' ? c.lifetimeValue > num : c.lifetimeValue < num;
-            }
-            if (cond.field === 'totalOrders') {
-              const num = Number(cond.value) || 0;
-              return cond.operator === 'gt'
-                ? c.totalOrders > num
-                : cond.operator === 'lt'
-                  ? c.totalOrders < num
-                  : c.totalOrders === num;
-            }
-            if (cond.field === 'city') {
-              return c.city.toLowerCase().includes(cond.value.toLowerCase());
-            }
-            if (cond.field === 'whatsappOptIn') {
-              return String(c.whatsappOptIn) === cond.value;
-            }
-            if (cond.field === 'tag') {
-              return c.tags.some((t) => t.toLowerCase().includes(cond.value.toLowerCase()));
-            }
-            return true;
-          });
-          return seg.logic === 'AND' ? checks.every(Boolean) : checks.some(Boolean);
-        });
+        const matched=matchedContacts(get().crmContacts,seg);
 
         set((state) => ({
           crmSegments: [
@@ -1729,47 +1681,19 @@ export const useEcosystemStore = create<EcosystemState>()(
       },
 
       createBroadcast: (input) => {
-        const now = new Date().toISOString();
-        const isImmediate = input.status === 'sending' || input.status === 'completed';
-        const eligible = Math.max(1, input.totalAudience - input.optedOutExcluded);
-        const created: BroadcastCampaign = {
-          ...input,
-          id: generateId('camp').toLowerCase(),
-          status: isImmediate ? 'completed' : input.status,
-          sentCount: isImmediate ? eligible : 0,
-          deliveredCount: isImmediate ? Math.max(1, Math.round(eligible * 0.94)) : 0,
-          readCount: isImmediate ? Math.round(eligible * 0.78) : 0,
-          repliedCount: isImmediate ? Math.round(eligible * 0.24) : 0,
-          convertedCount: isImmediate ? Math.max(1, Math.round(eligible * 0.11)) : 0,
-          failedCount: isImmediate ? Math.max(0, eligible - Math.round(eligible * 0.94)) : 0,
-          revenueGenerated: isImmediate ? Math.max(1, Math.round(eligible * 0.11)) * 6850 : 0,
-          createdAt: now,
-        };
-        set((state) => ({ broadcasts: [created, ...state.broadcasts] }));
-        return created;
+        const created:BroadcastCampaign={...input,id:generateId('camp'),createdAt:new Date().toISOString(),
+          sentCount:0,deliveredCount:0,readCount:0,repliedCount:0,convertedCount:0,failedCount:0,revenueGenerated:0,
+          status:input.status==='completed'?'sending':input.status};
+        set(s=>({broadcasts:[created,...s.broadcasts]}));
+        if(created.status==='sending') runCampaign(created);
+        return get().broadcasts.find(b=>b.id===created.id)!;
       },
 
-      updateBroadcastStatus: (id, status) => {
-        set((state) => ({
-          broadcasts: state.broadcasts.map((b) => {
-            if (b.id !== id) return b;
-            if (status === 'completed' && b.sentCount === 0) {
-              const eligible = Math.max(1, b.totalAudience - b.optedOutExcluded);
-              return {
-                ...b,
-                status: 'completed',
-                sentCount: eligible,
-                deliveredCount: Math.round(eligible * 0.95),
-                readCount: Math.round(eligible * 0.76),
-                repliedCount: Math.round(eligible * 0.22),
-                convertedCount: Math.max(1, Math.round(eligible * 0.1)),
-                failedCount: eligible - Math.round(eligible * 0.95),
-                revenueGenerated: Math.max(1, Math.round(eligible * 0.1)) * 6500,
-              };
-            }
-            return { ...b, status };
-          }),
-        }));
+      updateBroadcastStatus:(id,status)=>{
+        const b=get().broadcasts.find(b=>b.id===id);
+        if(!b || ['completed','cancelled'].includes(b.status)) return;
+        if(status==='sending'||status==='completed') return runCampaign(b);
+        set(s=>({broadcasts:s.broadcasts.map(v=>v.id===id?{...v,status}:v)}));
       },
 
       duplicateBroadcast: (id) => {
@@ -1782,6 +1706,7 @@ export const useEcosystemStore = create<EcosystemState>()(
               id: generateId('camp').toLowerCase(),
               name: `${src.name} (Copy)`,
               status: 'draft',
+              scheduledFor:undefined, recipients:undefined, clickCount:0,
               sentCount: 0,
               deliveredCount: 0,
               readCount: 0,
@@ -1846,7 +1771,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           description: input.description,
           category: input.category,
           triggerKeyword: input.triggerKeyword,
-          wabaId: 'waba-1',
+          wabaId:get().wabaAccounts.find(w=>w.isDefault)?.id||'waba-1',
           isActive: true,
           executionCount: 0,
           nodes: [
@@ -1867,8 +1792,8 @@ export const useEcosystemStore = create<EcosystemState>()(
               data: {
                 label: 'Send Welcome Message',
                 nodeType: 'Send Message',
-                configSummary: 'Hello from Voltora Power!',
-                messageBody: 'Hello from Voltora Power! How can we assist you today?',
+                configSummary: 'Hello from Bombay Batteries!',
+                messageBody: 'Hello from Bombay Batteries! How can we assist you today?',
               },
             },
           ],
@@ -1949,29 +1874,25 @@ export const useEcosystemStore = create<EcosystemState>()(
           email: input.email,
           city: input.city,
           items: input.items,
+          charges: input.charges,
           cartValue: input.cartValue,
           recoveryStatus: 'not_contacted',
           sequenceStage: '30m',
           abandonedAt: now,
         };
         set((state) => ({ abandonedCarts: [rec, ...state.abandonedCarts] }));
-        get().triggerAutomationEvent('abandoned_cart_detected', {
-          eventSignature: `abandoned_cart_detected:${rec.id}`,
-          customerId: input.customerId,
-          customerName: input.customerName,
-          phone: input.phone,
-          vars: {
-            customer_name: input.customerName,
-            product_name: input.items[0]?.productName || 'Battery Pack',
-            amount: formatINR(input.cartValue),
-          },
-        });
         return rec;
       },
 
       sendAbandonedCartReminder: (cartId) => {
         const cart = get().abandonedCarts.find((c) => c.id === cartId);
-        if (!cart || cart.recoveryStatus === 'opted_out') return;
+        if (!cart || !['not_contacted','reminder_sent'].includes(cart.recoveryStatus) || cart.sequenceStage==='completed') return;
+        const contact=get().crmContacts.find(c=>normalizePhone(c.phone)===normalizePhone(cart.phone));
+        if(!contact?.whatsappOptIn){
+          get().updateCartRecoveryStatus(cartId,'opted_out');
+          return;
+        }
+        if(!get().automationRules.some(r=>r.eventKey==='abandoned_cart_detected'&&r.isActive))return;
         const now = new Date().toISOString();
         set((state) => ({
           abandonedCarts: state.abandonedCarts.map((c) =>
@@ -1979,7 +1900,7 @@ export const useEcosystemStore = create<EcosystemState>()(
               ? {
                   ...c,
                   recoveryStatus: 'reminder_sent',
-                  sequenceStage: c.sequenceStage === '30m' ? '24h' : '48h',
+                  sequenceStage:Date.now()-Date.parse(cart.abandonedAt)>=172800000?'completed':c.sequenceStage==='30m'?'24h':c.sequenceStage==='24h'?'48h':'completed',
                   lastReminderAt: now,
                 }
               : c
@@ -1992,7 +1913,7 @@ export const useEcosystemStore = create<EcosystemState>()(
           phone: cart.phone,
           vars: {
             customer_name: cart.customerName,
-            product_name: cart.items[0]?.productName || 'Voltora Battery',
+            product_name: cart.items[0]?.productName || 'Bombay Batteries Battery',
             amount: formatINR(cart.cartValue),
           },
           forceAllowDuplicate: true,
@@ -2001,25 +1922,28 @@ export const useEcosystemStore = create<EcosystemState>()(
 
       markCartRecovered: (cartId) => {
         const cart = get().abandonedCarts.find((c) => c.id === cartId);
-        if (!cart) return null;
+        if (!cart?.items.length || !['not_contacted','reminder_sent','customer_replied'].includes(cart.recoveryStatus)) return null;
         const first = cart.items[0];
+        const address=useOperationsStore.getState().customers.find(c=>c.phone===cart.phone)?.addresses.find(a=>a.city===cart.city);
         const res = get().createChannelOrder({
+          recovery:cart,
           source: 'whatsapp',
           customerName: cart.customerName,
           customerEmail: cart.email,
           customerPhone: cart.phone,
           city: cart.city,
-          state: 'Gujarat',
-          pincode: '380054',
-          line1: `${cart.city} Verified Recovery Address`,
-          productId: first?.productId || 'prod-car-01',
-          productName: first?.productName || 'Voltora Battery Recovery Order',
-          brandName: 'Voltora',
-          sku: 'REC-WA-01',
-          unitPrice: cart.cartValue,
-          quantity: 1,
+          state: address?.state||'',
+          pincode: address?.pincode||'',
+          line1: address?.line1||'Confirm address with customer before dispatch',
+          productId: first.productId,
+          productName: first.productName,
+          brandName: first.brandName||'Bombay Batteries',
+          sku: first.sku||first.productId,
+          unitPrice: first.price,
+          quantity: first.quantity,
           paymentMethod: 'upi',
-          paymentStatus: 'paid',
+          paymentStatus: 'pending',
+          sendPaymentLink: get().crmContacts.some(c=>c.phone===cart.phone && c.whatsappOptIn),
         });
 
         set((state) => ({

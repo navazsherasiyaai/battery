@@ -264,9 +264,9 @@ export const AdminCatalogueServicesPage: React.FC = () => {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
             >
-              <Plus className="w-4 h-4 text-[#B9F227]" /> New Work Order
+              <Plus className="w-4 h-4 text-brand-lime" /> New Work Order
             </button>
           )}
         </div>
@@ -357,7 +357,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
       <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div className="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-[#2563EB]" />
+            <Briefcase className="w-4 h-4 text-brand-600" />
             <h2 className="text-base font-bold text-slate-900">
               Catalogue Work Orders ({filteredOrders.length})
             </h2>
@@ -500,7 +500,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                             downloadGenmaxServiceInvoice(wo);
                             toast.success(`Downloaded demo invoice for ${wo.workOrderNumber}`);
                           }}
-                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-[#2563EB]"
+                          className="p-1.5 rounded-md text-slate-600 hover:bg-slate-100 hover:text-brand-600"
                         >
                           <Download className="w-4 h-4" />
                         </button>
@@ -708,7 +708,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                     ? ` + ${wCompat} × ₹${liveCalc.compatibilityRate}`
                     : ''}
                 </div>
-                <div className="text-lg font-extrabold text-[#B9F227]">
+                <div className="text-lg font-extrabold text-brand-lime">
                   {formatINR(liveCalc.total)}
                 </div>
               </div>
@@ -723,9 +723,9 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-bold hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-brand-dark text-white text-xs font-bold hover:bg-slate-800"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#B9F227]" />
+                  <CheckCircle2 className="w-4 h-4 text-brand-lime" />
                   {editingOrder ? 'Save Changes' : 'Create Work Order'}
                 </button>
               </div>
@@ -740,7 +740,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <div className="text-[11px] font-bold uppercase text-[#2563EB]">
+                <div className="text-[11px] font-bold uppercase text-brand-600">
                   Genmax IT Solution Service Estimate
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
@@ -798,9 +798,9 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                     downloadGenmaxServiceInvoice(estimateOrder);
                     toast.success('Downloaded service invoice HTML.');
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold"
                 >
-                  <Download className="w-4 h-4 text-[#B9F227]" /> Download Demo Invoice
+                  <Download className="w-4 h-4 text-brand-lime" /> Download Demo Invoice
                 </button>
               </div>
             )}

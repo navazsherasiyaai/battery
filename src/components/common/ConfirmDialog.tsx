@@ -60,7 +60,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
               variant === 'danger'
                 ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[#0B1220] hover:bg-slate-800'
+                : 'bg-brand-dark hover:bg-slate-800'
             }`}
           >
             {confirmLabel}

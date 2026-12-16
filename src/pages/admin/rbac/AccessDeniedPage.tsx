@@ -81,7 +81,7 @@ export const AccessDeniedPage: React.FC<AccessDeniedPageProps> = ({
           {effectiveMode !== 'deactivated' && firstAuthorizedRoute && (
             <Link
               to={firstAuthorizedRoute}
-              className="px-4 py-2 rounded-lg bg-[#0B1220] text-white text-xs font-semibold hover:bg-slate-800"
+              className="px-4 py-2 rounded-lg bg-brand-dark text-white text-xs font-semibold hover:bg-slate-800"
             >
               Go to Authorized Module
             </Link>

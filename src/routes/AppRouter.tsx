@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { DemoPayment } from '@/src/components/storefront/Conversation';
 import { StorefrontLayout } from '@/src/layouts/StorefrontLayout';
 import { AdminLayout } from '@/src/layouts/AdminLayout';
 import { EditorLayout } from '@/src/layouts/EditorLayout';
@@ -284,8 +285,9 @@ const ScrollToTop: React.FC = () => {
 };
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-[50vh] flex items-center justify-center p-12 text-xs font-medium text-slate-500">
-    Loading Voltora module...
+  <div role="status" className="min-h-[50vh] flex flex-col items-center justify-center gap-3 p-8 text-sm font-medium text-slate-600">
+    <img src="/brand/icon-192.png" width="52" height="52" className="rounded-xl animate-pulse" alt="" />
+    Loading Bombay Batteries…
   </div>
 );
 
@@ -298,6 +300,7 @@ export const AppRouter: React.FC = () => {
           {/* Public Storefront & Customer Routes (No Admin RBAC applied) */}
           <Route element={<StorefrontLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/pay/:code" element={<DemoPayment/>}/>
             <Route path="/shop" element={<ShopPage />} />
             <Route path="/batteries/:categorySlug" element={<ShopPage />} />
             <Route path="/categories" element={<CategoriesDirectoryPage />} />

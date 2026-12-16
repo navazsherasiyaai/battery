@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { CartItem, Product } from '@/src/types';
-import { MOCK_COUPONS, MOCK_SERVICE_CITIES } from '@/src/data/operationsData';
+import { useOperationsStore } from './useOperationsStore';
+import { useEcosystemStore } from './useEcosystemStore';
+import { quoteShipping, validCoupon } from '@/src/utils/commerce';
 import { calculateGSTBreakdown } from '@/src/utils/formatters';
 
 interface CartSummary {
@@ -18,6 +20,19 @@ interface CartSummary {
     totalTax: number;
   };
   finalPayable: number;
+}
+
+export function snapshotCart(items: CartItem[], summary: CartSummary) {
+  return {
+    items: items.map(i=>({
+      productId:i.productId, productName:i.product.name, sku:i.product.sku, brandName:i.product.brandName,
+      price:i.product.sellingPrice, quantity:i.quantity,
+      exchange:i.withExchange && i.product.exchangeAvailable ? i.product.exchangeDiscount : 0,
+      installation:i.includeInstallation && i.product.installationAvailable ? i.product.installationCharge : 0,
+    })),
+    charges:{deliveryCharges:summary.deliveryCharges,couponDiscount:summary.couponDiscount,gstAmount:summary.gstBreakdown.totalTax},
+    cartValue:summary.finalPayable
+  };
 }
 
 interface CartState {
@@ -40,6 +55,7 @@ interface CartState {
       withExchange?: boolean;
       includeInstallation?: boolean;
       installationDate?: string;
+      deliveryMethod?: CartItem['deliveryMethod'];
       installationSlot?: string;
       openDrawer?: boolean;
     }
@@ -62,7 +78,7 @@ interface CartState {
   recordRecentlyViewed: (productId: string) => void;
   addRecentSearch: (term: string) => void;
 
-  getSummary: (deliveryMethod?: 'standard' | 'express' | 'store_pickup') => CartSummary;
+  getSummary: (deliveryMethod?: 'standard' | 'express' | 'store_pickup', city?: string) => CartSummary;
   resetStorefrontState: () => void;
 }
 
@@ -92,6 +108,7 @@ export const useCartStore = create<CartState>()(
           const existingIdx = state.items.findIndex(
             (item) =>
               item.productId === product.id &&
+              item.product.selectedOption === product.selectedOption &&
               item.withExchange === withExchange &&
               item.includeInstallation === includeInstallation
           );
@@ -104,7 +121,7 @@ export const useCartStore = create<CartState>()(
             nextItems = [
               ...state.items,
               {
-                id: `${product.id}-${withExchange ? 'ex' : 'noex'}-${includeInstallation ? 'inst' : 'noinst'}`,
+                id: crypto.randomUUID(),
                 productId: product.id,
                 product,
                 quantity: qty,
@@ -112,6 +129,7 @@ export const useCartStore = create<CartState>()(
                 includeInstallation: product.installationAvailable ? includeInstallation : false,
                 installationDate: options?.installationDate,
                 installationSlot: options?.installationSlot,
+                deliveryMethod: options?.deliveryMethod,
               },
             ];
           }
@@ -170,7 +188,7 @@ export const useCartStore = create<CartState>()(
 
       applyCoupon: (code) => {
         const normalized = code.trim().toUpperCase();
-        const coupon = MOCK_COUPONS.find((c) => c.code === normalized && c.isActive);
+        const coupon = useOperationsStore.getState().coupons.find((c) => c.code === normalized && validCoupon(c, get().items.map(i=>i.product.categorySlug)));
         if (!coupon) {
           return { ok: false, message: 'Invalid or expired coupon code.' };
         }
@@ -251,7 +269,7 @@ export const useCartStore = create<CartState>()(
         }));
       },
 
-      getSummary: (deliveryMethod = 'standard') => {
+      getSummary: (deliveryMethod = 'standard', city) => {
         const { items, appliedCouponCode, selectedCity } = get();
         const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
         const subtotal = items.reduce((sum, i) => sum + i.product.sellingPrice * i.quantity, 0);
@@ -273,7 +291,7 @@ export const useCartStore = create<CartState>()(
         const netBeforeCoupon = Math.max(0, subtotal - exchangeDiscountTotal);
         let couponDiscount = 0;
         if (appliedCouponCode && netBeforeCoupon > 0) {
-          const coupon = MOCK_COUPONS.find((c) => c.code === appliedCouponCode && c.isActive);
+          const coupon = useOperationsStore.getState().coupons.find((c) => c.code === appliedCouponCode && validCoupon(c, get().items.map(i=>i.product.categorySlug)));
           if (coupon && netBeforeCoupon >= coupon.minOrderAmount) {
             if (coupon.discountType === 'flat') {
               couponDiscount = Math.min(coupon.discountValue, netBeforeCoupon);
@@ -285,16 +303,8 @@ export const useCartStore = create<CartState>()(
         }
 
         const netProductTotal = Math.max(0, netBeforeCoupon - couponDiscount);
-        const cityCfg = MOCK_SERVICE_CITIES.find((c) => c.city === selectedCity) || MOCK_SERVICE_CITIES[0];
-
-        let deliveryCharges = 0;
-        if (items.length > 0 && deliveryMethod !== 'store_pickup') {
-          if (deliveryMethod === 'express') {
-            deliveryCharges = 199;
-          } else {
-            deliveryCharges = netProductTotal >= cityCfg.freeDeliveryAbove ? 0 : cityCfg.deliveryCharge || 99;
-          }
-        }
+        const quote = quoteShipping(city || selectedCity, netProductTotal, useEcosystemStore.getState().deliveryZones, useOperationsStore.getState().serviceCities);
+        const deliveryCharges = items.length ? quote[deliveryMethod] : 0;
 
         // Weighted GST breakdown (prices are GST-inclusive; no double counting)
         const avgGst = items.length

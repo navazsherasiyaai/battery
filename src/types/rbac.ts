@@ -74,7 +74,7 @@ export interface AdminUser {
   phone: string;
   username: string;
   department: string;
-  organization: 'Voltora Power' | 'Genmax IT Solution';
+  organization: 'Bombay Batteries' | 'Genmax IT Solution';
   roleId: string;
   status: AdminUserStatus;
   passwordResetRequired?: boolean;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useOperationsStore } from './useOperationsStore';
 import { persist } from 'zustand/middleware';
 import { AdminRoleKey, Customer, CustomerAddress, CustomerVehicle } from '@/src/types';
 import { MOCK_CUSTOMERS } from '@/src/data/operationsData';
@@ -9,9 +10,11 @@ interface AuthState {
   customerProfile: Customer;
   activeAdminRole: AdminRoleKey;
 
-  loginDemoCustomer: (emailOrPhone?: string, name?: string) => void;
+  loginDemoCustomer: (identifier?: string, name?: string, mobile?: string) => boolean;
   logoutCustomer: () => void;
-  updateCustomerProfile: (patch: Partial<Pick<Customer, 'name' | 'email' | 'phone' | 'city' | 'state'>>) => void;
+  updateCustomerProfile: (
+    patch: Partial<Pick<Customer, 'name' | 'email' | 'phone' | 'city' | 'state'>>
+  ) => void;
   addCustomerVehicle: (vehicle: Omit<CustomerVehicle, 'id'>) => void;
   removeCustomerVehicle: (id: string) => void;
   addCustomerAddress: (address: Omit<CustomerAddress, 'id'>) => void;
@@ -31,25 +34,53 @@ export const useAuthStore = create<AuthState>()(
       customerProfile: DEFAULT_DEMO_CUSTOMER,
       activeAdminRole: 'super_admin',
 
-      loginDemoCustomer: (emailOrPhone, name) => {
-        set((state) => ({
-          isCustomerAuthenticated: true,
-          customerProfile: {
-            ...state.customerProfile,
-            name: name || state.customerProfile.name,
-            email:
-              emailOrPhone && emailOrPhone.includes('@')
-                ? emailOrPhone
-                : state.customerProfile.email,
-            phone:
-              emailOrPhone && !emailOrPhone.includes('@')
-                ? emailOrPhone
-                : state.customerProfile.phone,
-          },
-        }));
+      loginDemoCustomer: (identifier = '', name, mobile) => {
+        const key = identifier.trim().toLowerCase();
+        const ops = useOperationsStore.getState();
+        let profile = ops.customers.find((c) => c.email.toLowerCase() === key || c.phone === key);
+        if (mobile && (profile || ops.customers.some((c) => c.phone === mobile))) return false;
+        if (!profile && mobile && name) {
+          profile = {
+            id: generateId('cust'),
+            name: name.trim(),
+            email: key,
+            phone: mobile,
+            whatsappNumber: mobile,
+            whatsappOptIn: false,
+            emailOptIn: false,
+            joinedAt: new Date().toISOString(),
+            city: '',
+            state: '',
+            vehicles: [],
+            addresses: [],
+            totalOrders: 0,
+            totalSpent: 0,
+          };
+          useOperationsStore.setState({ customers: [profile, ...ops.customers] });
+        }
+        if (!profile) return false;
+        set({ isCustomerAuthenticated: true, customerProfile: profile });
+        return true;
       },
 
-      logoutCustomer: () => set({ isCustomerAuthenticated: false }),
+      logoutCustomer: () =>
+        set({
+          isCustomerAuthenticated: false,
+          customerProfile: {
+            ...DEFAULT_DEMO_CUSTOMER,
+            id: 'guest',
+            name: '',
+            phone: '',
+            email: '',
+            whatsappNumber: '',
+            city: '',
+            state: '',
+            addresses: [],
+            vehicles: [],
+            totalOrders: 0,
+            totalSpent: 0,
+          },
+        }),
 
       updateCustomerProfile: (patch) => {
         set((state) => ({
@@ -84,10 +115,7 @@ export const useAuthStore = create<AuthState>()(
           customerProfile: {
             ...state.customerProfile,
             addresses: address.isDefault
-              ? [
-                  newAddr,
-                  ...state.customerProfile.addresses.map((a) => ({ ...a, isDefault: false })),
-                ]
+              ? [newAddr, ...state.customerProfile.addresses.map((a) => ({ ...a, isDefault: false }))]
               : [...state.customerProfile.addresses, newAddr],
           },
         }));
@@ -128,3 +156,24 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+useAuthStore.subscribe(({ customerProfile: p, isCustomerAuthenticated }, previous) => {
+  if (!isCustomerAuthenticated || previous.customerProfile.id !== p.id || previous.customerProfile === p)
+    return;
+  useOperationsStore.setState((s) => ({
+    customers: s.customers.map((c) =>
+      c.id === p.id
+        ? {
+            ...c,
+            name: p.name,
+            email: p.email,
+            phone: p.phone,
+            city: p.city,
+            state: p.state,
+            vehicles: p.vehicles,
+            addresses: p.addresses,
+          }
+        : c
+    ),
+  }));
+});

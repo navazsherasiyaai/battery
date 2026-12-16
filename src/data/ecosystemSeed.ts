@@ -103,7 +103,7 @@ export const SEED_WA_AGENTS: WhatsAppAgent[] = [
 export const SEED_WABA_ACCOUNTS: WabaAccount[] = [
   {
     id: 'waba-1',
-    displayName: 'Voltora Power Official',
+    displayName: 'Bombay Batteries Official',
     phoneNumber: '+91 98250 11220',
     phoneNumberId: '109482716253001',
     businessAccountId: '449012873645001',
@@ -117,7 +117,7 @@ export const SEED_WABA_ACCOUNTS: WabaAccount[] = [
   },
   {
     id: 'waba-2',
-    displayName: 'Voltora Fleet & Solar B2B',
+    displayName: 'Bombay Batteries Fleet & Solar B2B',
     phoneNumber: '+91 98250 11229',
     phoneNumberId: '109482716253002',
     businessAccountId: '449012873645002',
@@ -131,7 +131,7 @@ export const SEED_WABA_ACCOUNTS: WabaAccount[] = [
   },
   {
     id: 'waba-3',
-    displayName: 'Voltora Service & Dispatch',
+    displayName: 'Bombay Batteries Service & Dispatch',
     phoneNumber: '+91 98250 11235',
     phoneNumberId: '109482716253003',
     businessAccountId: '449012873645003',
@@ -464,9 +464,9 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     category: 'UTILITY',
     language: 'en',
     headerType: 'TEXT',
-    headerText: 'Voltora Order Confirmed',
+    headerText: 'Bombay Batteries Order Confirmed',
     body: 'Hi {{customer_name}}, your order {{order_number}} totaling {{amount}} has been received. Track anytime or reply here for doorstep support.',
-    footer: 'Voltora Power · Official Updates (Demo)',
+    footer: 'Bombay Batteries · Official Updates (Demo)',
     buttons: [{ type: 'URL', text: 'Track Order', value: '/track-order' }],
     variables: ['customer_name', 'order_number', 'amount'],
     status: 'approved',
@@ -483,7 +483,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     headerType: 'TEXT',
     headerText: 'Custom Spec Order Logged',
     body: 'Hello {{customer_name}}, your custom build {{order_number}} for {{product_name}} is queued. Our technical editor will review your reference files shortly.',
-    footer: 'Voltora Production Desk',
+    footer: 'Bombay Batteries Production Desk',
     buttons: [{ type: 'QUICK_REPLY', text: 'Check Status' }],
     variables: ['customer_name', 'order_number', 'product_name'],
     status: 'approved',
@@ -499,7 +499,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     language: 'en',
     headerType: 'NONE',
     body: 'Update for {{customer_name}}: Editor {{editor_name}} has started processing your custom order {{order_number}}.',
-    footer: 'Voltora Power',
+    footer: 'Bombay Batteries',
     buttons: [],
     variables: ['customer_name', 'editor_name', 'order_number'],
     status: 'approved',
@@ -516,7 +516,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     headerType: 'DOCUMENT',
     headerText: 'Final Proof Ready',
     body: 'Hi {{customer_name}}, the processed preview for {{order_number}} is ready in your Customer Account. Please approve or request a revision.',
-    footer: 'Voltora Quality Gate',
+    footer: 'Bombay Batteries Quality Gate',
     buttons: [{ type: 'QUICK_REPLY', text: 'Approve Proof' }, { type: 'QUICK_REPLY', text: 'Request Revision' }],
     variables: ['customer_name', 'order_number'],
     status: 'approved',
@@ -532,7 +532,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     language: 'en',
     headerType: 'NONE',
     body: 'Hi {{customer_name}}, we logged your revision notes for {{order_number}}: "{{reason}}". Our editor has been notified.',
-    footer: 'Voltora Production Team',
+    footer: 'Bombay Batteries Production Team',
     buttons: [],
     variables: ['customer_name', 'order_number', 'reason'],
     status: 'approved',
@@ -549,7 +549,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     headerType: 'TEXT',
     headerText: 'Order Dispatched',
     body: 'Great news {{customer_name}}! Order {{order_number}} has been dispatched via {{courier}} (Tracking ID: {{tracking_id}}).',
-    footer: 'Voltora Logistics',
+    footer: 'Bombay Batteries Logistics',
     buttons: [{ type: 'URL', text: 'Live Tracking', value: '/track-order' }],
     variables: ['customer_name', 'order_number', 'courier', 'tracking_id'],
     status: 'approved',
@@ -564,8 +564,8 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     category: 'UTILITY',
     language: 'en',
     headerType: 'NONE',
-    body: 'Hi {{customer_name}}, order {{order_number}} is marked Delivered. Download your GST invoice & digital warranty card from your Voltora account.',
-    footer: 'Thank you for choosing Voltora Power',
+    body: 'Hi {{customer_name}}, order {{order_number}} is marked Delivered. Download your GST invoice & digital warranty card from your Bombay Batteries account.',
+    footer: 'Thank you for choosing Bombay Batteries',
     buttons: [{ type: 'QUICK_REPLY', text: 'Download Invoice' }],
     variables: ['customer_name', 'order_number'],
     status: 'approved',
@@ -582,7 +582,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     headerType: 'TEXT',
     headerText: 'Complete Your Payment',
     body: 'Hi {{customer_name}}, pay securely via UPI, Card, or Net Banking for {{order_number}} ({{amount}}): {{payment_url}}',
-    footer: 'Voltora Pay (Demo)',
+    footer: 'Bombay Batteries Pay (Demo)',
     buttons: [{ type: 'URL', text: 'Pay Now (Demo)', value: '{{payment_url}}' }],
     variables: ['customer_name', 'order_number', 'amount', 'payment_url'],
     status: 'approved',
@@ -598,7 +598,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     language: 'en',
     headerType: 'NONE',
     body: 'Payment confirmed for {{customer_name}}! Received {{amount}} (Ref: {{txn_ref}}) for {{order_number}}.',
-    footer: 'Voltora Billing',
+    footer: 'Bombay Batteries Billing',
     buttons: [],
     variables: ['customer_name', 'amount', 'txn_ref', 'order_number'],
     status: 'approved',
@@ -614,7 +614,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     language: 'en',
     headerType: 'NONE',
     body: 'Hi {{customer_name}}, your payment attempt for {{order_number}} ({{amount}}) did not complete. Retry safely using your WhatsApp link.',
-    footer: 'Voltora Billing Desk',
+    footer: 'Bombay Batteries Billing Desk',
     buttons: [{ type: 'QUICK_REPLY', text: 'Resend Link' }],
     variables: ['customer_name', 'order_number', 'amount'],
     status: 'approved',
@@ -663,7 +663,7 @@ export const SEED_WA_TEMPLATES: WhatsAppTemplate[] = [
     category: 'AUTHENTICATION',
     language: 'en',
     headerType: 'NONE',
-    body: '{{otp_code}} is your Voltora Power verification code. Valid for 10 minutes.',
+    body: '{{otp_code}} is your Bombay Batteries verification code. Valid for 10 minutes.',
     footer: 'Do not share this code',
     buttons: [],
     variables: ['otp_code'],
@@ -836,12 +836,12 @@ export const SEED_CONVERSATIONS: WhatsAppConversation[] = [
 ];
 
 export const SEED_WA_MESSAGES: WhatsAppMessage[] = [
-  { id: 'msg-1', conversationId: 'conv-1', direction: 'outbound', senderName: 'Voltora Automation', senderType: 'bot', messageType: 'template', templateName: 'custom_order_received', body: `Hello ${MOCK_CUSTOMERS[0].name}, your custom build ${MOCK_ORDERS[0].orderNumber} is queued for editor layout review.`, status: 'read', timestamp: '2026-12-09T17:10:00Z' },
+  { id: 'msg-1', conversationId: 'conv-1', direction: 'outbound', senderName: 'Bombay Batteries Automation', senderType: 'bot', messageType: 'template', templateName: 'custom_order_received', body: `Hello ${MOCK_CUSTOMERS[0].name}, your custom build ${MOCK_ORDERS[0].orderNumber} is queued for editor layout review.`, status: 'read', timestamp: '2026-12-09T17:10:00Z' },
   { id: 'msg-2', conversationId: 'conv-1', direction: 'inbound', senderName: MOCK_CUSTOMERS[0].name, senderType: 'customer', messageType: 'text', body: 'Please confirm if the 1.8m busbar lead proof is uploaded.', status: 'read', timestamp: '2026-12-10T09:14:00Z' },
   { id: 'msg-3', conversationId: 'conv-2', direction: 'inbound', senderName: MOCK_CUSTOMERS[1].name, senderType: 'customer', messageType: 'text', body: 'Hi, which battery fits my 2022 Creta Diesel with old trade-in?', status: 'read', timestamp: '2026-12-10T08:32:00Z' },
-  { id: 'msg-4', conversationId: 'conv-2', direction: 'outbound', senderName: 'Voltora Bot', senderType: 'bot', messageType: 'text', body: 'I found 3 matching 65Ah–74Ah DIN batteries. Connecting you to Sneha Iyer for exact exchange rebate valuation.', status: 'delivered', timestamp: '2026-12-10T08:33:00Z' },
+  { id: 'msg-4', conversationId: 'conv-2', direction: 'outbound', senderName: 'Bombay Batteries Bot', senderType: 'bot', messageType: 'text', body: 'I found 3 matching 65Ah–74Ah DIN batteries. Connecting you to Sneha Iyer for exact exchange rebate valuation.', status: 'delivered', timestamp: '2026-12-10T08:33:00Z' },
   { id: 'msg-5', conversationId: 'conv-2', direction: 'inbound', senderName: MOCK_CUSTOMERS[1].name, senderType: 'customer', messageType: 'text', body: 'Need human advisor for Hyundai Creta Diesel battery exchange quote.', status: 'read', timestamp: '2026-12-10T08:40:00Z' },
-  { id: 'msg-6', conversationId: 'conv-3', direction: 'outbound', senderName: 'Voltora Automation', senderType: 'bot', messageType: 'template', templateName: 'final_preview_ready_for_approval', body: `Hi ${MOCK_CUSTOMERS[2].name}, the processed preview v2 for ${MOCK_ORDERS[2].orderNumber} is ready in your Customer Account.`, status: 'delivered', timestamp: '2026-12-09T18:00:00Z' },
+  { id: 'msg-6', conversationId: 'conv-3', direction: 'outbound', senderName: 'Bombay Batteries Automation', senderType: 'bot', messageType: 'template', templateName: 'final_preview_ready_for_approval', body: `Hi ${MOCK_CUSTOMERS[2].name}, the processed preview v2 for ${MOCK_ORDERS[2].orderNumber} is ready in your Customer Account.`, status: 'delivered', timestamp: '2026-12-09T18:00:00Z' },
   { id: 'msg-7', conversationId: 'conv-3', direction: 'inbound', senderName: MOCK_CUSTOMERS[2].name, senderType: 'customer', messageType: 'text', body: 'Reviewing v2 busbar schematic now.', status: 'read', timestamp: '2026-12-10T08:05:00Z' },
   { id: 'msg-8', conversationId: 'conv-5', direction: 'inbound', senderName: MOCK_CUSTOMERS[5].name, senderType: 'customer', messageType: 'text', body: 'Can you share a UPI payment link with exchange discount applied?', status: 'read', timestamp: '2026-12-09T18:50:00Z' },
 ];
@@ -915,7 +915,7 @@ export const SEED_CRM_TAGS: CrmTag[] = [
   { id: 'tag-1', name: 'VIP Buyer', color: '#0B1220', description: 'High lifetime spend above ₹25,000', usageCount: 4 },
   { id: 'tag-2', name: 'Solar B2B', color: '#2563EB', description: 'Commercial or residential solar projects', usageCount: 3 },
   { id: 'tag-3', name: 'Custom Spec', color: '#7C3AED', description: 'Orders with technical file attachments', usageCount: 5 },
-  { id: 'tag-4', name: 'Repeat Buyer', color: '#16A34A', description: '2+ verified Voltora orders', usageCount: 6 },
+  { id: 'tag-4', name: 'Repeat Buyer', color: '#16A34A', description: '2+ verified Bombay Batteries orders', usageCount: 6 },
   { id: 'tag-5', name: 'Cart Abandoner', color: '#D97706', description: 'Active cart recovery target', usageCount: 6 },
   { id: 'tag-6', name: 'EV Fleet', color: '#0284C7', description: 'EV traction battery accounts', usageCount: 2 },
 ];
@@ -1032,8 +1032,8 @@ export const SEED_BROADCASTS: BroadcastCampaign[] = [
 
 export const SEED_CHATBOT_CONFIG: ChatbotConfig = {
   mode: 'hybrid',
-  botName: 'Voltora Assist (Demo)',
-  welcomeMessage: 'Welcome to Voltora Power! Ask about battery fitment, old battery exchange value, order status, or custom orders.',
+  botName: 'Bombay Batteries Assist (Demo)',
+  welcomeMessage: 'Welcome to Bombay Batteries! Ask about battery fitment, old battery exchange value, order status, or custom orders.',
   fallbackMessage: 'I could not match your exact vehicle or order question. Would you like me to transfer you to a live WhatsApp specialist?',
   offlineMessage: 'Our specialists operate 09:00 AM – 09:00 PM IST. Leave your question or order # and we will reply first thing in the morning.',
   businessHoursStart: '09:00',
@@ -1046,13 +1046,13 @@ export const SEED_CHATBOT_CONFIG: ChatbotConfig = {
     { id: 'crule-2', name: 'Order Tracking Status', keywords: ['track', 'order', 'vlt-', 'status', 'delivery', 'dispatch'], intent: 'order_tracking', responseText: 'Your order is synced across our dispatch board. Share your VLT-2026 order number to pull live tracking or courier details.', triggerFlowId: 'flow-3', handoffToHuman: false, isActive: true },
     { id: 'crule-3', name: 'Old Battery Exchange Rebate', keywords: ['exchange', 'old battery', 'scrap', 'discount', 'rebate'], intent: 'exchange_quote', responseText: 'Old battery trade-ins earn ₹650 – ₹3,400 instant rebate depending on Ah rating and category. Doorstep technician verifies at installation.', triggerFlowId: 'flow-4', handoffToHuman: false, isActive: true },
     { id: 'crule-4', name: 'Custom Order & Proof Inquiry', keywords: ['custom', 'diagram', 'proof', 'revision', 'spec', 'busbar'], intent: 'custom_order_status', responseText: 'Custom spec orders include reference file upload, editor preparation, and online proof approval inside Customer Account -> My Custom Orders.', triggerFlowId: 'flow-5', handoffToHuman: false, isActive: true },
-    { id: 'crule-5', name: 'Human Agent Escalation', keywords: ['human', 'agent', 'support', 'manager', 'talk'], intent: 'human_handoff', responseText: 'Routing your chat directly to an online Voltora support specialist now. Expected wait time < 1 minute.', triggerFlowId: 'flow-8', handoffToHuman: true, isActive: true },
-    { id: 'crule-6', name: 'Warranty & GST Invoice', keywords: ['warranty', 'invoice', 'gst', 'bill', 'guarantee'], intent: 'warranty_invoice', responseText: 'Every Voltora battery carries a digital manufacturer warranty card + GST invoice downloadable inside Customer Account.', handoffToHuman: false, isActive: true },
+    { id: 'crule-5', name: 'Human Agent Escalation', keywords: ['human', 'agent', 'support', 'manager', 'talk'], intent: 'human_handoff', responseText: 'Routing your chat directly to an online Bombay Batteries support specialist now. Expected wait time < 1 minute.', triggerFlowId: 'flow-8', handoffToHuman: true, isActive: true },
+    { id: 'crule-6', name: 'Warranty & GST Invoice', keywords: ['warranty', 'invoice', 'gst', 'bill', 'guarantee'], intent: 'warranty_invoice', responseText: 'Every Bombay Batteries battery carries a digital manufacturer warranty card + GST invoice downloadable inside Customer Account.', handoffToHuman: false, isActive: true },
     { id: 'crule-7', name: 'Solar & Inverter Sizing', keywords: ['solar', 'inverter', 'tubular', '150ah', '200ah', 'backup'], intent: 'solar_inverter', responseText: 'For 4–6 hour home backup we recommend 150Ah Tall Tubular; for off-grid solar choose C10 rated 150Ah–200Ah packs.', handoffToHuman: false, isActive: true },
     { id: 'crule-8', name: 'Payment Link Help', keywords: ['pay', 'upi', 'gpay', 'phonepe', 'link', 'failed'], intent: 'payment_help', responseText: 'We can generate a fresh WhatsApp UPI / Card payment link right inside this chat. Let me connect our billing desk or retry your link.', handoffToHuman: false, isActive: true },
     { id: 'crule-9', name: 'Same-Day Express Delivery', keywords: ['express', 'fast', 'urgent', 'same day', 'hours', 'pickup'], intent: 'express_delivery', responseText: 'Same-day 90-minute to 4-hour delivery & technician installation is active across Ahmedabad, Mumbai, Pune, Bengaluru, Delhi & Surat.', handoffToHuman: false, isActive: true },
     { id: 'crule-10', name: 'B2B & Fleet Pricing', keywords: ['bulk', 'fleet', 'b2b', 'dealer', 'corporate', 'quote'], intent: 'b2b_quote', responseText: 'For 5+ battery fleet or commercial inquiries, share company GSTIN & Ah requirements to assign our B2B specialist.', handoffToHuman: true, isActive: true },
-    { id: 'crule-11', name: 'EV Lithium Pack Support', keywords: ['ev', 'lithium', 'lfp', 'scooter', '48v', '60v'], intent: 'ev_packs', responseText: 'Voltora stocks certified 48V / 60V LFP EV packs with smart BMS. Want to review compatible models?', handoffToHuman: false, isActive: true },
+    { id: 'crule-11', name: 'EV Lithium Pack Support', keywords: ['ev', 'lithium', 'lfp', 'scooter', '48v', '60v'], intent: 'ev_packs', responseText: 'Bombay Batteries stocks certified 48V / 60V LFP EV packs with smart BMS. Want to review compatible models?', handoffToHuman: false, isActive: true },
     { id: 'crule-12', name: 'Return & Replacement Policy', keywords: ['return', 'replace', 'defective', 'claim', 'swap'], intent: 'return_policy', responseText: 'Manufacturing faults within the free-replacement period qualify for rapid doorstep swap after load testing.', handoffToHuman: false, isActive: true },
   ],
   knowledgeBase: [
@@ -1264,9 +1264,9 @@ export const SEED_DELIVERY_ZONES: DeliveryZoneRule[] = [
 ];
 
 export const SEED_PICKUP_LOCATIONS: PickupLocation[] = [
-  { id: 'pk-1', hubName: 'Voltora SG Highway Experience Center', city: 'Ahmedabad', address: 'Ground Floor, Titanium City Center, SG Highway, Bodakdev, Ahmedabad 380054', slots: ['10:00 AM – 01:00 PM', '01:00 PM – 04:00 PM', '04:00 PM – 07:30 PM'], phone: '+91 98250 11220', isActive: true },
-  { id: 'pk-2', hubName: 'Voltora Andheri MIDC Power Lounge', city: 'Mumbai', address: 'Plot 18, Central Road, MIDC Andheri East, Mumbai 400093', slots: ['09:30 AM – 12:30 PM', '02:00 PM – 06:00 PM'], phone: '+91 98250 11224', isActive: true },
-  { id: 'pk-3', hubName: 'Voltora Indiranagar Express Point', city: 'Bengaluru', address: '712, 100ft Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038', slots: ['10:00 AM – 02:00 PM', '03:00 PM – 08:00 PM'], phone: '+91 98250 11228', isActive: true },
+  { id: 'pk-1', hubName: 'Bombay Batteries SG Highway Experience Center', city: 'Ahmedabad', address: 'Ground Floor, Titanium City Center, SG Highway, Bodakdev, Ahmedabad 380054', slots: ['10:00 AM – 01:00 PM', '01:00 PM – 04:00 PM', '04:00 PM – 07:30 PM'], phone: '+91 98250 11220', isActive: true },
+  { id: 'pk-2', hubName: 'Bombay Batteries Andheri MIDC Power Lounge', city: 'Mumbai', address: 'Plot 18, Central Road, MIDC Andheri East, Mumbai 400093', slots: ['09:30 AM – 12:30 PM', '02:00 PM – 06:00 PM'], phone: '+91 98250 11224', isActive: true },
+  { id: 'pk-3', hubName: 'Bombay Batteries Indiranagar Express Point', city: 'Bengaluru', address: '712, 100ft Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038', slots: ['10:00 AM – 02:00 PM', '03:00 PM – 08:00 PM'], phone: '+91 98250 11228', isActive: true },
 ];
 
 export const SEED_INTEGRATIONS: SystemIntegrationItem[] = [
@@ -1282,7 +1282,7 @@ export const SEED_INTEGRATIONS: SystemIntegrationItem[] = [
 ];
 
 export const SEED_GLOBAL_SETTINGS: SystemGlobalSettings = {
-  companyName: 'Voltora Power Systems Pvt. Ltd.',
+  companyName: 'Bombay Batteries',
   supportEmail: 'support@voltorapower.in',
   supportPhone: '+91 98250 11220',
   gstNumber: '24AAACV9102F1Z8',

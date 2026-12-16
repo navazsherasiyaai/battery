@@ -1,3 +1,4 @@
+import {useAuthStore} from '@/src/stores/useAuthStore';
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Circle, PackageSearch, Phone, Search } from 'lucide-react';
@@ -19,7 +20,8 @@ const ORDER_STAGES = [
 
 export const TrackOrderPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const orders = useOperationsStore((s) => s.orders);
+  const customer = useAuthStore(s=>s.customerProfile);
+  const orders = useOperationsStore(s=>s.orders).filter(o=>o.customerId===customer.id || o.orderNumber===sessionStorage.getItem('lastOrder'));
 
   const [orderQuery, setOrderQuery] = useState(
     searchParams.get('order') || orders[0]?.orderNumber || 'VLT-2026-1040'
@@ -50,7 +52,7 @@ export const TrackOrderPage: React.FC = () => {
 
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-5">
         <div className="flex items-center gap-3">
-          <PackageSearch className="w-6 h-6 text-blue-600" />
+          <PackageSearch className="w-6 h-6 text-brand-600" />
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900">Track Your Order & Installation</h1>
             <p className="text-xs text-slate-500">Enter a demonstration order number to inspect live fulfillment stages.</p>
@@ -95,11 +97,13 @@ export const TrackOrderPage: React.FC = () => {
               <div className="text-xs text-slate-500 mt-1">
                 Placed on {formatDate(matchedOrder.createdAt)} · Payment: {matchedOrder.paymentMethod.toUpperCase()}
               </div>
+              <p className="mt-2 text-sm font-semibold">{matchedOrder.productionStage?.replaceAll('_',' ')} · {matchedOrder.shippingStatus?.replaceAll('_',' ')}</p>
+              <p className="text-sm">{matchedOrder.pickupHub || matchedOrder.courierName} {matchedOrder.trackingId} · {matchedOrder.preferredSlot}</p>
             </div>
             <div className="text-right tabular-nums">
               <div className="text-xs text-slate-500">Order Total</div>
               <div className="text-xl font-extrabold text-slate-900">{formatINR(matchedOrder.totalAmount)}</div>
-              <div className="text-xs text-blue-700 font-semibold uppercase mt-0.5">
+              <div className="text-xs text-brand-700 font-semibold uppercase mt-0.5">
                 {matchedOrder.orderStatus.replace(/_/g, ' ')}
               </div>
             </div>
@@ -149,7 +153,7 @@ export const TrackOrderPage: React.FC = () => {
                 <span className="inline-flex items-center gap-1 text-slate-600">
                   <Phone className="w-3.5 h-3.5" /> {BRAND_CONFIG.contact.supportPhone}
                 </span>
-                <Link to="/help-center" className="text-blue-600 font-semibold hover:underline">
+                <Link to="/help-center" className="text-brand-600 font-semibold hover:underline">
                   Need Support?
                 </Link>
               </div>

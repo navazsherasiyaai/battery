@@ -25,7 +25,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <p className="text-sm text-slate-600">{this.state.errorMessage || 'An unexpected UI error occurred.'}</p>
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B1220] text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-lime text-brand-dark text-sm font-medium hover:bg-lime-hover transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Reload Page
