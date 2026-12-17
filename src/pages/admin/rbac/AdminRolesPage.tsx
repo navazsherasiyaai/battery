@@ -347,26 +347,26 @@ export const AdminRolesPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100 tabular-nums">
                 {pageRows.map((role) => (
                   <tr key={role.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3">
+                    <td data-label="Role Name" className="px-4 py-3">
                       <div className="flex items-center gap-1.5 font-bold text-slate-900">
                         {role.isSystem && <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
                         <span>{role.name}</span>
                       </div>
                       <div className="text-[11px] font-mono text-slate-500">{role.code}</div>
                     </td>
-                    <td className="px-4 py-3 max-w-[240px]">
+                    <td data-label="Description" className="px-4 py-3 max-w-[240px]">
                       <p className="text-slate-600 line-clamp-2">{role.description || '—'}</p>
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-800">
+                    <td data-label="Users" className="px-4 py-3 font-semibold text-slate-800">
                       {role.assignedUsersCount}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-800">
+                    <td data-label="Modules" className="px-4 py-3 font-semibold text-slate-800">
                       {role.allowedModulesCount} / {MODULE_REGISTRY.length}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-brand-600">
+                    <td data-label="Permissions" className="px-4 py-3 font-semibold text-brand-600">
                       {role.permissionsCount}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded font-semibold ${
                           role.status === 'active'
@@ -377,14 +377,14 @@ export const AdminRolesPage: React.FC = () => {
                         {role.status === 'active' ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{role.createdBy}</td>
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                    <td data-label="Created By" className="px-4 py-3 text-slate-600">{role.createdBy}</td>
+                    <td data-label="Created" className="px-4 py-3 text-slate-500 whitespace-nowrap">
                       {formatDate(role.createdAt)}
                     </td>
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                    <td data-label="Updated" className="px-4 py-3 text-slate-500 whitespace-nowrap">
                       {formatDate(role.updatedAt)}
                     </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <td data-label="Actions" className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"

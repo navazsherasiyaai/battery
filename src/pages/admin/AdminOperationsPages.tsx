@@ -480,12 +480,12 @@ export const AdminInventoryPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {visibleProducts.slice(0, 25).map((p) => (
                 <tr key={p.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="SKU & Product" className="px-4 py-3">
                     <div className="font-semibold text-slate-900">{p.name}</div>
                     <div className="text-[11px] text-slate-500 font-mono">{p.sku}</div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{p.warehouse}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Warehouse" className="px-4 py-3 text-slate-600">{p.warehouse}</td>
+                  <td data-label="Current Stock" className="px-4 py-3">
                     <span
                       className={`font-bold ${
                         p.stockStatus === 'out_of_stock'
@@ -498,9 +498,9 @@ export const AdminInventoryPage: React.FC = () => {
                       {p.stock} units
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-500">{p.minStock}</td>
+                  <td data-label="Min Threshold" className="px-4 py-3 text-slate-500">{p.minStock}</td>
                   {canEditStock && (
-                    <td className="px-4 py-3">
+                    <td data-label="Adjust (+/-)" className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <input
                           type="number"
@@ -589,15 +589,15 @@ export const AdminExchangePage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {exchangeRequests.map((ex) => (
                 <tr key={ex.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="Order & Customer" className="px-4 py-3">
                     <div className="font-mono font-bold">{ex.orderNumber}</div>
                     <div className="text-[11px] text-slate-500">{ex.customerName} · {ex.city}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Old Battery" className="px-4 py-3">
                     <div className="font-semibold">{ex.oldBatteryBrand} ({ex.oldBatteryAh}Ah)</div>
                     <div className="text-[11px] text-slate-500">{ex.oldBatteryType}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Estimated / Final Rebate" className="px-4 py-3">
                     <div className="text-[11px] text-slate-500">Est: {formatINR(ex.estimatedDiscount)}</div>
                     {canEditRebate ? (
                       <input
@@ -619,7 +619,7 @@ export const AdminExchangePage: React.FC = () => {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Inspection Status" className="px-4 py-3">
                     {canApproveOrReject ? (
                       <select
                         value={ex.inspectionStatus}
@@ -649,7 +649,7 @@ export const AdminExchangePage: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 max-w-xs">{ex.inspectorNotes}</td>
+                  <td data-label="Inspector Notes" className="px-4 py-3 text-slate-600 max-w-xs">{ex.inspectorNotes}</td>
                 </tr>
               ))}
             </tbody>
@@ -689,19 +689,19 @@ export const AdminInstallationsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {installationRequests.map((inst) => (
                 <tr key={inst.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="Order & Customer" className="px-4 py-3">
                     <div className="font-mono font-bold">{inst.orderNumber}</div>
                     <div className="text-[11px] text-slate-500">{inst.customerName} · {inst.customerPhone}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Product & Fitment" className="px-4 py-3">
                     <div className="font-semibold">{inst.productName}</div>
                     <div className="text-[11px] text-slate-500">{inst.vehicleOrSystem}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Slot & City" className="px-4 py-3">
                     <div>{inst.preferredDate} · {inst.preferredSlot}</div>
                     <div className="text-[11px] text-slate-500">{inst.city} ({inst.pincode})</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Technician" className="px-4 py-3">
                     {canAssignTech ? (
                       <input
                         value={inst.technicianName}
@@ -714,7 +714,7 @@ export const AdminInstallationsPage: React.FC = () => {
                       <span className="font-medium text-slate-700">{inst.technicianName}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     {canUpdateStatus ? (
                       <select
                         value={inst.status}
@@ -791,14 +791,14 @@ export const AdminCustomersPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100 tabular-nums">
                 {customers.map((c) => (
                   <tr key={c.id}>
-                    <td className="px-4 py-3">
+                    <td data-label="Customer" className="px-4 py-3">
                       <div className="font-bold text-slate-900">{c.name}</div>
                       <div className="text-[11px] text-slate-500">{c.email} · {c.phone}</div>
                     </td>
-                    <td className="px-4 py-3">{c.city}, {c.state}</td>
-                    <td className="px-4 py-3">{c.totalOrders}</td>
-                    <td className="px-4 py-3 font-bold">{formatINR(c.totalSpent)}</td>
-                    <td className="px-4 py-3">{c.vehicles.length} vehicle(s)</td>
+                    <td data-label="City" className="px-4 py-3">{c.city}, {c.state}</td>
+                    <td data-label="Orders" className="px-4 py-3">{c.totalOrders}</td>
+                    <td data-label="Total Spent" className="px-4 py-3 font-bold">{formatINR(c.totalSpent)}</td>
+                    <td data-label="Vehicles" className="px-4 py-3">{c.vehicles.length} vehicle(s)</td>
                   </tr>
                 ))}
               </tbody>

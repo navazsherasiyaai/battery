@@ -105,7 +105,7 @@ export function Conversation({ id, exit, startAt }: { id: string; exit: () => vo
     setText('');
   };
   const cards = (ids?: string[], campaignId?: string) => (
-    <div className="flex gap-2 overflow-x-auto snap-x py-2">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 py-2">
       {products
         .filter((p) =>
           ids ? ids.includes(p.id) : (p.name + ' ' + p.sku).toLowerCase().includes(search.toLowerCase())
@@ -115,7 +115,7 @@ export function Conversation({ id, exit, startAt }: { id: string; exit: () => vo
           return (
             <div
               key={base.id}
-              className="snap-start flex flex-col justify-between gap-2 w-44 shrink-0 bg-white p-3 border rounded-xl"
+              className="flex min-w-0 flex-col justify-between gap-2 bg-white p-3 border rounded-xl"
             >
               <strong>{product.name}</strong>
               {!!base.options?.length && (

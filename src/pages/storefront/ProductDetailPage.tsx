@@ -678,7 +678,7 @@ export const ProductDetailPage: React.FC = () => {
 
       {/* 8 Product Tabs */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 px-4 pt-3 no-scrollbar">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-wrap gap-1 border-b border-slate-200 px-2 sm:px-4 pt-3">
           {[
             ['description', 'Description'],
             ['specs', 'Technical Specifications'],
@@ -693,7 +693,7 @@ export const ProductDetailPage: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setActiveTab(key as TabKey)}
-              className={`px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition-colors ${
+              className={`px-1 lg:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
                 activeTab === key
                   ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -744,7 +744,7 @@ export const ProductDetailPage: React.FC = () => {
           {activeTab === 'compatibility' && (
             <div>
               {product.compatibleVehicles.length > 0 ? (
-                <div className="overflow-x-auto">
+                <div className="vehicle-fitments">
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                       <tr>
@@ -759,12 +759,12 @@ export const ProductDetailPage: React.FC = () => {
                     <tbody className="divide-y divide-slate-100">
                       {product.compatibleVehicles.map((v, i) => (
                         <tr key={i}>
-                          <td className="px-4 py-2.5">{v.vehicleType}</td>
-                          <td className="px-4 py-2.5 font-semibold">{v.manufacturer}</td>
-                          <td className="px-4 py-2.5">{v.model}</td>
-                          <td className="px-4 py-2.5 font-mono">{v.yearFrom}–{v.yearTo}</td>
-                          <td className="px-4 py-2.5">{v.fuelType}</td>
-                          <td className="px-4 py-2.5">{v.variant}</td>
+                          <td data-label="Type" className="px-4 py-2.5">{v.vehicleType}</td>
+                          <td data-label="Manufacturer" className="px-4 py-2.5 font-semibold">{v.manufacturer}</td>
+                          <td data-label="Model" className="px-4 py-2.5">{v.model}</td>
+                          <td data-label="Years" className="px-4 py-2.5 font-mono">{v.yearFrom}–{v.yearTo}</td>
+                          <td data-label="Fuel" className="px-4 py-2.5">{v.fuelType}</td>
+                          <td data-label="Variant" className="px-4 py-2.5">{v.variant}</td>
                         </tr>
                       ))}
                     </tbody>

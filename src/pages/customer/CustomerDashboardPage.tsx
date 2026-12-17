@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Bell,
@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   CreditCard,
   Download,
+  EllipsisVertical,
   Eye,
   FileText,
   FolderOpen,
@@ -97,6 +98,28 @@ export const CustomerDashboardPage: React.FC = () => {
   const resetEcosystem = useEcosystemStore((s) => s.resetEcosystem);
 
   const activeTab: AccountTab = (section as AccountTab) || 'overview';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => setMenuOpen(false);
+    document.addEventListener('pointerdown', dismiss);
+    desktop.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      desktop.removeEventListener('change', close);
+    };
+  }, [menuOpen]);
 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [revisionComments, setRevisionComments] = useState<Record<string, string>>({});
@@ -226,6 +249,8 @@ export const CustomerDashboardPage: React.FC = () => {
     { key: 'settings', label: 'Account Settings', icon: Settings },
   ];
 
+  const currentItem = navItems.find((item) => item.key === activeTab) ?? navItems[0];
+
   const handleOpenPreview = async (file: typeof orderFiles[number]) => {
     const url = await resolveFileObjectUrl(
       file.blobKey,
@@ -255,49 +280,80 @@ export const CustomerDashboardPage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <SEOHead title="Customer Dashboard" noindex />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
         {/* Sidebar */}
-        <aside className="account-menu lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 space-y-1">
-          <div className="px-3 py-3 border-b border-slate-100 mb-2">
+        <aside
+          ref={menuRef}
+          className="account-menu min-w-0 lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-2.5 lg:p-4"
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (menuOpen && event.key === 'Escape') {
+              setMenuOpen(false);
+              menuButton.current?.focus();
+            }
+          }}
+        >
+          <div className="hidden lg:block px-3 py-3 border-b border-slate-100 mb-2">
             <div className="text-sm font-bold text-slate-900">{profile.name}</div>
             <div className="text-xs text-slate-500 truncate">{profile.email}</div>
           </div>
 
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.key;
-            return (
-              <Link
-                key={item.key}
-                aria-current={active ? "page" : undefined}
-                ref={node => { if(active && node?.parentElement && node.parentElement.scrollWidth > node.parentElement.clientWidth) node.parentElement.scrollLeft = node.offsetLeft - node.parentElement.offsetLeft - 10 }}
-                to={item.key === 'overview' ? '/account' : `/account/${item.key}`}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                  active ? 'bg-brand-dark text-white' : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-
           <button
             type="button"
-            onClick={() => {
-              logout();
-              toast.info('Signed out of demonstration customer account');
-              navigate('/login');
-            }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 mt-2"
+            ref={menuButton}
+            className="lg:hidden flex items-center w-full gap-2.5 rounded-xl bg-slate-100 px-3 py-2.5 text-left text-[13px] font-bold text-brand-900"
+            aria-controls="account-links"
+            aria-expanded={menuOpen}
+            aria-label={`Account menu, ${currentItem.label}`}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            <LogOut className="w-4 h-4" />
-            <span>Logout</span>
+            <currentItem.icon className="w-4 h-4 shrink-0 text-brand-600" />
+            <span>{currentItem.label}</span>
+            <EllipsisVertical className="ml-auto w-5 h-5 shrink-0" aria-hidden="true" />
           </button>
+          <nav
+            id="account-links"
+            aria-label="Account sections"
+            className={`space-y-1 lg:block ${menuOpen ? 'block' : 'hidden'}`}
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  to={item.key === 'overview' ? '/account' : `/account/${item.key}`}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                    active ? 'bg-brand-dark text-white' : 'text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                toast.info('Signed out of demonstration customer account');
+                navigate('/login');
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 mt-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Logout</span>
+            </button>
+          </nav>
         </aside>
 
         {/* Main Content */}
-        <div className="lg:col-span-9 space-y-6">
+        <div className="account-content min-w-0 lg:col-span-9 space-y-6">
           {activeTab === 'overview' && (
             <div className="space-y-6">
               <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
@@ -330,7 +386,7 @@ export const CustomerDashboardPage: React.FC = () => {
               </div>
 
               <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center gap-2">
                   <h2 className="text-base font-bold text-slate-900">Recent Orders & Production Status</h2>
                   <Link to="/account/custom-orders" className="text-xs font-semibold text-brand-600 hover:underline">
                     Manage Custom Proofs →
@@ -408,7 +464,7 @@ export const CustomerDashboardPage: React.FC = () => {
                     >
                       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono font-bold text-base text-slate-900">
                               {job.orderNumber}
                             </span>
@@ -468,17 +524,17 @@ export const CustomerDashboardPage: React.FC = () => {
                           {filesForJob.map((file) => (
                             <div
                               key={file.id}
-                              className="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2"
+                              className="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2"
                             >
-                              <div className="min-w-0">
-                                <div className="font-semibold text-slate-900 truncate">
+                              <div className="min-w-0 flex-auto">
+                                <div className="font-semibold text-slate-900">
                                   {file.fileName}
                                 </div>
                                 <div className="text-[11px] text-slate-500 uppercase">
                                   {file.category} · v{file.version} · {file.uploadedBy}
                                 </div>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
+                              <div className="flex flex-wrap items-stretch gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleOpenPreview(file)}
@@ -586,7 +642,7 @@ export const CustomerDashboardPage: React.FC = () => {
                   Download reference files or customer-approved final engineering deliverables.
                 </p>
               </div>
-              <div className="overflow-x-auto">
+              <div className="account-files">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                     <tr>
@@ -601,15 +657,15 @@ export const CustomerDashboardPage: React.FC = () => {
                   <tbody className="divide-y divide-slate-100 tabular-nums">
                     {myFiles.map((file) => (
                       <tr key={file.id}>
-                        <td className="px-4 py-3 font-semibold text-slate-900">{file.fileName}</td>
-                        <td className="px-4 py-3 font-mono">{file.orderNumber}</td>
-                        <td className="px-4 py-3 uppercase text-slate-600">{file.category}</td>
-                        <td className="px-4 py-3 font-mono">v{file.version}</td>
-                        <td className="px-4 py-3 capitalize font-semibold text-brand-700">
+                        <td data-label="File Name" className="px-4 py-3 font-semibold text-slate-900">{file.fileName}</td>
+                        <td data-label="Order #" className="px-4 py-3 font-mono">{file.orderNumber}</td>
+                        <td data-label="Folder" className="px-4 py-3 uppercase text-slate-600">{file.category}</td>
+                        <td data-label="Version" className="px-4 py-3 font-mono">v{file.version}</td>
+                        <td data-label="Status" className="px-4 py-3 capitalize font-semibold text-brand-700">
                           {file.approvalStatus.replace(/_/g, ' ')}
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <div className="inline-flex gap-2">
+                          <div className="inline-flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => handleOpenPreview(file)}
@@ -736,7 +792,7 @@ export const CustomerDashboardPage: React.FC = () => {
                           Expires {pl.expiresAt} {pl.transactionRef ? `· Ref ${pl.transactionRef}` : ''}
                         </div>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <span className="font-extrabold text-sm tabular-nums">{formatINR(pl.amount)}</span>
                         <span className="font-semibold uppercase text-brand-700">{pl.status}</span>
                         {['pending','failed'].includes(pl.status) && <Link className="rounded-lg px-3 py-2 bg-emerald-600 text-white" to={'/pay/'+pl.linkCode}>Pay now (demo)</Link>}
@@ -759,7 +815,7 @@ export const CustomerDashboardPage: React.FC = () => {
                         {formatDate(ord.createdAt)} · {ord.paymentMethod.toUpperCase()}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 tabular-nums">
+                    <div className="flex flex-wrap items-center gap-3 tabular-nums">
                       <span className="uppercase font-semibold text-emerald-700">{ord.paymentStatus}</span>
                       <span className="font-bold">{formatINR(ord.totalAmount)}</span>
                       <button
@@ -778,7 +834,7 @@ export const CustomerDashboardPage: React.FC = () => {
 
           {activeTab === 'whatsapp-history' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">
                     WhatsApp Notification History (Demo)

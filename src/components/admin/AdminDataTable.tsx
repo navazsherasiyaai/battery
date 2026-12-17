@@ -245,7 +245,7 @@ export function AdminDataTable<T extends { id: string }>({
               pageRows.map((row) => (
                 <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
                   {bulkActions && (
-                    <td className="px-4 py-3">
+                    <td data-label="Select" className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={selectedIds.includes(row.id)}
@@ -261,7 +261,7 @@ export function AdminDataTable<T extends { id: string }>({
                     </td>
                   )}
                   {visibleCols.map((col) => (
-                    <td key={col.key} className="px-4 py-3 align-middle">
+                    <td data-label={col.label} key={col.key} className="px-4 py-3 align-middle">
                       {col.render(row)}
                     </td>
                   ))}

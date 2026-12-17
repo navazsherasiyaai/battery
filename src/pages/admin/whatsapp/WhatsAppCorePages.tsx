@@ -1096,17 +1096,17 @@ export const WhatsAppCatalogOrdersPage: React.FC<{ defaultTab?: 'catalog' | 'ord
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {waOrders.map((o) => (
                 <tr key={o.id}>
-                  <td className="px-4 py-3 font-mono font-bold text-slate-900">{o.orderNumber}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Order #" className="px-4 py-3 font-mono font-bold text-slate-900">{o.orderNumber}</td>
+                  <td data-label="Customer" className="px-4 py-3">
                     <div className="font-semibold text-slate-900">{o.customerName}</div>
                     <div className="text-[11px] text-slate-500">{o.customerPhone}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Items" className="px-4 py-3">
                     {o.items.map((it) => `${it.quantity}× ${it.productName}`).join(', ')}
                   </td>
-                  <td className="px-4 py-3 uppercase">{o.paymentStatus}</td>
-                  <td className="px-4 py-3 font-bold">{formatINR(o.totalAmount)}</td>
-                  <td className="px-4 py-3 capitalize">{o.orderStatus.replace('_', ' ')}</td>
+                  <td data-label="Payment" className="px-4 py-3 uppercase">{o.paymentStatus}</td>
+                  <td data-label="Total" className="px-4 py-3 font-bold">{formatINR(o.totalAmount)}</td>
+                  <td data-label="Status" className="px-4 py-3 capitalize">{o.orderStatus.replace('_', ' ')}</td>
                 </tr>
               ))}
             </tbody>

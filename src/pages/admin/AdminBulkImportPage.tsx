@@ -612,27 +612,27 @@ export const AdminBulkImportPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100 tabular-nums">
                 {validatedRows.slice(0, 25).map((row) => (
                   <tr key={row.rowIndex} className={row.valid ? '' : 'bg-red-50/50'}>
-                    <td className="px-4 py-2.5 font-mono">{row.rowIndex}</td>
-                    <td className="px-4 py-2.5">
+                    <td data-label="Row" className="px-4 py-2.5 font-mono">{row.rowIndex}</td>
+                    <td data-label="Validation" className="px-4 py-2.5">
                       {row.valid ? (
                         <span className="text-emerald-700 font-semibold">Valid</span>
                       ) : (
                         <span className="text-red-600 font-semibold">{row.errors.join(', ')}</span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 font-mono">
+                    <td data-label="SKU" className="px-4 py-2.5 font-mono">
                       {row.product?.sku || String(row.raw[columnMap.sku || 'sku'] || '-')}
                     </td>
-                    <td className="px-4 py-2.5 font-medium">
+                    <td data-label="Product Name" className="px-4 py-2.5 font-medium">
                       {row.product?.name || String(row.raw[columnMap.name || 'name'] || '-')}
                     </td>
-                    <td className="px-4 py-2.5">{row.product?.categorySlug || '-'}</td>
-                    <td className="px-4 py-2.5">
+                    <td data-label="Category" className="px-4 py-2.5">{row.product?.categorySlug || '-'}</td>
+                    <td data-label="Price / MRP" className="px-4 py-2.5">
                       {row.product
                         ? `${formatINR(row.product.sellingPrice)} / ${formatINR(row.product.mrp)}`
                         : '-'}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td data-label="Specs" className="px-4 py-2.5">
                       {row.product ? `${row.product.capacityAh}Ah · ${row.product.voltage}V` : '-'}
                     </td>
                   </tr>
@@ -662,15 +662,15 @@ export const AdminBulkImportPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {importHistory.map((h) => (
                 <tr key={h.id}>
-                  <td className="px-4 py-2.5 font-semibold text-slate-900">{h.fileName}</td>
-                  <td className="px-4 py-2.5 font-mono">{h.fileType}</td>
-                  <td className="px-4 py-2.5">{h.mode.replace(/_/g, ' ')}</td>
-                  <td className="px-4 py-2.5 text-emerald-700 font-semibold">
+                  <td data-label="File Name" className="px-4 py-2.5 font-semibold text-slate-900">{h.fileName}</td>
+                  <td data-label="Type" className="px-4 py-2.5 font-mono">{h.fileType}</td>
+                  <td data-label="Mode" className="px-4 py-2.5">{h.mode.replace(/_/g, ' ')}</td>
+                  <td data-label="Success / Total" className="px-4 py-2.5 text-emerald-700 font-semibold">
                     {h.successCount} / {h.totalRows}
                   </td>
-                  <td className="px-4 py-2.5 text-red-600">{h.failedCount}</td>
-                  <td className="px-4 py-2.5">{h.importedBy}</td>
-                  <td className="px-4 py-2.5 text-slate-500">{formatDate(h.timestamp)}</td>
+                  <td data-label="Failed" className="px-4 py-2.5 text-red-600">{h.failedCount}</td>
+                  <td data-label="Imported By" className="px-4 py-2.5">{h.importedBy}</td>
+                  <td data-label="Date" className="px-4 py-2.5 text-slate-500">{formatDate(h.timestamp)}</td>
                 </tr>
               ))}
             </tbody>

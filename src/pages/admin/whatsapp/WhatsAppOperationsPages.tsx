@@ -82,24 +82,24 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {abandonedCarts.map((c) => (
                 <tr key={c.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="Customer" className="px-4 py-3">
                     <div className="font-bold text-slate-900">{c.customerName}</div>
                     <div className="text-[11px] text-slate-500">
                       {c.phone} · {c.city}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Cart Items" className="px-4 py-3">
                     {c.items.map((it) => (
                       <div key={it.productId} className="text-[11px] text-slate-700">
                         {it.quantity}× {it.productName}
                       </div>
                     ))}
                   </td>
-                  <td className="px-4 py-3 font-extrabold text-slate-900">
+                  <td data-label="Cart Value" className="px-4 py-3 font-extrabold text-slate-900">
                     {formatINR(c.cartValue)}
                   </td>
-                  <td className="px-4 py-3 font-mono uppercase">{c.sequenceStage}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Sequence" className="px-4 py-3 font-mono uppercase">{c.sequenceStage}</td>
+                  <td data-label="Status" className="px-4 py-3">
                     <select
                       value={c.recoveryStatus}
                       disabled={c.recoveryStatus==='recovered'}
@@ -119,7 +119,7 @@ export const WhatsAppAbandonedCartsPage: React.FC = () => {
                       <option value="opted_out">Opted Out</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-label="Recovery Actions" className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1.5">
                       {['not_contacted','reminder_sent','customer_replied'].includes(c.recoveryStatus) && (
                         <>
@@ -207,7 +207,7 @@ export const WhatsAppAnalyticsPage: React.FC = () => {
       <div className="p-5 rounded-2xl border bg-white overflow-auto text-xs space-y-3">
         <button className="bg-brand-700 text-white rounded-lg px-4 py-2" onClick={download}>Export campaign CSV</button>
         <table className="w-full text-left whitespace-nowrap"><thead><tr>{Object.keys(rows[0]||{}).map(k=><th key={k} className="p-2">{k}</th>)}</tr></thead>
-        <tbody>{rows.map((row,i)=><tr key={i} className="border-t">{Object.values(row).map((v,j)=><td key={j} className="p-2">{v}</td>)}</tr>)}</tbody></table>
+        <tbody>{rows.map((row,i)=><tr key={i} className="border-t">{Object.values(row).map((v,j)=><td data-label={Object.keys(row)[j]} key={j} className="p-2">{v}</td>)}</tr>)}</tbody></table>
       </div>
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Top Template Usage Frequency</h2>

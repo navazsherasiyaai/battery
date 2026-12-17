@@ -315,13 +315,13 @@ export const CustomerAuthPage: React.FC = () => {
         <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5 text-xs font-semibold">
           <Link
             to="/editor/login"
-            className="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-center hover:bg-slate-800"
+            className="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-center hover:bg-slate-800"
           >
             Open Editor Portal →
           </Link>
           <Link
             to="/admin"
-            className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-center hover:bg-slate-50"
+            className="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-center hover:bg-slate-50"
           >
             Open Admin Console →
           </Link>

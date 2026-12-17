@@ -138,7 +138,7 @@ export const WhatsAppPaymentsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {paymentLinks.map((pl) => (
                 <tr key={pl.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="Link Code & URL" className="px-4 py-3">
                     <div className="font-mono font-bold text-slate-900">{pl.linkCode}</div>
                     <div className="text-[11px] text-slate-500 flex items-center gap-1">
                       <a className="text-brand-700 underline" href={'/pay/'+pl.linkCode}>Open demo checkout</a>
@@ -155,19 +155,19 @@ export const WhatsAppPaymentsPage: React.FC = () => {
                       </button>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Customer" className="px-4 py-3">
                     <div className="font-semibold text-slate-900">{pl.customerName}</div>
                     <div className="text-[11px] text-slate-500">
                       {pl.orderNumber || 'Standalone'} · {pl.customerPhone}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[11px] text-slate-600">
+                  <td data-label="Supported Methods" className="px-4 py-3 text-[11px] text-slate-600">
                     {pl.supportedMethods.join(', ')}
                   </td>
-                  <td className="px-4 py-3 font-extrabold text-slate-900">
+                  <td data-label="Amount" className="px-4 py-3 font-extrabold text-slate-900">
                     {formatINR(pl.amount)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     <span
                       className={`px-2.5 py-1 rounded font-semibold uppercase text-[10px] ${
                         pl.status === 'paid'
@@ -180,7 +180,7 @@ export const WhatsAppPaymentsPage: React.FC = () => {
                       {pl.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-label="Simulate Webhook Action" className="px-4 py-3 text-right">
                     <div className="inline-flex gap-1.5">
                       {(['paid', 'failed', 'refunded', 'expired'] as PaymentLinkStatus[]).map((st) => (
                         <button
@@ -870,20 +870,20 @@ export const WhatsAppAutomationPage: React.FC<{ defaultTab?: 'rules' | 'webhooks
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {automationLogs.map((log) => (
                 <tr key={log.id}>
-                  <td className="px-4 py-3">
+                  <td data-label="Event & Rule" className="px-4 py-3">
                     <div className="font-bold text-slate-900">{log.ruleName}</div>
                     <div className="font-mono text-[11px] text-slate-500">{log.eventKey}</div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Recipient" className="px-4 py-3">
                     <div>{log.customerName}</div>
                     <div className="text-[11px] text-slate-500 font-mono">{log.phone}</div>
                   </td>
-                  <td className="px-4 py-3 font-mono">{log.templateName}</td>
-                  <td className="px-4 py-3 uppercase font-semibold">{log.status.replaceAll('_', ' ')}
+                  <td data-label="Template" className="px-4 py-3 font-mono">{log.templateName}</td>
+                  <td data-label="Status" className="px-4 py-3 uppercase font-semibold">{log.status.replaceAll('_', ' ')}
                     {log.status==='queued' && log.dueAt && <p>{new Date(log.dueAt).toLocaleString()}</p>}
                     {log.failureReason && <p className="normal-case font-normal">{log.failureReason}</p>}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-label="Retry / Action" className="px-4 py-3 text-right">
                     {log.status === 'failed' ? (
                       <button
                         type="button"

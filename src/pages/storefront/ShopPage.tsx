@@ -588,16 +588,16 @@ export const ShopPage: React.FC = () => {
         <div className="lg:col-span-9 space-y-5">
           {/* Toolbar */}
           <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+            <div className="flex items-center gap-2 w-full sm:flex-1 sm:min-w-[200px]">
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800"
+                className="lg:hidden inline-flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800"
               >
                 <Filter className="w-3.5 h-3.5" />
                 Filters
               </button>
-              <div className="relative flex-1 max-w-xs">
+              <div className="relative flex-1 min-w-0 max-w-xs">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
@@ -612,12 +612,12 @@ export const ShopPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Sort products"
-                className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium"
+                className="flex-1 sm:flex-none px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white font-medium"
               >
                 <option value="popularity">Sort: Popularity</option>
                 <option value="relevance">Sort: Relevance</option>

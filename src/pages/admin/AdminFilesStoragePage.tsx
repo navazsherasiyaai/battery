@@ -296,22 +296,22 @@ export const AdminFilesStoragePage: React.FC<Props> = ({ defaultTab = 'files' })
                   <tbody className="divide-y divide-slate-100 tabular-nums">
                     {filteredFiles.map((f) => (
                       <tr key={f.id}>
-                        <td className="px-4 py-3">
+                        <td data-label="File Name" className="px-4 py-3">
                           <div className="font-bold text-slate-900">{f.fileName}</div>
                           <div className="text-[11px] text-slate-500">
                             By {f.uploadedBy} · {formatDate(f.uploadedAt)}
                           </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td data-label="Order / Customer" className="px-4 py-3">
                           <div className="font-mono font-bold text-brand-600">{f.orderNumber}</div>
                           <div className="text-[11px] text-slate-500">{f.customerName}</div>
                         </td>
-                        <td className="px-4 py-3 capitalize font-medium">{f.category}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Folder" className="px-4 py-3 capitalize font-medium">{f.category}</td>
+                        <td data-label="Provider & Ver" className="px-4 py-3">
                           <span className="font-mono text-[11px]">{f.storageProvider}</span> · v{f.version}
                         </td>
-                        <td className="px-4 py-3">{formatFileSize(f.fileSize)}</td>
-                        <td className="px-4 py-3">
+                        <td data-label="Size" className="px-4 py-3">{formatFileSize(f.fileSize)}</td>
+                        <td data-label="Actions" className="px-4 py-3">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"

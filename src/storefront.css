@@ -157,10 +157,19 @@
 }
 .mobile-panel {
   animation: drawer 0.23s ease-out;
+  overflow-wrap: anywhere;
+}
+.mobile-panel .brand-logo {
+  min-width: 0;
+  max-width: calc(100% - 32px);
+  margin-inline: 0;
 }
 @keyframes drawer {
   from {
-    transform: translateX(-100%);
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes enter {
@@ -519,9 +528,9 @@
   .hero-scene {
     position: relative;
     inset: auto;
-    width: 100vw;
+    width: auto;
     height: clamp(254px, 73vw, 395px);
-    margin: 0 calc((100% - 100vw) / 2);
+    margin-inline: -16px;
   }
   .hero-car {
     object-position: 100% 20%;
@@ -757,13 +766,45 @@
     font-size: 13px;
   }
 }
-@media (max-width: 1023px) {
+@media (width < 64rem) {
+  .storefront,
+  .workspace {
+    width: 100%;
+    min-width: 0;
+  }
+  .storefront > :is(header, main, footer),
+  .workspace :is(header, main),
+  .storefront :is(main, footer) > * {
+    min-width: 0;
+  }
+  .storefront :is(main, footer, .mobile-panel, .chat-widget) :where(.flex, .grid) > :where(div, form, fieldset, section) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .storefront > .chat-widget {
+    max-width: calc(100% - 2rem);
+  }
+  .storefront > .chat-widget > div {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .storefront :is(.search-results, .mobile-panel, .store-footer) {
+    overflow-wrap: anywhere;
+  }
   .header-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     height: 70px;
     gap: 15px;
   }
+  .header-logo {
+    min-width: 0;
+    justify-self: start;
+    max-width: 100%;
+  }
   .header-logo .brand-logo {
     width: 152px;
+    max-width: 100%;
   }
   .global-search input {
     font-size: 13px;
@@ -793,18 +834,15 @@
     border: 0;
   }
 }
-@media (max-width: 767px) {
+@media (width < 48rem) {
   .frame {
     width: calc(100% - 32px);
   }
   .header-main {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    width: calc(100% - 24px);
     height: 66px;
-    gap: 10px;
-  }
-  .header-logo {
-    margin-right: auto;
-    min-width: 0;
-    flex-shrink: 1;
+    gap: clamp(9px, 3vw, 14px);
   }
   .global-search {
     display: none;
@@ -820,8 +858,16 @@
     max-height: calc(100dvh - 206px);
   }
   .store-tools {
-    margin-right: 4px;
-    gap: 12px;
+    gap: clamp(5px, 10vw - 26px, 12px);
+  }
+  .store-tools > button {
+    display: flex;
+  }
+  .store-tools > * {
+    min-width: clamp(28px, 9vw, 36px);
+  }
+  .store-tools b {
+    right: -4px;
   }
   .store-tools svg {
     width: 21px;
@@ -903,12 +949,6 @@
   }
 }
 @media (max-width: 370px) {
-  .header-logo .brand-logo {
-    width: clamp(114px, 39vw, 129px);
-  }
-  .store-tools {
-    gap: 6px;
-  }
   .finder-fields button {
     font-size: 12px;
   }
@@ -1053,6 +1093,8 @@
   }
   .mobile-quick > * {
     min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .mobile-quick {
     font-size: clamp(9px, 2.5vw, 12px);
@@ -1077,7 +1119,7 @@
   .workspace main .p-8 {
     padding: 18px;
   }
-  .storefront main :is(.flex, .grid) > * {
+  .storefront main :is(.flex, .grid) > :not([class*='min-w-']) {
     min-width: 0;
   }
   .storefront main button {
@@ -1111,20 +1153,83 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .workspace main .flex-wrap > .relative.flex-1:has(> input) {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .workspace main .flex-wrap > .flex-1:has(> .relative.flex-1 > input) {
+    flex-basis: 100%;
+  }
+  .workspace main .grid > * {
+    overflow-wrap: anywhere;
+  }
+  .workspace main .flex:has(> button, > label, > select, > input):not(.flex-col) {
+    flex-wrap: wrap;
+  }
 }
 
-@media (max-width: 370px) {
-  .store-tools {
-    gap: 5px;
-    flex-shrink: 0;
+/* Show each record vertically on phones. Keep selection and sorting controls available. */
+@media (width < 64rem) {
+  .workspace main :is(table, tbody, tr) {
+    display: block;
+    width: 100%;
+    white-space: normal;
   }
-  .header-main {
-    gap: 7px;
+  .workspace main thead {
+    display: block;
   }
-  .header-logo .brand-logo {
+  .workspace main thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .workspace main th {
+    display: none;
+  }
+  .workspace main th:has(button, input) {
+    display: block;
+    width: auto;
+    padding: 10px 12px;
+    white-space: normal;
+  }
+  .workspace main tbody tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .workspace main td {
+    display: block;
+    padding: 6px 0;
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .workspace main td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: none;
+    margin-bottom: 3px;
+  }
+  .workspace main td,
+  .workspace main td .whitespace-nowrap {
+    white-space: normal;
+  }
+  .workspace main td :is(.flex, .inline-flex) {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .workspace main td :is(.flex, .inline-flex) > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .workspace main td :is(input, select, textarea) {
+    min-width: 0;
     max-width: 100%;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-panel,
   .mega-menu,
@@ -1155,22 +1260,114 @@
   color: var(--brand-green-hover);
 }
 @media (max-width: 1023px) {
-  .account-menu {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    overflow-x: auto;
-    padding: 10px;
+  .account-menu nav {
+    margin-top: 8px;
+    max-height: clamp(176px, 100dvh - 248px, 440px);
+    overflow-y: auto;
+    scroll-padding-block: 6px;
   }
-  .account-menu > div:first-child {
+  .account-menu :is(a, button) {
+    min-height: 44px;
+  }
+  .account-menu nav :focus-visible {
+    outline-offset: -3px;
+  }
+  .account-menu nav a[aria-current='page'] {
     display: none;
   }
-  .account-menu a,
-  .account-menu button {
+}
+.account-content {
+  overflow-wrap: break-word;
+}
+.account-files,
+.vehicle-fitments {
+  container-type: inline-size;
+}
+.account-files td:first-child {
+  overflow-wrap: anywhere;
+}
+@container (max-width: 740px) {
+  :is(.account-files, .vehicle-fitments) :is(table, tbody, tr) {
+    display: block;
+  }
+  :is(.account-files, .vehicle-fitments) thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  :is(.account-files, .vehicle-fitments) tr {
+    padding-block: 12px;
+  }
+  :is(.account-files, .vehicle-fitments) td {
+    display: flex;
+    overflow-wrap: anywhere;
+    justify-content: space-between;
+    padding: 4px 0;
+    text-align: right;
+    gap: 12px;
+  }
+  :is(.account-files, .vehicle-fitments) td[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: none;
     flex: none;
-    white-space: nowrap;
+  }
+  .account-files td:last-child {
+    justify-content: flex-end;
+    padding-top: 10px;
+  }
+}
+@media (max-width: 639px) {
+  .account-content .bg-white.border.rounded-2xl {
+    padding: 16px;
+  }
+  .account-content a[href='/custom-order'].bg-brand-lime {
+    width: 100%;
+  }
+}
+.comparison {
+  container-type: inline-size;
+}
+.comparison-model {
+  display: none;
+}
+@container (max-width: 1000px) {
+  .comparison :is(table, thead, tbody) {
+    display: block;
+  }
+  .comparison tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .comparison :is(th, td) {
     width: auto;
-    margin: 0;
+    min-width: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+  .comparison th:first-child,
+  .comparison td:empty {
+    display: none;
+  }
+  .comparison td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+  .comparison th > div > button {
+    padding-inline: 4px;
+  }
+  .comparison-model {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+}
+@container (min-width: 600px) and (max-width: 1000px) {
+  .comparison tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .shop-intro {
@@ -1240,6 +1437,18 @@ body:has(.storefront [aria-modal='true']) {
 }
 .store-footer a:hover {
   color: var(--brand-lime-light);
+}
+/* Keep text and icons centered when a minimum height or a taller sibling stretches an action. */
+:is(a, button).bg-brand-lime {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:is(a, button).bg-brand-lime > svg {
+  flex-shrink: 0;
 }
 .storefront main .bg-brand-lime:is(a, button) {
   min-height: 42px;

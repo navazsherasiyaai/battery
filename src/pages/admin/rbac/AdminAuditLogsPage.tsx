@@ -177,26 +177,26 @@ export const AdminAuditLogsPage: React.FC = () => {
               ) : (
                 pageRows.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                    <td data-label="Date & Time" className="px-4 py-3 text-slate-500 whitespace-nowrap">
                       {formatDateTime(log.timestamp)}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{log.performedBy}</td>
-                    <td className="px-4 py-3 font-mono text-brand-600">
+                    <td data-label="Performed By" className="px-4 py-3 font-semibold text-slate-900">{log.performedBy}</td>
+                    <td data-label="Action" className="px-4 py-3 font-mono text-brand-600">
                       {log.action.replace(/_/g, ' ')}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Target Role / User" className="px-4 py-3">
                       <span className="font-semibold text-slate-900">{log.targetName}</span>
                       <span className="text-[11px] text-slate-500 ml-1.5 uppercase">
                         ({log.targetType})
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 max-w-[200px] truncate">
+                    <td data-label="Previous Value" className="px-4 py-3 text-slate-600 max-w-[200px] truncate">
                       {log.previousValue}
                     </td>
-                    <td className="px-4 py-3 text-slate-900 max-w-[220px] truncate">
+                    <td data-label="New Value" className="px-4 py-3 text-slate-900 max-w-[220px] truncate">
                       {log.newValue}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td data-label="Details" className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedLog(log)}

@@ -295,7 +295,7 @@ export const AdminUsersPage: React.FC = () => {
                 const isCurrent = u.id === currentUser?.id;
                 return (
                   <tr key={u.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3">
+                    <td data-label="User" className="px-4 py-3">
                       <div className="font-bold text-slate-900 flex items-center gap-2">
                         <span>{u.fullName}</span>
                         {isCurrent && (
@@ -308,11 +308,11 @@ export const AdminUsersPage: React.FC = () => {
                         {u.email} · @{u.username} · {u.phone}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Department / Org" className="px-4 py-3">
                       <div className="font-medium text-slate-800">{u.department}</div>
                       <div className="text-[11px] text-slate-500">{u.organization}</div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Assigned Role" className="px-4 py-3">
                       <div className="font-semibold text-slate-900">
                         {role?.name || 'Unassigned'}
                       </div>
@@ -322,7 +322,7 @@ export const AdminUsersPage: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded font-semibold ${
                           u.status === 'active'
@@ -336,8 +336,8 @@ export const AdminUsersPage: React.FC = () => {
                         <div className="text-[10px] text-amber-700 mt-0.5">Reset requested</div>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{formatDate(u.updatedAt)}</td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <td data-label="Last Updated" className="px-4 py-3 text-slate-500">{formatDate(u.updatedAt)}</td>
+                    <td data-label="Actions" className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"

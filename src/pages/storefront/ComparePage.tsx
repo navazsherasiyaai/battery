@@ -69,8 +69,8 @@ export const ComparePage: React.FC = () => {
           </Link>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left border-collapse">
+        <div className="comparison bg-white border border-slate-200 rounded-2xl">
+          <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200">
                 <th className="w-48 p-4 align-top text-xs font-bold text-slate-500 uppercase">Specification</th>
@@ -97,6 +97,7 @@ export const ComparePage: React.FC = () => {
 
                       {replaceTargetIdx === idx && (
                         <select
+                          aria-label={`Replace ${prod.name}`}
                           defaultValue=""
                           onChange={(e) => {
                             if (!e.target.value) return;
@@ -157,6 +158,7 @@ export const ComparePage: React.FC = () => {
                       </div>
                       <div className="text-xs font-medium text-slate-600">Add another battery</div>
                       <select
+                        aria-label="Add another battery"
                         defaultValue=""
                         onChange={(e) => {
                           if (e.target.value) toggleCompare(e.target.value);
@@ -188,6 +190,7 @@ export const ComparePage: React.FC = () => {
                     <td className="p-4 font-semibold text-slate-700">{row.label}</td>
                     {values.map((val, i) => (
                       <td key={i} className="p-4 border-l border-slate-100 text-slate-900 font-medium">
+                        <span className="comparison-model">{comparedProducts[i].modelNumber}</span>
                         {val}
                       </td>
                     ))}

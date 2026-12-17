@@ -60,6 +60,7 @@ export const StorefrontHeader: React.FC = () => {
   const [pincodeInput, setPincodeInput] = useState(selectedPincode);
 
   const searchRef = useRef<HTMLDivElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -81,8 +82,19 @@ export const StorefrontHeader: React.FC = () => {
   }, [route]);
 
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeMobileNavigation = () => {
+      setMobileMenuOpen(false);
+      setMobileSearchOpen(false);
+    };
+    desktop.addEventListener('change', closeMobileNavigation);
+    return () => desktop.removeEventListener('change', closeMobileNavigation);
+  }, []);
+
+  useEffect(() => {
     function dismiss(e: KeyboardEvent) {
       if (e.key !== 'Escape') return;
+      if (mobileMenuOpen) menuTrigger.current?.focus({ preventScroll: true });
       setSearchFocused(false);
       setMegaMenuOpen(false);
       setMobileMenuOpen(false);
@@ -91,7 +103,7 @@ export const StorefrontHeader: React.FC = () => {
     }
     document.addEventListener('keydown', dismiss);
     return () => document.removeEventListener('keydown', dismiss);
-  }, []);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (mobileSearchOpen) searchRef.current?.querySelector("input")?.focus();
@@ -149,14 +161,6 @@ export const StorefrontHeader: React.FC = () => {
         }}
       >
         <div className="header-main frame">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            className="lg:hidden p-2 -ml-2"
-          >
-            <Menu size={23} />
-          </button>
           <Link to="/" className="header-logo">
             <BrandLogo />
           </Link>
@@ -324,6 +328,21 @@ export const StorefrontHeader: React.FC = () => {
               <b>{cartCount}</b>
             </button>
           </div>
+          <button
+            ref={menuTrigger}
+            type="button"
+            onClick={() => {
+              setMobileSearchOpen(false);
+              setSearchFocused(false);
+              setMobileMenuOpen(true);
+            }}
+            aria-label="Open navigation menu"
+            aria-haspopup="dialog"
+            aria-expanded={mobileMenuOpen}
+            className="grid h-11 w-9 place-items-center lg:hidden"
+          >
+            <Menu size={23} />
+          </button>
         </div>
 
         <nav
@@ -438,16 +457,19 @@ export const StorefrontHeader: React.FC = () => {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Mobile menu" className="fixed inset-0 z-50 lg:hidden flex">
+        <div role="dialog" aria-modal="true" aria-label="Mobile menu" className="fixed inset-0 z-50 lg:hidden flex justify-end overflow-hidden">
           <div className="fixed inset-0 bg-slate-950/60" onClick={() => setMobileMenuOpen(false)} />
-          <div className="mobile-panel relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col overflow-y-auto">
+          <div className="mobile-panel relative z-10 w-80 max-w-[90%] bg-white h-full flex flex-col overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-brand-dark text-white">
               <BrandLogo />
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  menuTrigger.current?.focus({ preventScroll: true });
+                }}
                 autoFocus aria-label="Close mobile menu"
-                className="p-1.5 text-slate-300 hover:text-white"
+                className="shrink-0 p-1.5 text-slate-300 hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>

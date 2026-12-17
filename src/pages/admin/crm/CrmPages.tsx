@@ -325,17 +325,17 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
                 <tbody className="divide-y divide-slate-100 tabular-nums">
                   {filteredContacts.map((c) => (
                     <tr key={c.id}>
-                      <td className="px-4 py-3">
+                      <td data-label="Contact" className="px-4 py-3">
                         <div className="font-bold text-slate-900">{c.name}</div>
                         <div className="text-[11px] text-slate-500 font-mono">
                           {c.phone} · {c.email}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="City & Source" className="px-4 py-3">
                         <div>{c.city}</div>
                         <div className="text-[11px] text-slate-500">{c.leadSource}</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Tags" className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           {c.tags.map((tg) => (
                             <span
@@ -353,11 +353,11 @@ export const CrmContactsPage: React.FC<{ defaultTab?: 'contacts' | 'tags' }> = (
                           </label>)}
                         </details>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="LTV & Orders" className="px-4 py-3">
                         <div className="font-bold text-slate-900">{formatINR(c.lifetimeValue)}</div>
                         <div className="text-[11px] text-slate-500">{c.totalOrders} orders</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="WhatsApp Opt-In" className="px-4 py-3">
                         <button
                           type="button"
                           onClick={() =>

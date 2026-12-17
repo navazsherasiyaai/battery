@@ -412,17 +412,17 @@ export const AdminCatalogueServicesPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {filteredOrders.map((wo) => (
                 <tr key={wo.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3">
+                  <td data-label="Work Order" className="px-4 py-3">
                     <div className="font-mono font-bold text-slate-900">{wo.workOrderNumber}</div>
                     <div className="text-[11px] text-slate-500">{wo.startDate}</div>
                   </td>
-                  <td className="px-4 py-3 min-w-[220px]">
+                  <td data-label="Service Scope" className="px-4 py-3 min-w-[220px]">
                     <div className="font-semibold text-slate-900">{wo.title}</div>
                     <div className="text-[11px] text-slate-500">
                       {wo.uploadType.replace(/_/g, ' ')} · {wo.assignedManager}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Progress" className="px-4 py-3">
                     <div className="font-semibold text-slate-800">
                       {wo.productsCompleted} / {wo.productsRequested} SKUs
                     </div>
@@ -430,7 +430,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                       {wo.imagesProcessed} imgs · {wo.compatibilityMappingsCount} fitments
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Charges" className="px-4 py-3">
                     <div className="font-extrabold text-slate-900">
                       {formatINR(wo.totalServiceCharges)}
                     </div>
@@ -438,7 +438,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                       ₹{wo.ratePerProduct}/SKU
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Work / Client Status" className="px-4 py-3">
                     <div className="font-semibold capitalize text-slate-800">
                       {wo.workStatus.replace('_', ' ')}
                     </div>
@@ -446,7 +446,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                       Client: {wo.clientApprovalStatus.replace('_', ' ')}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Payment" className="px-4 py-3">
                     {canEditOrder || canApproveOrder ? (
                       <select
                         value={wo.paymentStatus}
@@ -482,7 +482,7 @@ export const AdminCatalogueServicesPage: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td data-label="Actions" className="px-4 py-3 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"

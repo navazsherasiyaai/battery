@@ -430,7 +430,7 @@ export const CustomOrderPage: React.FC = () => {
             </Link>
             <Link
               to="/editor/dashboard"
-              className="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50"
+              className="inline-flex items-center justify-center text-center px-5 py-2.5 rounded-xl border border-slate-300 text-slate-800 text-sm font-semibold hover:bg-slate-50"
             >
               Open Editor Portal
             </Link>

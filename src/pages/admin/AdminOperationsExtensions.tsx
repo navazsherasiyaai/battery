@@ -161,31 +161,31 @@ export const AdminOrdersEnhanced: React.FC = () => {
                 const src = o.source || 'website';
                 return (
                   <tr key={o.id}>
-                    <td className="px-4 py-3">
+                    <td data-label="Order # & Source" className="px-4 py-3">
                       <div className="font-mono font-bold text-slate-900">{o.orderNumber}</div>
                       <div className="text-[11px] font-semibold text-brand-700 mt-0.5">
                         {SOURCE_LABELS[src]}
                         {o.productionStage ? ` · ${o.productionStage.replace('_', ' ')}` : ''}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Customer & City" className="px-4 py-3">
                       <div className="font-semibold text-slate-900">{o.customerName}</div>
                       <div className="text-[11px] text-slate-500">
                         {o.shippingAddress.city} · {o.paymentMethod.toUpperCase()}
                         {o.pickupHub && <div>Pickup · {o.pickupHub} · {o.preferredSlot}</div>}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Items" className="px-4 py-3">
                       {o.items.map((it) => (
                         <div key={it.sku} className="text-[11px] text-slate-700">
                           {it.quantity}× {it.productName}
                         </div>
                       ))}
                     </td>
-                    <td className="px-4 py-3 font-extrabold text-slate-900">
+                    <td data-label="Total (Incl. GST)" className="px-4 py-3 font-extrabold text-slate-900">
                       {formatINR(o.totalAmount)}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Order Status" className="px-4 py-3">
                       {o.productionStage ? <Link to="/admin/production" className="font-semibold text-brand-700">{o.orderStatus.replaceAll('_',' ')} · Production →</Link> : canUpdateStatus ? (
                         <select
                           value={o.orderStatus}
@@ -214,7 +214,7 @@ export const AdminOrdersEnhanced: React.FC = () => {
                       )}
                     </td>
                     {canDownloadInvoice && (
-                      <td className="px-4 py-3 text-right">
+                      <td data-label="Invoice" className="px-4 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => downloadDemoOrderInvoice(o)}
@@ -423,13 +423,13 @@ export const AdminDeliveryEnhanced: React.FC = () => {
             <tbody className="divide-y divide-slate-100 tabular-nums">
               {productionJobs.map((job) => (
                 <tr key={job.id}>
-                  <td className="px-4 py-3 font-mono font-bold text-slate-900">{job.orderNumber}</td>
-                  <td className="px-4 py-3">{job.customerName}</td>
-                  <td className="px-4 py-3 font-mono">
+                  <td data-label="Order #" className="px-4 py-3 font-mono font-bold text-slate-900">{job.orderNumber}</td>
+                  <td data-label="Customer" className="px-4 py-3">{job.customerName}</td>
+                  <td data-label="Courier & Tracking ID" className="px-4 py-3 font-mono">
                     {job.courierName || 'Pending Assignment'}{' '}
                     {job.trackingId ? `· ${job.trackingId}` : ''}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Shipping Status" className="px-4 py-3">
                     <select
                       value={job.shippingStatus}
                       disabled={!hasPermission('delivery.edit') || job.stage!=='dispatched'}
@@ -935,7 +935,7 @@ export const AdminSettingsCenter: React.FC = () => {
                   : Array.from(new Set(r.permissions.map((p) => p.split('.')[0]))).join(' · ') || 'None';
                 return (
                   <tr key={r.id}>
-                    <td className="px-4 py-3 font-bold text-slate-900">
+                    <td data-label="Role" className="px-4 py-3 font-bold text-slate-900">
                       {r.name}
                       {r.isSystem && (
                         <span className="ml-2 text-[10px] font-semibold uppercase text-brand-700">
@@ -943,9 +943,9 @@ export const AdminSettingsCenter: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 capitalize text-slate-700">{r.status}</td>
-                    <td className="px-4 py-3 tabular-nums text-slate-700">{assignedCount}</td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
+                    <td data-label="Status" className="px-4 py-3 capitalize text-slate-700">{r.status}</td>
+                    <td data-label="Users" className="px-4 py-3 tabular-nums text-slate-700">{assignedCount}</td>
+                    <td data-label="Permitted Modules" className="px-4 py-3 font-mono text-[11px] text-slate-600">
                       {modulesSummary}
                     </td>
                   </tr>

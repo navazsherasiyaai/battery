@@ -444,30 +444,30 @@ export const EditorOrdersPage: React.FC = () => {
                 ) : (
                   pagedJobs.map((job) => (
                     <tr key={job.id}>
-                      <td className="px-4 py-3">
+                      <td data-label="Order #" className="px-4 py-3">
                         <div className="font-mono font-bold text-slate-900">{job.orderNumber}</div>
                         <div className="text-[11px] text-slate-500">Qty {job.quantity}</div>
                       </td>
-                      <td className="px-4 py-3 max-w-xs">
+                      <td data-label="Build & Specs" className="px-4 py-3 max-w-xs">
                         <div className="font-semibold text-slate-900">{job.productName}</div>
                         <div className="text-[11px] text-slate-500 truncate">{job.requirements}</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Customer" className="px-4 py-3">
                         <div className="font-medium text-slate-800">{job.customerName}</div>
                         <div className="text-[11px] text-slate-500">
                           Approval: {job.customerApprovalStatus.replace('_', ' ')}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Priority & Due" className="px-4 py-3">
                         <div className="font-bold uppercase text-[11px] text-slate-700">{job.priority}</div>
                         <div className="text-[11px] text-slate-500">Due {job.dueDate}</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td data-label="Stage" className="px-4 py-3">
                         <span className={`px-2.5 py-1 rounded font-semibold ${STAGE_CLASS[job.stage]}`}>
                           {STAGE_LABEL[job.stage]}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td data-label="Actions" className="px-4 py-3 text-right">
                         <Link
                           to={`/editor/orders/${job.id}`}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-dark text-white font-semibold hover:bg-slate-800"
@@ -1025,13 +1025,13 @@ export const EditorFilesPage: React.FC = () => {
           <tbody className="divide-y divide-slate-100 tabular-nums">
             {visibleFiles.map((f) => (
               <tr key={f.id}>
-                <td className="px-4 py-3 font-bold text-slate-900">{f.fileName}</td>
-                <td className="px-4 py-3 font-mono text-brand-600">{f.orderNumber}</td>
-                <td className="px-4 py-3 capitalize">{f.category}</td>
-                <td className="px-4 py-3">
+                <td data-label="File Name" className="px-4 py-3 font-bold text-slate-900">{f.fileName}</td>
+                <td data-label="Order #" className="px-4 py-3 font-mono text-brand-600">{f.orderNumber}</td>
+                <td data-label="Category" className="px-4 py-3 capitalize">{f.category}</td>
+                <td data-label="Size & Version" className="px-4 py-3">
                   {formatFileSize(f.fileSize)} · v{f.version}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td data-label="Download" className="px-4 py-3 text-right">
                   <button
                     type="button"
                     onClick={() => downloadVaultFile(f.blobKey, f.fileName, f.mimeType, f.orderNumber)}

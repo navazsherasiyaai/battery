@@ -1136,15 +1136,15 @@ export const AdminProductFormPage: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 tabular-nums">
                   {compatList.map((c, idx) => (
                     <tr key={`${c.manufacturer}-${c.model}-${idx}`}>
-                      <td className="px-4 py-2">{c.vehicleType}</td>
-                      <td className="px-4 py-2 font-semibold">{c.manufacturer}</td>
-                      <td className="px-4 py-2">{c.model}</td>
-                      <td className="px-4 py-2">
+                      <td data-label="Type" className="px-4 py-2">{c.vehicleType}</td>
+                      <td data-label="Manufacturer" className="px-4 py-2 font-semibold">{c.manufacturer}</td>
+                      <td data-label="Model" className="px-4 py-2">{c.model}</td>
+                      <td data-label="Years" className="px-4 py-2">
                         {c.yearFrom} – {c.yearTo}
                       </td>
-                      <td className="px-4 py-2">{c.fuelType}</td>
-                      <td className="px-4 py-2">{c.variant}</td>
-                      <td className="px-4 py-2 text-right">
+                      <td data-label="Fuel" className="px-4 py-2">{c.fuelType}</td>
+                      <td data-label="Variant" className="px-4 py-2">{c.variant}</td>
+                      <td data-label="Remove" className="px-4 py-2 text-right">
                         <button
                           type="button"
                           onClick={() => setCompatList((prev) => prev.filter((_, i) => i !== idx))}

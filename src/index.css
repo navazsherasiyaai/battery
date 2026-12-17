@@ -85,8 +85,26 @@
   html {
     background: var(--background);
     color: var(--text-primary);
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     scroll-behavior: smooth;
     scroll-padding-top: 140px;
+  }
+  body,
+  #root {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  @supports (overflow: clip) {
+    html {
+      overflow-x: clip;
+    }
+  }
+  #root {
+    overflow-wrap: break-word;
   }
   h1,
   h2,
@@ -154,6 +172,14 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: #a6bfad transparent;
+  }
+}
+/* Keep the visual viewport at its initial scale when focusing a field on iOS. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    #root :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, select) {
+      font-size: max(16px, 1rem);
+    }
   }
 }
 @layer components {
